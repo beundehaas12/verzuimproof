@@ -1,0 +1,11 @@
+.openai/
+.git/
+tests/
+*.md
+*.command
+*.zip
+*.log
+.env*
+dist/
+Verzuimproof*.html
+.DS_Store

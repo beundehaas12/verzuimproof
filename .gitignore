@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+.DS_Store
+*.log
+.build-*/
+dist/
+Verzuimproof*.html
+.openai/
+*.zip
+.build/
+generated_images/
