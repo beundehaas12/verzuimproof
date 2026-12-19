@@ -67,6 +67,7 @@ p,li{font-size:1.0625rem;line-height:1.62;color:var(--text);letter-spacing:-.008
 p.small{font-size:.89rem;line-height:1.5;color:var(--muted)}
 /* Navigatie */
 .masthead{position:sticky;top:0;background:#fff;z-index:10;box-shadow:0 1px 0 #0923190a}
+.masthead:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:8rem;background:inherit}
 .head-inner,.brand,nav,.nav-toggle,.foot-inner,.foot-links{display:flex;align-items:center}
 .head-inner{height:var(--header);justify-content:space-between;gap:1.6rem}
 .brand{font-size:clamp(1.6rem,1.96vw,2rem);font-variation-settings:"opsz" 16;font-weight:760;letter-spacing:-.048em;gap:.29em;line-height:1}
