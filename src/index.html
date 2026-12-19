@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="nl" data-theme="rust" data-default-theme="rust">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verzuimproof | Persoonlijke verzuimbegeleiding voor werkgevers</title>
+  <meta name="description" content="Hulp bij ziekteverzuim, re-integratie en contact met UWV. Kies een verzuimabonnement of langdurige zzp-inzet van een onafhankelijke verzuimexpert.">
+  <meta name="theme-color" content="#006755">
+  <!-- public metadata -->
+  <link rel="icon" href="assets/beeldmerk.svg" type="image/svg+xml" data-rust="assets/beeldmerk.svg" data-studio="assets/studio.svg" data-horizon="assets/horizon.svg">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#inhoud">Direct naar de inhoud</a>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h.2m3.7 0h.2m3.7 0h.2M8 17.5h.2m3.7 0h.2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L20 6.8"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></symbol>
+    <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2c-2.9 2-5.3 2.8-9 3.5v5c0 5.8 4 9.5 9 11.5 5-2 9-5.7 9-11.5v-5C17.3 4.8 14.9 4 12 2Z"/><path d="m8 12 2.6 2.6 5.5-5.7"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="M2 7.3 12 2l10 5.3-10 5.3L2 7.3Zm0 4.6 10 5.3 10-5.3M2 16.5l10 5.3 10-5.3"/></symbol>
+    <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M1.5 21v-1a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6v1M16 3.2a4 4 0 0 1 0 7.6M18 14a6 6 0 0 1 4.5 5.8V21"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M4.6 16.7A9.1 9.1 0 1 1 8 20.1l-5.3 1.3zM8 10h8m-8 4h5"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8m-8 4h5"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+  </svg>
+
+  <header class="masthead">
+    <div class="wrap head-inner">
+      <a class="brand" href="#top"><img class="rust-only" src="assets/beeldmerk.svg" width="39" height="35" alt=""><img class="studio-only" src="assets/studio.svg" width="39" height="39" alt=""><img class="horizon-only" src="assets/horizon.svg" width="56" height="48" alt=""><span>Ve<span class="kern-r">r</span>zuimproof</span></a>
+      <nav id="navigation" aria-label="Hoofdnavigatie">
+        <div class="services-nav">
+          <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="service-menu">Diensten <svg class="icon"><use href="#chevron"/></svg></button>
+          <div class="nav-popup" id="service-menu" hidden>
+            <a href="#diensten">Alle diensten</a>
+            <button type="button" data-info="abonnementen"><svg class="icon"><use href="#layers"/></svg>Verzuimabonnementen</button>
+            <button type="button" data-info="samenwerking"><svg class="icon"><use href="#users"/></svg>Langdurige zzp-inzet</button>
+          </div>
+        </div>
+        <a href="#werkwijze">Werkwijze</a>
+        <a href="#poortwachter">Poortwachtercheck</a>
+        <a href="#vragen">Veelgestelde vragen</a>
+      </nav>
+      <div class="head-tools">
+        <div class="theme-picker">
+          <button type="button" class="theme-switch" aria-label="Kies thema" aria-controls="theme-options" aria-expanded="false">
+            <span class="swatch" aria-hidden="true"></span><span class="theme-label">Thema</span>
+          </button>
+          <div id="theme-options" role="group" aria-label="Kies een thema" hidden>
+            <button type="button" data-choice="rust" aria-pressed="false"><span class="swatch" aria-hidden="true"></span>Rust<svg class="icon" aria-hidden="true"><use href="#check"/></svg></button>
+            <button type="button" data-choice="studio" aria-pressed="false"><span class="swatch" aria-hidden="true"></span>Studio<svg class="icon" aria-hidden="true"><use href="#check"/></svg></button>
+            <button type="button" data-choice="horizon" aria-pressed="false"><span class="swatch" aria-hidden="true"></span>Horizon<svg class="icon" aria-hidden="true"><use href="#check"/></svg></button>
+          </div>
+        </div>
+        <span class="sr-only" id="theme-announcement" role="status"></span>
+      <button class="btn head-btn" data-plan="" aria-label="Plan een kennismaking"><svg class="icon"><use href="#calendar"/></svg>Plan<span class="head-word">&nbsp;kennismaking</span><span class="head-short">&nbsp;gesprek</span></button>
+      <button class="hamburger" aria-controls="navigation" aria-expanded="false" aria-label="Menu openen"><svg class="icon"><use href="#menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="inhoud">
+    <section class="hero" aria-labelledby="titel">
+      <div class="studio-portrait studio-only" role="img" aria-label="Lachende ondernemer in zijn werkplaats"></div>
+      <picture class="hero-image rust-only">
+        <source media="(max-width: 760px)" srcset="assets/gesprek-sm.webp">
+        <img src="assets/gesprek.webp" fetchpriority="high" width="1983" height="793" alt="Een verzuimadviseur in gesprek met een werkgever">
+      </picture>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Verzuimexpert voor werkgevers</p>
+          <h1 id="titel"><span class="rust-only">Grip op verzuim.<br><em>Rust in je bedrijf.</em></span><span class="studio-only">Ve<span class="kern-r">r</span>zuim.<br><em>Geregeld.</em></span><span class="horizon-only">Verzuim is <em>mensenwerk.</em></span></h1>
+          <p class="intro rust-only">Van de eerste ziekmelding tot het contact met UWV. Ik bewaak de termijnen, houd het dossier bij en begeleid jou en je medewerker bij de re-integratie.</p>
+          <p class="intro studio-only">Van de eerste ziekmelding tot het contact met UWV. Ik begeleid jou en je medewerker met een vast abonnement of als zelfstandig casemanager.</p>
+          <p class="intro horizon-only">Bij ziekte wil je er zijn voor je medewerker. Ik houd het dossier op orde, bewaak de termijnen en regel het contact met UWV.</p>
+          <div class="actions">
+            <button class="btn" data-plan=""><svg class="icon"><use href="#calendar"/></svg>Plan een kennismaking</button>
+            <a class="btn outline" href="#diensten">Bekijk diensten <svg class="icon"><use href="#chevron"/></svg></a>
+          </div>
+          <div class="assurances"><span><svg class="icon"><use href="#check"/></svg>Vrijblijvend</span><span><svg class="icon"><use href="#check"/></svg>30 minuten</span><span><svg class="icon"><use href="#check"/></svg>Online</span></div>
+        </div>
+        <a class="stamp studio-only" href="#poortwachter" aria-label="Ga naar de Poortwachtercheck">
+          <svg viewBox="0 0 160 160" aria-hidden="true">
+            <defs><path id="stempel" d="M80 80m-57 0a57 57 0 1 1 114 0a57 57 0 1 1 -114 0"/></defs>
+            <circle cx="80" cy="80" r="79"/>
+            <text><textPath href="#stempel" textLength="353" lengthAdjust="spacing">POORTWACHTERCHECK · 104 WEKEN ·</textPath></text>
+            <path class="stamp-check" d="m48 78 21 21 44-45"/>
+          </svg>
+        </a>
+        <a class="quick-link rust-only" href="#poortwachter">
+          <span class="shield"><svg class="icon"><use href="#shield"/></svg></span>
+          <span><strong>Poortwachtercheck</strong>Wat moet je wanneer doen?</span>
+          <svg class="icon go"><use href="#next"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="services wrap" id="diensten">
+      <div class="center">
+        <p class="eyebrow">Mijn diensten</p>
+        <h2>Hoe wil je <em>samenwerken?</em></h2>
+      </div>
+      <div class="service-grid">
+        <article class="offer subscription">
+          <div class="offer-heading">
+            <span class="offer-icon"><svg class="icon"><use href="#layers"/></svg></span>
+            <span class="type">Vast per maand</span>
+          </div>
+          <h3><span class="rust-only">Verzuimabonnementen</span><span class="studio-only">Abonnementen</span><span class="horizon-only">Abonnementen</span></h3>
+          <p>Je wilt snel kunnen overleggen bij een ziekmelding. Kies voor advies of laat me ook de begeleiding van je dossiers regelen.</p>
+          <ul class="ticks">
+            <li>Eén vast aanspreekpunt voor verzuimvragen</li>
+            <li>Overzicht van deadlines en acties per dossier</li>
+            <li>Keuze uit Advies en Regie</li>
+          </ul>
+          <button class="btn" data-info="abonnementen">Vergelijk abonnementen</button>
+        </article>
+        <article class="offer freelance">
+          <div class="offer-heading">
+            <span class="offer-icon"><svg class="icon"><use href="#users"/></svg></span>
+            <span class="type">Op zzp-basis</span>
+          </div>
+          <h3><span class="rust-only">Langdurige samenwerking</span><span class="studio-only">Langdurige inzet</span><span class="horizon-only">Langdurige inzet</span></h3>
+          <p>Je team heeft voor langere tijd extra expertise nodig. Als zelfstandig casemanager pak ik een afgesproken groep dossiers op.</p>
+          <ul class="ticks">
+            <li>Begeleiding van complexe of vastgelopen dossiers</li>
+            <li>Overleg met HR en leidinggevenden</li>
+            <li>Inzet en looptijd in overleg</li>
+          </ul>
+          <button class="btn" data-info="samenwerking">Bekijk de samenwerking</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="method wrap" id="werkwijze">
+      <img class="horizon-only" src="assets/overleg.webp" alt="Een verzuimexpert en een werkgever overleggen aan tafel met uitzicht op de duinen" width="1100" height="1100" loading="lazy">
+      <img class="not-horizon" src="assets/werkwijze.webp" alt="Tijdens een gesprek worden afspraken vastgelegd in een notitieboek" width="1140" height="912" loading="lazy">
+      <div>
+        <p class="eyebrow">Mijn werkwijze</p>
+        <h2>Je weet steeds <br><em>waar je aan toe bent.</em></h2>
+        <div class="process">
+          <div><svg class="icon"><use href="#chat"/></svg><h3>Eerst bespreken we je situatie</h3>
+          <p>Waar loopt je team tegenaan? In een halfuur bespreken we wat er al loopt en welke hulp past. Dat kan zonder namen of medische details.</p></div>
+          <div><svg class="icon"><use href="#file"/></svg><h3>Je krijgt een concreet actieplan</h3>
+          <p>Na de start breng ik per dossier de afspraken, deadlines en ontbrekende stukken in kaart. We verdelen de taken en plannen het volgende gesprek.</p></div>
+          <div><svg class="icon"><use href="#users"/></svg><h3>Ik houd contact en stuur bij</h3>
+          <p>Ik volg de voortgang met jou en je medewerker, stem af met de arbodienst en verzorg met de juiste machtiging de afgesproken UWV-meldingen.</p></div>
+        </div>
+        <button class="text-btn" data-plan="">Plan een vrijblijvend gesprek</button>
+      </div>
+    </section>
+
+    <section class="guide" id="poortwachter">
+      <div class="wrap guide-wrap">
+        <div class="guide-intro">
+          <p class="eyebrow">Poortwachtercheck</p>
+          <h2>Wat moet je <br><em>wanneer doen?</em></h2>
+          <p>De Wet verbetering poortwachter vraagt dat jij en je medewerker samen werken aan terugkeer naar werk. Kies een moment om te zien wat jullie moeten regelen.</p>
+          <button class="btn guide-contact" data-plan="">Bespreek je situatie</button>
+          <button class="light-link" data-info="bronnen">Bekijk bronnen en uitzonderingen</button>
+        </div>
+        <div class="week-card">
+          <label for="moment">Moment in het verzuim</label>
+          <div class="moment">
+            <button class="circle prev" id="previous" aria-label="Vorige stap"><svg class="icon"><use href="#next"/></svg></button>
+            <select id="moment">
+              <option>Dag 1 – week 1</option><option>Week 6</option><option>Week 8</option><option>Elke 6 weken</option><option>Week 42</option><option>Week 52</option><option>Week 88</option><option>Week 91</option><option>Week 93</option><option>Week 104</option>
+            </select>
+            <button class="circle" id="following" aria-label="Volgende stap"><svg class="icon"><use href="#next"/></svg></button>
+          </div>
+          <div id="steps" aria-label="Alle momenten"></div>
+          <div id="milestone" aria-live="polite" aria-atomic="true"></div>
+          <p class="small">Voor de gebruikelijke situatie van een werknemer die in dienst blijft en doorlopend ziek is. Bijzondere situaties kunnen afwijken.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="vragen" class="wrap questions">
+      <div>
+        <p class="eyebrow">Veelgestelde vragen</p>
+        <h2>Goed om <em>te weten.</em></h2>
+        <p>Wil je je eigen situatie bespreken?</p>
+        <button class="text-btn" data-plan="">Plan een kennismaking</button>
+      </div>
+      <div class="faq">
+        <details><summary>Welk abonnement past bij mijn organisatie?</summary>
+          <p>Heeft een leidinggevende of HR-collega tijd om de gesprekken te voeren en het dossier bij te houden? Dan past Advies. Wil je dat ik gesprekken voorbereid, afspraken opvolg en de afstemming met UWV verzorg? Kies dan Regie. Voor een grotere groep dossiers of een inhaalslag over meerdere maanden kun je me op zzp-basis inschakelen.</p>
+          <button class="text-btn" data-info="abonnementen">Vergelijk de abonnementen</button>
+        </details>
+        <details><summary>Kun je ook bij een lopend verzuimtraject instappen?</summary>
+          <p>Ja. Ik kijk welke stappen al zijn gezet en welke afspraken of documenten ontbreken. Als een termijn al is verstreken, bespreken we wat je direct kunt herstellen en welke toelichting nodig is. We leggen de werkelijke gang van zaken vast.</p>
+        </details>
+        <details><summary>Heb ik nog een arbodienst of bedrijfsarts nodig?</summary>
+          <p>Ja. Mijn werk vult je bestaande arbodienstverlening aan. De bedrijfsarts beoordeelt de arbeidsongeschiktheid en adviseert over wat medisch mogelijk is. Ik vertaal het advies met jullie naar werkafspraken en bewaak de voortgang. Jij en je medewerker blijven samen verantwoordelijk voor de re-integratie.</p>
+        </details>
+        <details><summary>Wat regel je namens mij met UWV?</summary>
+          <p>Ik bereid werkgeversmeldingen en de niet-medische dossierstukken voor. Met de juiste machtiging voor de betreffende dienst kan ik bijvoorbeeld de 42e-weeksmelding via het werkgeversportaal doen. Je medewerker vraagt zelf de WIA-uitkering aan en stuurt medische informatie rechtstreeks naar UWV.</p>
+        </details>
+        <details><summary>Wat mag ik bij een ziekmelding vragen?</summary>
+          <p>Vraag bijvoorbeeld hoe lang je medewerker verwacht afwezig te zijn, hoe je contact houdt en welke afspraken iemand moet overnemen. Vraag niet naar de diagnose of oorzaak. Neem medische informatie ook niet op in het werkgeversdossier als je medewerker die zelf vertelt.</p>
+        </details>
+        <details><summary>Wanneer moet ik een tweede spoor starten?</summary>
+          <p>Zodra er geen zicht meer is op structureel passend werk binnen je organisatie, onderzoek je met je medewerker de mogelijkheden bij een andere werkgever. Wacht daar niet automatisch mee tot het tweede ziektejaar.</p>
+          <p>Bij voldoende mogelijkheden om te re-integreren gaat UWV doorgaans uit van een start uiterlijk zes weken na de eerstejaarsevaluatie, tenzij er binnen drie maanden concreet uitzicht is op structureel passend werk bij jou. Blijf ook intern naar mogelijkheden kijken. Laat de belastbaarheid en het perspectief beoordelen.</p>
+        </details>
+        <details><summary>Wat als mijn medewerker en ik het oneens zijn?</summary>
+          <p>Breng eerst samen in kaart waar het verschil zit. Twijfel je bijvoorbeeld of aangeboden werk passend is? Dan kun jij of je medewerker een deskundigenoordeel aanvragen bij UWV. Dit advies is niet bindend. UWV kan het wel meewegen bij de latere beoordeling van het re-integratieverslag.</p>
+        </details>
+        <details><summary>Hoe voorkom ik een loonsanctie?</summary>
+          <p>UWV kijkt naar wat je hebt gedaan om terugkeer mogelijk te maken. Leg vast welk werk is onderzocht, welke aanpassingen zijn geprobeerd en waarom je bijstuurt. Een compleet dossier helpt om dat aan te tonen. Bij onvoldoende inspanningen kan UWV de loondoorbetaling met maximaal een jaar verlengen. Een uitkomst kan ik niet garanderen.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="wrap">
+        <h2>Even <em>kennismaken?</em></h2>
+        <p>In 30 minuten bespreken we waar je tegenaan loopt, wat er nu nodig is en wat ik voor je kan oppakken.</p>
+        <button class="btn" data-plan=""><svg class="icon"><use href="#calendar"/></svg>Plan een kennismaking</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <a class="brand" href="#top"><img class="rust-only" src="assets/beeldmerk.svg" width="39" height="35" alt=""><img class="studio-only" src="assets/studio.svg" width="39" height="39" alt=""><img class="horizon-only" src="assets/horizon.svg" width="56" height="48" alt=""><span>Ve<span class="kern-r">r</span>zuimproof</span></a>
+      <div class="foot-links">
+        <a href="#diensten">Diensten</a><a href="#werkwijze">Werkwijze</a>
+        <button data-info="bronnen">Bronnen</button><button data-info="privacy">Privacy</button>
+      </div>
+      <small>© 2026 Verzuimproof</small>
+    </div>
+  </footer>
+
+  <dialog id="info" aria-labelledby="info-title">
+    <div class="dialog-body">
+      <button class="circle close" aria-label="Sluiten" autofocus><svg class="icon"><use href="#close"/></svg></button>
+      <div id="info-content"></div>
+    </div>
+  </dialog>
+  <dialog id="planner" aria-labelledby="booking-title">
+    <div class="dialog-body">
+      <button class="circle close" aria-label="Sluiten" autofocus><svg class="icon"><use href="#close"/></svg></button>
+      <div id="booking"></div>
+    </div>
+  </dialog>
+  <noscript><p class="wrap">Zet JavaScript aan voor de dienstenvergelijking, Poortwachtercheck en demoplanner.</p></noscript>
+</body>
+</html>
