@@ -58,7 +58,7 @@ function page({saved,query='',blocked=false,defaultTheme='rust',protocol='file:'
 test('Elk thema is direct bereikbaar en heeft een eigen logo en accentkleur',()=>{
   const {root,button,panel,choices,storage,favicon,meta,state,choose}=page();
   assert.equal(root.dataset.theme,'rust');
-  for(const [name,color] of [['horizon','#491c35'],['studio','#253cf4'],['rust','#006755']]) {
+  for(const [name,color] of [['horizon','#fff1dc'],['studio','#faf9f4'],['rust','#ffffff']]) {
     choose(name);
     assert.equal(root.dataset.theme,name);
     assert.equal(favicon.href,name+'.svg');

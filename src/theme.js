@@ -3,9 +3,9 @@
   const root = document.documentElement;
   const preference = 'verzuimproof-thema';
   const themes = new Map([
-    ['rust', {label:'Rust', color:'#006755'}],
-    ['studio', {label:'Studio', color:'#253cf4'}],
-    ['horizon', {label:'Horizon', color:'#491c35'}]
+    ['rust', {label:'Rust', color:'#ffffff'}],
+    ['studio', {label:'Studio', color:'#faf9f4'}],
+    ['horizon', {label:'Horizon', color:'#fff1dc'}]
   ]);
   const query = new URLSearchParams(location.search).get('thema');
   let saved;

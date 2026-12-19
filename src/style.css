@@ -14,6 +14,7 @@
   --gap:clamp(76px,7vw,118px);
   font-family:"DM Sans",Arial,sans-serif;
   color:var(--ink);
+  color-scheme:only light;
   text-rendering:optimizeLegibility;
   -webkit-font-smoothing:antialiased;
   scroll-behavior:smooth;
