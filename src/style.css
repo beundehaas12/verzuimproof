@@ -133,11 +133,11 @@ nav a:hover,nav button:hover,.foot-links>*:hover,.nav-toggle[aria-expanded=true]
 .process p{font-size:1rem;line-height:1.57}
 .process .icon{position:absolute;left:0;top:.06rem;width:1.5rem;height:1.5rem;color:var(--teal)}
 /* Poortwachtercheck */
-.guide{background:#0b4039;color:#fff}
+.guide{background:#e7f4ee;color:var(--ink)}
 .guide-wrap{display:grid;grid-template-columns:.86fr 1.14fr;gap:7vw;padding-block:clamp(4.5rem,6.6vw,7.5rem);align-items:center}
-.guide-intro .eyebrow,.guide-intro h2 em{color:#a1e4c6}
-.guide-intro h2+p{margin:1.35rem 0 1.65rem;color:#deede8;max-width:27em;font-size:1.12rem}
-.light-link{color:white;font-weight:520;font-size:.95rem}
+.guide-intro .eyebrow,.guide-intro h2 em{color:var(--teal)}
+.guide-intro h2+p{margin:1.35rem 0 1.65rem;color:var(--text);max-width:27em;font-size:1.12rem}
+.light-link{color:var(--teal);font-weight:520;font-size:.95rem}
 .guide-contact{display:flex;background:#a1e4c6;color:var(--ink);margin:0 0 1.05rem;min-height:3.2rem;font-size:1rem}
 .guide-contact:hover{background:#d1f6e4}
 .week-card{background:white;color:var(--ink);border-radius:1.45rem;padding:clamp(1.75rem,3.3vw,3.45rem)}
@@ -478,24 +478,26 @@ dialog .small+.btn{margin-top:1.3rem}
 [data-theme=studio] h2,[data-theme=studio] h3{letter-spacing:-.024em;font-weight:650;line-height:1.04;font-variation-settings:normal}
 [data-theme=studio] h2{font-size:clamp(2.8rem,4.35vw,5rem)}
 [data-theme=studio] h2 em,[data-theme=studio] h1 em{font:inherit;letter-spacing:inherit;top:auto;font-variation-settings:normal}
-[data-theme=studio] .hero{background:var(--blue);color:white;display:grid;grid-template-columns:52% 48%;grid-template-rows:auto;overflow:hidden}
+[data-theme=studio] .hero{background:var(--paper);color:var(--ink);display:grid;grid-template-columns:52% 48%;grid-template-rows:auto;overflow:hidden}
 [data-theme=studio] .hero:before{display:none}
 .studio-portrait{background:#c9c8c0 url(assets/ondernemer.webp) center 22%/cover no-repeat;grid-row:1;grid-column:2;min-height:100%}
 [data-theme=studio] .hero-inner{position:static;grid-row:1;grid-column:1;width:auto;margin:0;padding:clamp(54px,4.9vw,95px) 2.8vw clamp(56px,4.8vw,95px) var(--side);min-height:clamp(565px,45.2vw,780px)}
 [data-theme=studio] .hero-copy{width:100%;max-width:46rem}
-[data-theme=studio] .hero .eyebrow{color:#fbfbff}
-[data-theme=studio] .hero .eyebrow:before{background:var(--yellow)}
-[data-theme=studio] .hero h1{font-size:clamp(4.5rem,8.35vw,9.3rem);line-height:.91;font-weight:670;letter-spacing:-.029em;margin:1.3rem 0 1.65rem -.045em;color:var(--paper)}
-[data-theme=studio] .hero h1 em{transform:none;color:var(--yellow)}
-[data-theme=studio] .hero .intro{color:#fff;font-size:clamp(1.11rem,1.42vw,1.38rem);max-width:25.7em;font-weight:365;line-height:1.47;letter-spacing:.002em}
+[data-theme=studio] .hero .eyebrow{color:var(--blue)}
+[data-theme=studio] .hero .eyebrow:before{background:var(--blue)}
+[data-theme=studio] .hero h1{font-size:clamp(4.5rem,8.35vw,9.3rem);line-height:.91;font-weight:670;letter-spacing:-.029em;margin:1.3rem 0 1.65rem -.045em;color:var(--ink)}
+[data-theme=studio] .hero h1 em{transform:none;color:var(--blue)}
+[data-theme=studio] .hero .intro{color:var(--text);font-size:clamp(1.11rem,1.42vw,1.38rem);max-width:25.7em;font-weight:365;line-height:1.47;letter-spacing:.002em}
 [data-theme=studio] .hero .actions{margin-top:1.9rem;gap:1.8rem}
-[data-theme=studio] .actions .btn:not(.outline),[data-theme=studio] .closing .btn{background:var(--yellow);color:var(--ink)}
-[data-theme=studio] .actions .btn:not(.outline):hover,[data-theme=studio] .closing .btn:hover{background:#fffaa8}
-[data-theme=studio] .actions .outline{border-radius:0;padding:0;border:0;background:none;color:white;text-decoration:underline;text-underline-offset:.36rem;text-decoration-color:#ffffff80;text-decoration-thickness:1px;gap:.3rem;box-shadow:none}
-[data-theme=studio] .actions .outline:hover{text-decoration-color:white;transform:none}
+[data-theme=studio] .actions .btn:not(.outline){background:var(--yellow);color:var(--ink)}
+[data-theme=studio] .actions .btn:not(.outline):hover{background:#fffaa8}
+[data-theme=studio] .closing .btn{background:var(--ink);color:var(--paper)}
+[data-theme=studio] .closing .btn:hover{background:var(--blue);color:#fff}
+[data-theme=studio] .actions .outline{border-radius:0;padding:0;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:.36rem;text-decoration-color:#253cf480;text-decoration-thickness:1px;gap:.3rem;box-shadow:none}
+[data-theme=studio] .actions .outline:hover{text-decoration-color:var(--blue);transform:none}
 [data-theme=studio] .actions .outline svg{display:none}
-[data-theme=studio] .assurances{color:#fff;gap:1.1rem;font-weight:420;margin-top:1.1rem}
-[data-theme=studio] .assurances svg{color:var(--yellow)}
+[data-theme=studio] .assurances{color:var(--text);gap:1.1rem;font-weight:420;margin-top:1.1rem}
+[data-theme=studio] .assurances svg{color:var(--blue)}
 .stamp{display:block;position:absolute;bottom:2.9vw;right:3.3vw;width:clamp(130px,11.8vw,200px);color:var(--blue);border-radius:50%;transform:rotate(-12deg);transition:transform .35s ease}
 .stamp:hover,.stamp:focus-visible{transform:rotate(6deg) scale(1.05)}
 .stamp svg{width:100%;display:block;overflow:visible}
@@ -529,14 +531,14 @@ dialog .small+.btn{margin-top:1.3rem}
 [data-theme=studio] .process h3{font-size:1.33rem}
 [data-theme=studio] .process p{max-width:36em}
 [data-theme=studio] .text-btn{text-decoration-color:#7f8af9;text-decoration-thickness:2px}
-[data-theme=studio] .guide{background:#11172f}
+[data-theme=studio] .guide{background:var(--mint)}
 [data-theme=studio] .guide-wrap{grid-template-columns:1.12fr .88fr;gap:6.5vw}
 [data-theme=studio] .guide-intro{order:2}
-[data-theme=studio] .guide-intro .eyebrow,[data-theme=studio] .guide-intro h2 em{color:var(--yellow)}
-[data-theme=studio] .guide-intro .eyebrow:before{background:var(--yellow)}
-[data-theme=studio] .guide-intro h2+p{color:#eeefff}
+[data-theme=studio] .guide-intro .eyebrow,[data-theme=studio] .guide-intro h2 em{color:var(--blue)}
+[data-theme=studio] .guide-intro .eyebrow:before{background:var(--blue)}
+[data-theme=studio] .guide-intro h2+p{color:var(--text)}
 [data-theme=studio] .guide-contact{background:var(--yellow)}
-[data-theme=studio] .light-link{text-decoration-color:#f8ed6e}
+[data-theme=studio] .light-link{text-decoration-color:#7f8af9}
 [data-theme=studio] .week-card{border-radius:.65rem;background:var(--paper)}
 [data-theme=studio] #steps button:after{background:#d6dbee}
 [data-theme=studio] #steps .passed:after{background:#9eaeff}
@@ -547,11 +549,11 @@ dialog .small+.btn{margin-top:1.3rem}
 [data-theme=studio] .questions>div:first-child>.text-btn{grid-column:2;grid-row:2;align-self:center}
 [data-theme=studio] .questions h2+p{display:none}
 [data-theme=studio] summary{font-size:1.37rem;padding-block:1.6rem}
-[data-theme=studio] .closing{background:var(--blue);color:var(--paper);text-align:left}
+[data-theme=studio] .closing{background:var(--yellow);color:var(--ink);text-align:left}
 [data-theme=studio] .closing .wrap{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1.1rem 2rem}
 [data-theme=studio] .closing h2{font-size:clamp(3.5rem,6.45vw,7.8rem)}
-[data-theme=studio] .closing h2 em{color:var(--yellow)}
-[data-theme=studio] .closing p{margin:0;color:white;grid-column:1}
+[data-theme=studio] .closing h2 em{color:var(--blue)}
+[data-theme=studio] .closing p{margin:0;color:var(--text);grid-column:1}
 [data-theme=studio] .closing button{grid-row:1/3;grid-column:2}
 [data-theme=studio] dialog,[data-theme=studio] .price-block{border-radius:.75rem}
 [data-theme=studio] dialog h2{font-size:clamp(2rem,3.55vw,2.85rem)}
@@ -762,9 +764,9 @@ dialog .small+.btn{margin-top:1.3rem}
 [data-theme=horizon] .method h2{font-size:clamp(2.5rem,4vw,4.25rem)}
 [data-theme=horizon] .process h3{font-weight:625;letter-spacing:-.02em}
 [data-theme=horizon] .process .icon{stroke-width:1.45}
-[data-theme=horizon] .guide{background:var(--ink);color:var(--cream)}
-[data-theme=horizon] .guide-intro h2 em,[data-theme=horizon] .guide-intro .eyebrow{color:var(--apricot)}
-[data-theme=horizon] .guide-intro h2+p{color:var(--sky)}
+[data-theme=horizon] .guide{background:var(--mint);color:var(--ink)}
+[data-theme=horizon] .guide-intro h2 em,[data-theme=horizon] .guide-intro .eyebrow{color:var(--teal)}
+[data-theme=horizon] .guide-intro h2+p{color:var(--text)}
 [data-theme=horizon] .guide-contact{background:var(--apricot);color:var(--ink)}
 [data-theme=horizon] .guide-contact:enabled:hover{background:var(--cream);color:var(--ink)}
 [data-theme=horizon] .week-card{background:var(--cream);border-radius:.7rem}
