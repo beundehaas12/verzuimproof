@@ -57,7 +57,7 @@
       apply(next);
       updateSelection(next);
       if (active?.id) {
-        (document.querySelector('.scroller') || window).scrollBy({top:active.getBoundingClientRect().top-top,behavior:'instant'});
+        window.scrollBy({top:active.getBoundingClientRect().top-top,behavior:'instant'});
       }
       try {localStorage.setItem(preference,next);} catch {}
       if (query && location.protocol !== 'file:') {
