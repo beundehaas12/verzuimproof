@@ -8,6 +8,7 @@ elif [[ ! -f server.mjs && -f "$HOME/Projects/Verzuimproof/verzuimproof/server.m
   cd "$HOME/Projects/Verzuimproof/verzuimproof"
 fi
 echo 'Verzuimproof · productieversie · stoppen met Ctrl+C'
+node build.mjs
 node --input-type=module <<'NODE'
 import {start} from './server.mjs';
 import {execFile} from 'node:child_process';
@@ -18,9 +19,8 @@ const {server,url} = await start(4173).catch(error=>{
 try {
   const page = await fetch(url);
   if (!page.ok || !(await page.text()).includes('Verzuimproof')) throw Error('Startpagina niet geladen.');
-  const horizon = new URL('?thema=horizon',url).href;
-  console.log('Gecontroleerd en bereikbaar: '+horizon);
-  execFile('/usr/bin/open',[horizon],error=>{if(error)console.log('Open '+horizon+' in je browser.')});
+  console.log('Gecontroleerd en bereikbaar: '+url);
+  execFile('/usr/bin/open',[url],error=>{if(error)console.log('Open '+url+' in je browser.')});
 } catch(error) {
   server.close();
   throw error;

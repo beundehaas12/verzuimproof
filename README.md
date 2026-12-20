@@ -1,16 +1,26 @@
 # Verzuimproof
 
-Deze productiebuild bevat de thema’s Rust, Studio en Horizon. De afspraken en prijzen blijven demonstratiemateriaal. De site verstuurt geen aanvragen en er is geen database aangesloten. De Poortwachtercheck werkt volledig op het apparaat van de bezoeker.
+De website gebruikt alleen de lichte huisstijl Rust. Het logo, de kleuren en de indeling blijven gelijk bij een donkere systeeminstelling. Oude themalinks en opgeslagen themavoorkeuren hebben geen effect.
+
+Op iOS geeft een leeg element boven de navigatie Safari een witte kleur voor de statusbalk. Bij een wisseling van de systeemweergave of schermstand verandert alleen de hoogte van dit onzichtbare element één frame van 11 naar 12 pixels. De pagina blijft normaal scrollen. Deze [WebKit-techniek](https://exsesx.dev/blog/en/safari-26-invisible-tint-sampler) is afhankelijk van de Safari-versie.
+
+De website opent in het Nederlands. In het schermvullende mobiele menu kun je boven de contactknop wisselen tussen NL en EN. De tekst verandert direct en het menu blijft open. Op grotere schermen staat de taalknop naast Contact. Via de webserver kun je een Engelstalige pagina delen door `?lang=en` achter het adres te plaatsen. Bij een los HTML-bestand geldt de taalkeuze tot de pagina opnieuw wordt geopend.
+
+De drie diensten zijn Dossier Check, abonnementen en langdurige inzet. Alle tarieven zijn voorbeelden. Op mobiel wissel je tussen Advies en Regie via de twee tabs met maandprijzen. Op een breed scherm zie je beide pakketten naast elkaar.
+
+Het contactformulier is een demo. De gekozen dienst wordt als onderwerp ingevuld. De bezoeker kiest e-mail of telefoon en kan geen tijd reserveren. Het formulier wist de gegevens na versturen of sluiten. Het verstuurt geen aanvragen en er is geen database aangesloten.
 
 ## De site bekijken
 
-Open **dist/index.html** met een moderne browser. Er is geen ontwikkelserver nodig. De knop **Thema** staat bovenaan, vlak voor de kennismakingsknop. Op kleinere schermen herken je hem aan het tweekleurige rondje.
+Op de Mac bouwt **Start-Verzuimproof.command** de site en opent die in je browser. Deze versie is alleen op de Mac bereikbaar. Je kunt na een build ook **dist/index.html** rechtstreeks openen.
 
-- **Rust** is de standaard. Deze versie gebruikt groene accenten, een cursief lettertype in de koppen en een paginabrede foto.
-- **Studio** gebruikt kobaltblauw, zachtgeel, een zwart-witportret, een eigen beeldmerk en een andere indeling voor de diensten, werkwijze en Poortwachtercheck.
-- **Horizon** gebruikt een zon en duinen als beeldmerk, aubergine en terracotta op crème, twee illustraties en grote koppen in Newsreader. In dit ontwerp staan de twee diensten onder elkaar.
+Bij een draaiende productiepreview kun je na `npm run build` de pagina verversen. De preview vindt de nieuwe CSS- en JavaScript-bestanden automatisch. Herstart de server wel als de servercode zelf is gewijzigd.
 
-Met `?thema=horizon`, `?thema=studio` of `?thema=rust` open je rechtstreeks een variant. De knop bewaart de keuze lokaal wanneer de browser dat toestaat. Er worden geen afspraken of contactgegevens in die opslag gezet.
+## Op je telefoon via wifi
+
+Verbind je telefoon en je Mac met hetzelfde vertrouwde netwerk. Dubbelklik op **Start-Verzuimproof-Wifi.command** of voer in de projectmap `npm run dev -- --lan` uit. Open op je telefoon het volledige adres dat Terminal toont, inclusief `http://` en het poortnummer. De server kiest een privéadres van de Mac. Als er geen of meerdere privéadressen zijn, meldt de server dat en start hij niet.
+
+Iedereen die dit adres op het lokale netwerk kan bereiken, kan de website bekijken. Laat het Terminal-venster open tijdens het testen. Ververs de pagina na wijzigingen en stop de server daarna met Ctrl+C.
 
 ## Project
 
@@ -19,25 +29,23 @@ De broncode staat in **src**. De gegenereerde map **dist** bevat alleen de webbe
 | Opdracht | Resultaat |
 | --- | --- |
 | `npm run build` | Bouwt dist opnieuw, valideert de scripts en geeft statische bestanden versienamen op basis van hun inhoud. |
-| `npm test` | Bouwt opnieuw en controleert bestanden, cacheverwijzingen, thema’s, opslag en lokaal servergedrag. |
-| `npm run dev` | Serveert src voor ontwikkeling. Ververs de browser na een wijziging. |
+| `npm test` | Bouwt opnieuw en controleert bestanden, cacheverwijzingen, de lichte huisstijl en lokaal servergedrag. |
+| `npm run dev` | Serveert src voor ontwikkeling op deze computer. |
+| `npm run dev -- --lan` | Serveert src op het privéadres van de computer. |
 | `npm run preview` | Serveert de productiebuild op [het lokale adres](http://127.0.0.1:4173/). |
-| `npm run bundle` | Levert een zelfstandig HTML-bestand met alle beelden, scripts, lettertypen en stijlen. |
-| `node standalone.mjs --studio` | Levert na de build een zelfstandig HTML-bestand met Studio als eerste keuze. |
-| `node standalone.mjs --horizon` | Levert na de build Verzuimproof-Horizon.html met Horizon als startthema. |
-
-De Mac-starter opent de productiebuild in Horizon. Hij gebruikt standaard poort 4173 en kiest een vrije poort als die al in gebruik is. Stop de server met Ctrl+C. Je kunt ook het losse HTML-bestand rechtstreeks openen zonder server.
+| `npm run bundle` | Maakt Verzuimproof-Rust.html met alle beelden, scripts, lettertypen en stijlen. |
 
 ## Aanpassen
 
-- **src/index.html** bevat de teksten, navigatie en drie varianten voor de openingssectie.
-- **src/style.css** bevat de basis en de regels voor Studio en Horizon. **src/theme.js** kiest het thema en onthoudt de voorkeur.
-- **src/app.js** bevat de vergelijker, voorbeeldtarieven, planner, bronverwijzingen en de tien momenten in de Poortwachtercheck.
-- **src/assets** bevat de beelden, logo’s, lettertypen en hun licenties. [Beeldmateriaal.md](Beeldmateriaal.md) licht de fictieve fotografie en illustraties toe.
-- [Poortwachter.md](Poortwachter.md) bevat het onderzoek met officiële bronnen.
+- **src/index.html** bevat het woordmerk, de navigatie, de tarieven, het contactformulier en de teksten. Zet Engelse vertalingen op de afzonderlijke tekstelementen in `data-en`. De attributen `data-en-label`, `data-en-alt` en `data-en-content` vertalen toegankelijkheidslabels, beeldbeschrijvingen en de metabeschrijving.
+- **src/style.css** bevat de huisstijl Rust, de navigatiebalk en de aanpassingen voor verschillende schermgroottes.
+- **src/app.js** regelt de taalkeuze, dialoogvensters, abonnementsvergelijking en het demoformulier.
+- De pictogrammen komen uit [Lucide](https://lucide.dev/) 0.544.0. De SVG-vormen uit `lucide-react` staan als symbolen met het voorvoegsel `lucide-` in **src/index.html**. Voor het groene CROV-zegel gebruiken we `badge-check` met een witte vink. De [licentietekst](src/assets/lucide-LICENSE.txt) gaat mee in de productiebuild en in het losse HTML-bestand.
+- **src/assets** bevat de foto’s, de lettertypen en hun licenties. [Beeldmateriaal.md](Beeldmateriaal.md) licht de fictieve fotografie toe.
+- [Poortwachter.md](Poortwachter.md) bevat de achtergrondinformatie en bronnen voor de Dossier Check, CROV en eigenrisicodragerschap.
 
 ## Eventueel later op Vercel
 
 Gebruik de projectmap met package.json en vercel.json als hoofdmap. De configuratie kiest `npm run build` en publiceert uitsluitend dist. De optionele omgevingsvariabele SITE_URL bepaalt de canonieke URL en de deelafbeelding. Er is geen domein verzonnen.
 
-De demonstratie blijft buiten de zoekindex via noindex. Werk vóór een commerciële lancering de prijzen, pakketten, privacytekst, contactgegevens en boekingsroute bij. Pas daarna de instelling voor indexering in build.mjs aan. De echte boekingsroute kan via bookingUrl bovenaan src/app.js worden aangesloten. Test de gekozen dienst en de bevestigingen voordat je klanten uitnodigt.
+De demonstratie blijft buiten de zoekindex via noindex. Controleer vóór een commerciële lancering de prijzen en pakketten, sluit het formulier aan op een eigen ontvangstadres en werk de demo- en privacyteksten bij. Controleer de ontvangst en bevestiging voor beide talen en contactkanalen. Pas daarna de instelling voor indexering in build.mjs aan.

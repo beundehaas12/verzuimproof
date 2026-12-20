@@ -6,7 +6,13 @@ Onderzoeksnotitie voor de eigenaar van Verzuimproof · 19 december 2026
 
 Een goede verzuimbegeleider kan bij elke stap drie vragen beantwoorden. Wat is er afgesproken? Wie doet wat? Wanneer bekijken we het resultaat? UWV kan een re-integratieverslag gebruiken om de gevolgde aanpak te beoordelen. Alleen een ingevuld formulier geeft nog geen antwoord op de vraag of de werkgever genoeg heeft gedaan. [UWV over de beoordeling](https://www.uwv.nl/nl/ziek/re-integratie/beoordeling-re-integratieverslag)
 
-De website laat een werkgever daarom kiezen tussen een eigen team dat advies nodig heeft, begeleiding waarbij de casemanager de uitvoering coördineert, en een zelfstandige opdracht voor een grotere groep dossiers. De Poortwachtercheck demonstreert hoe dat werkt, zonder dat de bezoeker een casus hoeft te uploaden.
+De website laat met een fictief voorbeeld zien wat een Dossier Check oplevert. De werkgever kan ook kiezen voor een abonnement of voor langdurige inzet. Het tijdschema hieronder dient als achtergrond voor de casemanager.
+
+## Vakdiploma en eigenrisicodragerschap
+
+De [opleiding Casemanager Regie op Verzuim](https://cs-opleidingen.nl/opleidingen/casemanager-regie-op-verzuim-crov) behandelt onder meer arbeidsrecht, sociale zekerheid, dossierbegeleiding en gesprekstechnieken. De badge verwijst naar het opgegeven diploma. Het [keurmerk van de RNVC](https://rnvc.nl/keurmerk-rnvc/) is voorbehouden aan registerleden. Een persoonlijke link kan later bij de uitleg over CROV komen.
+
+UWV beschrijft de uitkeringslasten en re-integratietaken van de eigenrisicodrager afzonderlijk voor de [Ziektewet](https://www.uwv.nl/nl/eigenrisicodrager/eigenrisicodrager-ziektewet) en de [WGA](https://www.uwv.nl/nl/eigenrisicodrager/eigenrisicodrager-wga). De site nodigt werkgevers uit hun situatie te bespreken. Spreek per opdracht af wie welke taken uitvoert.
 
 ## Wie waarvoor verantwoordelijk is
 
@@ -54,6 +60,7 @@ Bronnen zijn de Autoriteit Persoonsgegevens over [registratie](https://autoritei
 
 | Voorbeeld | Past bij | Voor een echt voorstel vastleggen |
 | --- | --- | --- |
+| Dossier Check · € 295 per dossier | Eenmalig inzicht in lopende verzuimdossiers. | Aantal dossiers, omvang van de beoordeling, schriftelijke bevindingen en nabespreking. |
 | Advies · € 149 per maand | Eigen leidinggevende houdt regie en wil een vast klankbord. | Aantal dossiers, bereikbaarheid en omvang van de maandelijkse controle. |
 | Regie · € 349 per maand | De werkgever wil ook de begeleiding laten coördineren. | Gesprekken, registratie, toegangsrechten, meldingen en eventuele meerkosten. |
 | Zzp-inzet · € 95 per uur | Een afgebakende opdracht met meerdere dossiers en een overdracht. | Resultaat, looptijd, zelfstandige uitvoering en evaluatiemomenten. |

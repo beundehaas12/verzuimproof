@@ -41,22 +41,19 @@ export async function build({env=process.env,output=join(project, 'dist')}={}) {
       await asset('assets/'+file,await readFile(join(src,'assets',file)));
     }
     const script = await read('app.js');
-    const theme = await read('theme.js');
     const styles = await read('style.css');
     new Script(script,{filename:'src/app.js'});
-    new Script(theme,{filename:'src/theme.js'});
-    await asset('theme.js',theme);
     await asset('app.js', script);
     // In de build staat de stylesheet in dezelfde map als de lettertypen en beelden.
     await asset('style.css',linkAssets(styles).replaceAll('url(assets/', 'url('));
     const page = linkAssets(await read('index.html'));
-    // De planner gebruikt voorbeeldmomenten en fictieve prijzen. Houd ze uit de zoekindex.
+    // Houd de demo met voorbeeldprijzen uit de zoekindex.
     const metadata = [
       '<meta property="og:type" content="website">',
       '<meta property="og:locale" content="nl_NL">',
       '<meta property="og:site_name" content="Verzuimproof">',
       '<meta property="og:title" content="Grip op verzuim. Rust in je bedrijf.">',
-      '<meta property="og:description" content="Verzuimbegeleiding voor werkgevers in Nederland. Vergelijk abonnementen en langdurige zzp-inzet.">',
+      '<meta property="og:description" content="Verzuimbegeleiding voor werkgevers in Nederland. Kies een Dossier Check, een abonnement of langdurige inzet.">',
       '<meta name="twitter:card" content="summary_large_image">',
       '<meta name="robots" content="noindex,nofollow">'
     ];
