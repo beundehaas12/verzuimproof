@@ -376,20 +376,19 @@ dialog p+.btn{margin-top:1.6rem}
   .wide .small{font-size:.87rem;text-align:left;margin:.35rem 0 0}
 }
 @media(max-width:600px){
-  dialog,#info.wide{
-    --inset:var(--edge);width:100%;height:100vh;height:100dvh;max-height:none;
-    padding-top:var(--safe-top);border-radius:0;
+  #info,#info.wide,#contact{
+    --inset:clamp(1rem,5vw,1.5rem);width:calc(100% - 1.5rem);
+    max-height:calc(100dvh - max(16dvh,2 * var(--safe-top)));
   }
+  :is(#info,#contact)::backdrop{-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
   .dialog-head{min-height:var(--header);padding-block:.75rem;gap:.75rem}
   .dialog-head h2{font-size:clamp(1.23rem,5.3vw,1.45rem);gap:.6rem}
   .dialog-head h2 .icon{width:1.1em;height:1.1em}
-  .dialog-body{padding-block:.65rem max(1.5rem,env(safe-area-inset-bottom,0px))}
+  .dialog-body{padding-block:.65rem 1.5rem}
   .dialog-body .btn{width:100%}
-  .plan-action{padding-bottom:max(.8rem,env(safe-area-inset-bottom,0px))}
-  .wide .dialog-body{padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))}
 }
 @media(max-height:520px){
-  dialog,#info.wide{max-height:100dvh}
+  dialog,#info.wide{max-height:calc(100dvh - 2rem)}
   .dialog-head{min-height:0;padding-block:.5rem}
   .dialog-head h2{font-size:1.3rem}
   .plan-tabs,.plan-action{position:static}
@@ -397,7 +396,6 @@ dialog p+.btn{margin-top:1.6rem}
 }
 
 /* Contact */
-#contact{width:min(39rem,calc(100% - 3rem))}
 #contact form{display:grid;grid-template-columns:minmax(0,1fr);gap:1.15rem}
 .contact-subject{
   display:grid;gap:.3rem;padding:.9rem 1.1rem;
@@ -456,7 +454,6 @@ dialog p+.btn{margin-top:1.6rem}
 #contact .btn{width:100%;margin-top:.25rem}
 #contact [aria-busy=true] .btn{cursor:progress;color:white;background:var(--deep)}
 @media(max-width:600px){
-  #contact{width:100%}
   #contact form{gap:1rem}
   .contact-subject{padding:.8rem .95rem}
   #subject{font-size:1.08rem}
@@ -498,7 +495,7 @@ dialog p+.btn{margin-top:1.6rem}
   padding-block:clamp(.5rem,1.4dvh,1.25rem) max(1.25rem,env(safe-area-inset-bottom,0px));
   gap:var(--menu-gap);animation:fade .2s ease-out;
 }
-.menu-links{display:grid;gap:var(--menu-gap);align-content:start}
+.menu-links{display:grid;gap:max(1.15rem,var(--menu-gap));align-content:start}
 .menu-services,.menu-sections{display:grid;grid-template-rows:auto;grid-auto-rows:minmax(clamp(3.55rem,7.9dvh,4.6rem),auto)}
 .menu-sections{grid-auto-rows:minmax(clamp(2.75rem,6.7dvh,3.7rem),auto)}
 .menu-services button+button,.menu-sections a+a{border-top:1px solid #edf2ef}
@@ -513,7 +510,7 @@ dialog p+.btn{margin-top:1.6rem}
 }
 .menu-services button,.menu-sections a{display:flex;align-items:center;line-height:1.3;text-align:left}
 .menu-services button{
-  gap:.85rem;min-height:3.25rem;padding-block:.3rem;
+  gap:.85rem;min-height:3.25rem;padding-block:.625rem;
   font-size:clamp(1.16rem,5vw,1.4rem);font-weight:600;letter-spacing:-.03em;
 }
 .menu-services .icon:first-child{
@@ -532,9 +529,9 @@ dialog p+.btn{margin-top:1.6rem}
 .mobile-languages button{min-height:44px;border-radius:2rem;color:var(--muted);font-size:.88rem;font-weight:620;outline-offset:-2px}
 .mobile-languages [aria-pressed=true]{color:var(--teal);background:var(--paper);box-shadow:0 1px 4px #102f2e18}
 @media(max-height:710px){
-  .menu-content{--menu-gap:.65rem;padding-top:.25rem}
+  .menu-content{--menu-gap:.65rem;padding-top:.75rem}
   .menu-services,.menu-sections{grid-auto-rows:1fr}
-  .menu-services button{min-height:46px}
+  .menu-services button{min-height:56px}
   .menu-services .icon:first-child{width:2.15rem;height:2.15rem;padding:.5rem}
   .menu-sections .menu-heading{min-height:2rem}
 }
@@ -615,10 +612,8 @@ dialog p+.btn{margin-top:1.6rem}
   .hero h1{font-size:min(11.65vw,4.35rem);margin-bottom:1rem}
   .hero h1:lang(en){font-size:min(11.85cqi,4.35rem)}
   .intro{font-size:1.055rem;line-height:1.55;max-width:30em}
-  .actions{margin-top:1.5rem;gap:1.3rem}
+  .actions{margin-top:1.5rem;gap:.75rem}
   .actions .btn{min-height:3.15rem;font-size:.98rem;padding-inline:1.18rem;gap:.55rem}
-  .actions .outline{border:0;background:transparent;padding-inline:0;color:var(--teal);gap:.35rem}
-  .actions .outline:hover{box-shadow:none;background:transparent}
   .credential{margin-top:.65rem}
   .hero-image{position:relative;inset:auto;order:1;aspect-ratio:1.5;overflow:hidden;border-radius:1.2rem 1.2rem 0 0;margin-top:1.1rem;z-index:auto}
   .hero-image img{object-position:center top;height:100%;width:100%;object-fit:cover}
@@ -687,9 +682,8 @@ dialog p+.btn{margin-top:1.6rem}
 @media(max-width:520px){
   .credential{font-size:.92rem;gap:.4rem}
   .method h2{font-size:min(2.6rem,9.5vw)}
-  .actions{gap:clamp(.85rem,4vw,1.25rem)}
-  .actions .btn{font-size:clamp(.91rem,3.85vw,1rem);gap:.4rem}
-  .actions button.btn{padding-inline:1rem}
+  .actions{gap:.65rem}
+  .actions .btn{flex:1 1 8.5rem;font-size:clamp(.91rem,3.85vw,1rem);gap:.4rem;padding-inline:.5rem}
   .hero-image{aspect-ratio:1.35}
   .foot-links{display:grid;grid-template-columns:auto auto;column-gap:2rem}
   .foot-links>*{justify-content:center}
@@ -697,7 +691,6 @@ dialog p+.btn{margin-top:1.6rem}
 @media(max-width:395px){
   :root{--gutter:5vw}
   .head-inner{gap:.5rem}
-  .actions button.btn{padding-inline:.95rem}
   .actions button.btn svg{display:none}
   .services{--service-inset:1.2rem}
   .offer{padding-block:1.45rem}
