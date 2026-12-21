@@ -133,30 +133,39 @@ test('Nederlandse startpagina met drie diensten, taalkeuze en passende contacton
   assert.match(html,/lang="en" aria-label="English" role="menuitemradio" aria-checked="false"/);
   assert.match(html,/class="hamburger" aria-controls="mobile-menu" aria-haspopup="dialog"/);
   const [,mobileMenu]=html.match(/<dialog id="mobile-menu"[^>]*>(.*?)<\/dialog>/s);
-  assert.match(mobileMenu,/class="menu-close"[^>]*autofocus/);
-  assert.match(mobileMenu,/data-contact=""/);
+  assert.match(mobileMenu,/class="menu-close"[^>]*aria-label="Menu sluiten"/);
+  assert.match(mobileMenu,/data-contact="algemeen"/);
   const [,mobileLanguages]=mobileMenu.match(/<div class="mobile-languages"[^>]*>(.*?)<\/div>/s);
   assert.match(mobileLanguages,/lang="nl" aria-pressed="true"/);
   assert.match(mobileLanguages,/lang="en" aria-pressed="false"/);
-  assert.match(html,/data-info="crov"[^>]*>\s*<svg[^>]*><use href="#lucide-badge-check"\/><\/svg>\s*<span data-en="CROV-certified case manager">CROV-gecertificeerde casemanager<\/span>\s*<\/button>/);
+  assert.match(html,/data-info="crov"[^>]*>\s*<svg[^>]*><use href="#lucide-badge-check"\/><\/svg>\s*<span data-en="CROV-certified">CROV-gecertificeerd<\/span>\s*<svg[^>]*><use href="#lucide-chevron-right"\/><\/svg>\s*<\/button>/);
   assert.doesNotMatch(html,/\b(ik|mij|mijn)\b|Crov®|Poortwachtercheck|id="moment"/i);
   const offers=[...html.matchAll(/<article class="offer [^"]+">.*?data-info="([^"]+)"/gs)];
   assert.deepEqual(offers.map(match=>match[1]),['dossier','abonnementen','samenwerking']);
   const menuOffers = [...mobileMenu.matchAll(/data-info="([^"]+)"/g)];
   assert.deepEqual(menuOffers.map(match=>match[1]),offers.map(match=>match[1]));
-  for (const id of ['diensten','werkwijze','poortwachter','erd','vragen']) {
+  for (const id of ['diensten','werkwijze','poortwachter','vragen']) {
     assert.ok(mobileMenu.includes('href="#'+id+'"'),id);
   }
   for (const [,key] of html.matchAll(/data-info="([^"]+)"/g)) {
     assert.ok(html.includes('id="'+key+'" hidden'),key);
     assert.ok(html.includes('id="'+key+'-title"'),key);
   }
-  for (const [,topic] of html.matchAll(/data-contact="([^"]*)"/g)) {
-    assert.ok(html.includes('<option value="'+topic+'"'),topic);
-  }
-  assert.match(html,/class="service-help".*?Twijfel je.*?data-contact="".*?Neem contact op/s);
-  for (const scheme of ['ziektewet','wga']) {
-    assert.ok(html.includes('https://www.uwv.nl/nl/eigenrisicodrager/eigenrisicodrager-'+scheme));
+  assert.match(html,/class="service-help".*?Hulp nodig bij je keuze.*?data-contact="keuzehulp".*?Stel je vraag/s);
+  assert.doesNotMatch(html,/\berd\b|eigenrisicodrager|self-insurance|CROV-gecertificeerde casemanager|CROV-certified case manager/i);
+});
+
+test('Elk venster opent met focus op het venster en een aparte sluitknop naast de kop',async()=>{
+  const html=(await request('/')).body.toString();
+  const dialogs=[...html.matchAll(/<dialog ([^>]*)>(.*?)<\/dialog>/gs)];
+  assert.equal(dialogs.length,3);
+  for (const [,attributes,body] of dialogs) {
+    assert.match(attributes,/\bautofocus\b/);
+    assert.doesNotMatch(body,/\bautofocus\b/);
+    const head=body.split(/<div class="(?:menu-scroll|dialog-body)">/)[0];
+    assert.match(head,/class="(?:menu-head wrap|dialog-head)"/);
+    assert.match(head,/class="(?:menu-close|close)".*?href="#lucide-x"/s);
+    assert.equal(body.match(/href="#lucide-x"/g).length,1);
   }
 });
 test('De twee dossierchecks en drie abonnementen koppelen tab, prijs en contactonderwerp',async()=>{
@@ -186,14 +195,34 @@ test('De twee dossierchecks en drie abonnementen koppelen tab, prijs en contacto
   assert.match(html,/class="offer freelance".*?Op aanvraag/s);
   assert.doesNotMatch(html,/op zzp-basis|€\s?(295|495)\b/i);
 });
-test('Contactdemo zonder agenda, gegevensverzending of externe scripts',async()=>{
+test('Contact met vast onderwerp, herkomst, validatie en lokale bevestiging',async()=>{
   const html=(await request('/')).body.toString();
   const js=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
-  assert.match(html,/<form method="dialog" autocomplete="off">/);
-  assert.match(html,/type="email"/);
-  assert.match(html,/type="tel"/);
+  const [,form]=html.match(/<form method="dialog" novalidate>(.*?)<\/form>/s);
+  assert.doesNotMatch(html,/\bdemo|<select/i);
+  assert.match(form,/id="subject".*?type="hidden" name="topic".*?type="hidden" name="source".*?name="name"/s);
+  for (const [,topic] of html.matchAll(/data-contact="([^"]*)"/g)) {
+    assert.ok(topic && js.includes('  '+topic+': ['),topic);
+  }
+  for (const field of ['name','email','phone','channel']) {
+    assert.ok(form.includes('aria-describedby="'+field+'-error"'));
+    assert.ok(form.includes('id="'+field+'-error" aria-live="polite"'));
+  }
+  assert.doesNotMatch(html,/zakelijk|business (?:phone|email)/i);
+  assert.match(form,/name="email" type="email"[^>]*required/);
+  assert.match(form,/name="phone" type="tel"[^>]*required/);
+  assert.doesNotMatch(form,/<input[^>]*(?:disabled|checked)/);
+  assert.equal((form.match(/type="radio" name="channel"[^>]*required/g) || []).length,2);
+  assert.match(form,/<textarea id="contact-message" name="message"[^>]+aria-describedby="message-hint"><\/textarea>/);
+  assert.doesNotMatch(form,/<textarea[^>]*required/);
+  assert.match(form,/id="message-hint".*?medische gegevens/);
+  assert.match(form,/role="alert"/);
+  assert.match(html,/<h2 id="contact-title"[^>]*>Je contactgegevens<\/h2>/);
+  const [,confirmation]=html.match(/<div id="contact-result" hidden>(.*?)<\/div>/s);
+  assert.match(confirmation,/<h2 id="sent-title"[^>]*aria-describedby="sent-message"[^>]*>Bedankt voor je aanvraag!<\/h2>/);
+  assert.doesNotMatch(confirmation,/<button/);
   assert.doesNotMatch(html+js,/data-plan=|bookingUrl|planner|type="(?:time|date)"/i);
-  assert.match(js,/form\.addEventListener\('submit', \(event\) => \{\s*event\.preventDefault\(\)/);
+  assert.match(js,/form\.addEventListener\('submit', async \(event\) => \{\s*event\.preventDefault\(\)/);
   assert.doesNotMatch(js,/fetch\(|sendBeacon\(|XMLHttpRequest|localStorage/);
   assert.doesNotMatch(html,/<script[^>]+src="https?:/);
 });

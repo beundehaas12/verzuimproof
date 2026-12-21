@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title data-en="Verzuimproof | Sickness absence support for employers in the Netherlands">Verzuimproof | Persoonlijke verzuimbegeleiding voor werkgevers</title>
-  <meta name="description" content="Verzuimbegeleiding voor werkgevers. Laat lopende dossiers controleren, kies een abonnement of haal voor langere tijd een CROV-gecertificeerde casemanager in huis." data-en-content="Sickness absence support for employers in the Netherlands. Choose a case file review, monthly support or a dedicated CROV-qualified case manager.">
+  <meta name="description" content="Verzuimbegeleiding voor werkgevers. Laat lopende dossiers controleren, kies een abonnement of schakel ons voor langere tijd in." data-en-content="Sickness absence support for employers in the Netherlands. Choose a case file review, monthly support or long-term support.">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="only light">
   <!-- public metadata -->
@@ -45,6 +45,10 @@
       <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/>
       <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>
     </symbol>
+    <symbol id="lucide-mail" viewBox="0 0 24 24">
+      <rect x="2" y="4" width="20" height="16" rx="2"/>
+      <path d="m22 7-8.97 5.7a2 2 0 0 1-2.06 0L2 7"/>
+    </symbol>
     <symbol id="lucide-menu" viewBox="0 0 24 24">
       <path d="M4 5h16"/>
       <path d="M4 12h16"/>
@@ -58,6 +62,9 @@
     </symbol>
     <symbol id="lucide-minus" viewBox="0 0 24 24">
       <path d="M5 12h14"/>
+    </symbol>
+    <symbol id="lucide-phone" viewBox="0 0 24 24">
+      <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>
     </symbol>
     <symbol id="lucide-plus" viewBox="0 0 24 24">
       <path d="M5 12h14"/>
@@ -80,7 +87,7 @@
   </svg>
 
   <div class="ios-status-color" aria-hidden="true"></div>
-  <header class="masthead">
+  <header class="masthead" data-source="Hoofdnavigatie">
     <div class="wrap head-inner">
       <a class="brand" href="#top" aria-label="Verzuimproof">Verzuim<span>proof</span></a>
       <nav id="navigation" aria-label="Hoofdnavigatie" data-en-label="Main navigation">
@@ -88,14 +95,13 @@
           <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="service-menu"><span data-en="Services">Diensten</span> <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-down"/></svg></button>
           <div class="nav-popup" id="service-menu" hidden>
             <a href="#diensten" data-en="All services">Alle diensten</a>
-            <button type="button" data-info="dossier"><svg class="icon" aria-hidden="true"><use href="#lucide-file-text"/></svg><span data-en="Case file review">Dossier Check</span></button>
-            <button type="button" data-info="abonnementen"><svg class="icon" aria-hidden="true"><use href="#lucide-layers"/></svg><span data-en="Subscriptions">Abonnementen</span></button>
-            <button type="button" data-info="samenwerking"><svg class="icon" aria-hidden="true"><use href="#lucide-users"/></svg><span data-en="Long-term support">Langdurige inzet</span></button>
+            <button type="button" data-info="dossier" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-file-text"/></svg><span data-en="Case file review">Dossier Check</span></button>
+            <button type="button" data-info="abonnementen" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-layers"/></svg><span data-en="Subscriptions">Abonnementen</span></button>
+            <button type="button" data-info="samenwerking" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-users"/></svg><span data-en="Long-term support">Langdurige inzet</span></button>
           </div>
         </div>
         <a href="#werkwijze" data-en="How we work">Werkwijze</a>
         <a href="#poortwachter" data-en="Case example">Praktijkvoorbeeld</a>
-        <a href="#erd">ERD</a>
         <a href="#vragen" data-en="FAQs">Vragen</a>
       </nav>
       <div class="head-actions">
@@ -110,16 +116,20 @@
             <button type="button" lang="en" aria-label="English" role="menuitemradio" aria-checked="false" tabindex="-1">English<svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg></button>
           </div>
         </div>
-        <button class="btn head-btn" data-contact=""><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg>Contact</button>
+        <a class="call-link" role="link" aria-disabled="true">
+          <svg class="icon" aria-hidden="true"><use href="#lucide-phone"/></svg>
+          <span>0800-XXX</span>
+        </a>
+        <button class="btn head-btn" data-contact="algemeen" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg>Contact</button>
         <button class="hamburger" aria-controls="mobile-menu" aria-haspopup="dialog" aria-expanded="false" aria-label="Menu openen" data-en-label="Open menu"><svg class="icon" aria-hidden="true"><use href="#lucide-menu"/></svg></button>
       </div>
     </div>
   </header>
 
-  <dialog id="mobile-menu" aria-label="Menu">
+  <dialog id="mobile-menu" data-source="Mobiel menu" aria-label="Menu" autofocus>
     <div class="menu-head wrap">
       <a class="brand" href="#top" aria-label="Verzuimproof">Verzuim<span>proof</span></a>
-      <button type="button" class="menu-close" aria-label="Menu sluiten" data-en-label="Close menu" autofocus>
+      <button type="button" class="menu-close" aria-label="Menu sluiten" data-en-label="Close menu">
         <svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg>
       </button>
     </div>
@@ -151,7 +161,6 @@
             <div class="menu-heading" id="menu-sections-title" data-en="Information">Informatie</div>
             <a href="#werkwijze" data-en="How we work">Werkwijze</a>
             <a href="#poortwachter" data-en="Case example">Praktijkvoorbeeld</a>
-            <a href="#erd" data-en="Self-insurance (ERD)">Eigenrisicodrager (ERD)</a>
             <a href="#vragen" data-en="Frequently asked questions">Veelgestelde vragen</a>
           </div>
         </nav>
@@ -163,14 +172,17 @@
               <button type="button" lang="en" aria-pressed="false" aria-label="English">EN</button>
             </div>
           </div>
-          <button class="btn" data-contact="" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg><span data-en="Get in touch">Neem contact op</span></button>
+          <div class="menu-contact">
+            <span data-call></span>
+            <button class="btn" data-contact="algemeen" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg>Contact</button>
+          </div>
         </div>
       </div>
     </div>
   </dialog>
 
   <main id="inhoud">
-    <section class="hero" aria-labelledby="titel">
+    <section class="hero" data-source="Startpagina" aria-labelledby="titel">
       <picture class="hero-image">
         <source media="(max-width: 760px)" srcset="assets/gesprek-sm.webp">
         <img src="assets/gesprek.webp" fetchpriority="high" width="1983" height="793" alt="Een verzuimadviseur in gesprek met een werkgever" data-en-alt="An absence management adviser speaking with an employer">
@@ -178,14 +190,15 @@
       <div class="wrap hero-inner">
         <div class="hero-copy">
           <h1 id="titel"><span data-en="Absence support.">Grip op verzuim.</span><br><em data-en="Peace of mind.">Rust in je bedrijf.</em></h1>
-          <p class="intro" data-en="We help employers in the Netherlands manage sick leave. We review case files, keep track of deadlines and help employees return to work.">We helpen werkgevers bij verzuim. We controleren lopende dossiers, bewaken de termijnen en begeleiden je medewerkers bij hun terugkeer naar werk.</p>
+          <p class="intro" data-en="We review sickness absence files, track deadlines and help your employees return to work.">We controleren je verzuimdossiers, bewaken de termijnen en begeleiden je medewerkers bij hun terugkeer naar werk.</p>
           <div class="actions">
-            <button class="btn" data-contact=""><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg><span data-en="Get in touch">Neem contact op</span></button>
+            <button class="btn" data-contact="kennismaking" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg><span data-en="Let’s talk">Kennismaken</span></button>
             <a class="btn outline" href="#diensten"><span data-en="Our services">Onze diensten</span> <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-down"/></svg></a>
           </div>
-          <button type="button" class="credential" data-info="crov" aria-haspopup="dialog" aria-label="CROV-gecertificeerde casemanager. Wat betekent CROV?" data-en-label="CROV-certified case manager. What does CROV mean?">
+          <button type="button" class="credential" data-info="crov" aria-haspopup="dialog" aria-label="CROV-gecertificeerd. Wat betekent CROV?" data-en-label="CROV-certified. What does CROV mean?">
             <svg class="icon" aria-hidden="true"><use href="#lucide-badge-check"/></svg>
-            <span data-en="CROV-certified case manager">CROV-gecertificeerde casemanager</span>
+            <span data-en="CROV-certified">CROV-gecertificeerd</span>
+            <svg class="icon go" aria-hidden="true"><use href="#lucide-chevron-right"/></svg>
           </button>
         </div>
         <a class="quick-link" href="#poortwachter">
@@ -196,7 +209,7 @@
       </div>
     </section>
 
-    <section class="services wrap" id="diensten">
+    <section class="services wrap" id="diensten" data-source="Diensten">
       <div class="center">
         <p class="eyebrow" data-en="Our services">Onze diensten</p>
         <h2><span data-en="What support">Welke hulp</span> <em data-en="do you need?">past bij je?</em></h2>
@@ -208,76 +221,79 @@
             <span class="type"><span data-en="From €249">Vanaf € 249</span> <small data-en="per file, excl. VAT">per dossier, excl. btw</small></span>
           </div>
           <h3 data-en="Case file review">Dossier Check</h3>
-          <p data-en="Is your file ready for UWV to review? We check ongoing cases and files you’re preparing for a WIA application.">Is je dossier klaar voor een toetsing door het UWV? We controleren lopende dossiers en dossiers voor een WIA-aanvraag.</p>
+          <p data-en="Have an ongoing case reviewed or prepare your file for a WIA application.">Laat een lopend verzuimdossier controleren of bereid je voor op een WIA-aanvraag.</p>
           <ul class="ticks">
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Independent review">Onafhankelijke beoordeling</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Written advice and next steps">Schriftelijk advies met actiepunten</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="No subscription required">Geen abonnementsverplichting</span></li>
           </ul>
-          <button class="btn" data-info="dossier" data-en="Compare file reviews">Vergelijk dossierchecks</button>
+          <button class="btn" data-info="dossier" aria-haspopup="dialog" data-en="Compare file reviews">Vergelijk dossierchecks</button>
         </article>
         <article class="offer subscription">
           <div class="offer-heading">
             <span class="offer-icon"><svg class="icon" aria-hidden="true"><use href="#lucide-layers"/></svg></span>
-            <span class="type" data-en="Monthly fee">Vast per maand</span>
+            <span class="type"><span data-en="From €149">Vanaf € 149</span> <small data-en="per month, excl. VAT">per maand, excl. btw</small></span>
           </div>
           <h3 data-en="Subscriptions">Abonnementen</h3>
-          <p data-en="Get advice as cases come up or let us coordinate each step with your team.">Wil je bij elke ziekmelding kunnen overleggen? We adviseren je of nemen ook de dagelijkse begeleiding op ons.</p>
+          <p data-en="Get advice as cases come up or let us coordinate each step with your team.">Krijg advies bij elke ziekmelding of laat ons de dagelijkse begeleiding verzorgen.</p>
           <ul class="ticks">
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="One point of contact">Eén vast aanspreekpunt</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Deadlines for each case">Termijnen per dossier in beeld</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Basic, Plus or Complete">Basis, Plus of Compleet</span></li>
           </ul>
-          <button class="btn" data-info="abonnementen" data-en="Compare plans">Vergelijk abonnementen</button>
+          <button class="btn" data-info="abonnementen" aria-haspopup="dialog" data-en="Compare plans">Vergelijk abonnementen</button>
         </article>
         <article class="offer freelance">
           <div class="offer-heading">
             <span class="offer-icon"><svg class="icon" aria-hidden="true"><use href="#lucide-users"/></svg></span>
-            <span class="type" data-en="On request">Op aanvraag</span>
+            <span class="type"><span data-en="On request">Op aanvraag</span> <small data-en="agreed in advance">tarief in overleg</small></span>
           </div>
           <h3 data-en="Long-term support">Langdurige inzet</h3>
-          <p data-en="Need extra capacity for several months? We manage an agreed set of cases alongside your HR team.">Heeft HR voor langere tijd extra capaciteit nodig? We nemen een afgesproken groep dossiers onder onze hoede.</p>
+          <p data-en="Need extra capacity for several months? We manage an agreed set of cases alongside your HR team.">We versterken je HR-team voor langere tijd en begeleiden een vaste groep dossiers.</p>
           <ul class="ticks">
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Support for complex cases">Hulp bij complexe trajecten</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Regular updates for HR">Vast overleg met HR</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Agreed hours and duration">Uren en looptijd in overleg</span></li>
           </ul>
-          <button class="btn" data-info="samenwerking" data-en="Explore long-term support">Bekijk de samenwerking</button>
+          <button class="btn" data-info="samenwerking" aria-haspopup="dialog" data-en="Explore long-term support">Bekijk de samenwerking</button>
         </article>
       </div>
       <div class="service-help">
-        <div>
-          <h3 data-en="Unsure which service to choose?">Twijfel je welke dienst bij je past?</h3>
-          <p data-en="Tell us what’s happening in your team. We’ll help you decide what to do next.">Vertel ons kort wat er speelt. We denken met je mee over de volgende stap.</p>
+        <h3 data-en="Need help choosing a service?">Hulp nodig bij je keuze?</h3>
+        <div class="contact-options">
+          <span data-call></span>
+          <button type="button" class="ask" data-contact="keuzehulp" aria-haspopup="dialog">
+            <span data-en="Ask a question">Stel je vraag</span>
+            <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-right"/></svg>
+          </button>
         </div>
-        <button class="btn outline" data-contact=""><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg><span data-en="Get in touch">Neem contact op</span></button>
       </div>
     </section>
 
-    <section class="method wrap" id="werkwijze">
+    <section class="method wrap" id="werkwijze" data-source="Werkwijze">
       <img src="assets/werkwijze.webp" alt="Afspraken worden vastgelegd in een notitieboek" data-en-alt="Taking notes during a meeting" width="1140" height="912" loading="lazy">
       <div>
         <p class="eyebrow" data-en="How we work">Onze werkwijze</p>
         <h2><span data-en="You’ll know">Je weet steeds</span> <br><em data-en="where you stand.">waar je aan toe bent.</em></h2>
         <div class="process">
           <div><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg><h3 data-en="Tell us what’s happening">We bespreken je situatie</h3>
-          <p data-en="Leave your contact details and we’ll get in touch. You can describe the issue without sharing employee names or medical information.">Laat je gegevens achter. We nemen contact op om te horen waar je team tegenaan loopt. Dat kan zonder namen of medische details van medewerkers.</p></div>
+          <p data-en="Leave your contact details and we’ll get in touch. You can describe the issue without sharing employee names or medical information.">We bespreken waar je team tegenaan loopt. Je hoeft geen namen of medische gegevens van medewerkers te delen.</p></div>
           <div><svg class="icon" aria-hidden="true"><use href="#lucide-file-text"/></svg><h3 data-en="Agree on the work and the fee">We spreken af wat we oppakken</h3>
-          <p data-en="We agree on the files to review, who does what and what it will cost before we start.">Van een losse controle tot langdurige begeleiding. Vooraf leggen we vast om welke dossiers het gaat, wie wat doet en wat het kost.</p></div>
+          <p data-en="We agree on the files to review, who does what and what it will cost before we start.">We leggen vooraf vast welke dossiers we behandelen, wie wat doet en wat het kost.</p></div>
           <div><svg class="icon" aria-hidden="true"><use href="#lucide-users"/></svg><h3 data-en="Know what comes next">Je krijgt advies per dossier</h3>
-          <p data-en="We walk you through our findings. If you choose ongoing support, we also follow up with HR, the employee and your occupational health service.">We lichten de belangrijkste aandachtspunten toe. Kies je voor begeleiding, dan volgen we de afspraken op met HR, je medewerker en de arbodienst.</p></div>
+          <p data-en="We walk you through our findings. If you choose ongoing support, we also follow up with HR, the employee and your occupational health service.">We lichten ons advies toe. Bij doorlopende begeleiding volgen we de afspraken op met HR, je medewerker en de arbodienst.</p></div>
         </div>
-        <button class="text-btn" data-contact="" data-en="Leave your details">Laat je gegevens achter</button>
+        <button class="text-btn" data-contact="werkwijze" aria-haspopup="dialog" data-en="Leave your details">Laat je gegevens achter</button>
       </div>
     </section>
 
-    <section class="guide" id="poortwachter">
+    <section class="guide" id="poortwachter" data-source="Praktijkvoorbeeld">
       <div class="wrap guide-wrap">
         <div class="guide-intro">
           <p class="eyebrow" data-en="Dutch return-to-work rules">Wet verbetering poortwachter</p>
           <h2><span data-en="What does your file">Wat vertelt</span> <em data-en="actually show?">je dossier?</em></h2>
-          <p data-en="A return-to-work plan sets out what you agreed. Does your file also show what happened next? Our review flags missing links between the plan and the work your team has done.">In het plan van aanpak staat wat jullie hebben afgesproken. Blijkt uit het dossier ook hoe dat in de praktijk ging? Met de Dossier Check laten we zien waar het verhaal van de re-integratie nog onduidelijk is.</p>
-          <button class="btn" data-info="dossier" data-en="Choose a file review">Kies je dossiercheck</button>
+          <p data-en="A return-to-work plan sets out what you agreed. Does your file also show what happened next? Our review flags missing links between the plan and the work your team has done.">Het plan van aanpak beschrijft wat jullie afspreken. Is ook duidelijk hoe het daarna ging? Met de Dossier Check zie je waar nog uitleg ontbreekt.</p>
+          <button class="btn" data-info="dossier" aria-haspopup="dialog" data-en="Choose a file review">Kies je dossiercheck</button>
         </div>
         <article class="case-example">
           <p class="case-label"><svg class="icon" aria-hidden="true"><use href="#lucide-file-text"/></svg><span data-en="Sample finding">Voorbeeld uit een Dossier Check</span></p>
@@ -290,51 +306,29 @@
             <h4 data-en="What you get from us">Wat je van ons krijgt</h4>
             <p data-en="We identify which decisions are hard to trace and give your team specific questions to discuss with the employee.">We wijzen aan welke besluiten lastig te volgen zijn en geven je gerichte vragen mee voor het gesprek met je medewerker.</p>
           </div>
-          <button class="text-btn" data-info="dossier" data-en="Compare reviews and prices">Vergelijk de checks en prijzen</button>
         </article>
       </div>
     </section>
 
-    <section class="wrap erd" id="erd">
-      <div>
-        <p class="eyebrow" data-en="Self-insurance in the Netherlands">Eigenrisicodrager (ERD)</p>
-        <h2><span data-en="Does your business">Draag je zelf</span> <em data-en="carry the risk?">het risico?</em></h2>
-        <p data-en="An eigenrisicodrager (ERD) is an employer that bears the cost of certain benefits and has return-to-work duties. These can continue after employment ends. We can discuss who handles each case in your organisation.">Als eigenrisicodrager betaal je voor bepaalde uitkeringen en heb je taken bij de re-integratie. Ook als iemand al uit dienst is. We bespreken graag hoe je de begeleiding en overdracht binnen je organisatie regelt.</p>
-        <button class="text-btn" data-contact="erd" data-en="Discuss your ERD situation">Bespreek je ERD-situatie</button>
-      </div>
-      <div class="erd-types">
-        <article>
-          <h3 data-en="Ziektewet (Sickness Benefits Act)">Ziektewet (ZW)</h3>
-          <p data-en="For cases you cover, you pay sickness benefits and share responsibility for the return to work with the employee. This can apply when a temporary contract ends during sick leave.">Valt de uitkering onder jouw risico? Dan betaal je de Ziektewet-uitkering en werk je samen met de (ex-)medewerker aan re-integratie. Denk aan een tijdelijk contract dat eindigt tijdens ziekte.</p>
-          <a class="source" href="https://www.uwv.nl/nl/eigenrisicodrager/eigenrisicodrager-ziektewet" target="_blank" rel="noopener noreferrer" data-en="UWV guidance on the Ziektewet (Dutch)">UWV over de Ziektewet</a>
-        </article>
-        <article>
-          <h3 data-en="WGA (work disability benefits)">WGA (Werkhervatting Gedeeltelijk Arbeidsgeschikten)</h3>
-          <p data-en="For WGA cases you cover, you bear the benefit costs and are responsible for helping the employee or former employee return to work for up to ten years from the start of the benefit.">Voor een WGA-uitkering die voor jouw rekening komt, draag je de kosten en ben je verantwoordelijk voor de re-integratie van de (ex-)medewerker. Dat kan tot tien jaar na de start van de WGA-uitkering duren.</p>
-          <a class="source" href="https://www.uwv.nl/nl/eigenrisicodrager/eigenrisicodrager-wga" target="_blank" rel="noopener noreferrer" data-en="UWV guidance on the WGA (Dutch)">UWV over de WGA</a>
-        </article>
-      </div>
-    </section>
-
-    <section id="vragen" class="wrap questions">
+    <section id="vragen" class="wrap questions" data-source="Veelgestelde vragen">
       <div>
         <p class="eyebrow" data-en="Frequently asked questions">Veelgestelde vragen</p>
         <h2><span data-en="Good to">Goed om</span> <em data-en="know.">te weten.</em></h2>
         <p data-en="Want to discuss a specific situation?">Wil je je eigen situatie bespreken?</p>
-        <button class="text-btn" data-contact="" data-en="Get in touch">Neem contact op</button>
+        <button class="text-btn" data-contact="vragen" aria-haspopup="dialog" data-en="Ask a question">Stel je vraag</button>
       </div>
       <div class="faq">
         <details><summary><span data-en="Can we start with a single case file?">Is een Dossier Check ook mogelijk voor één dossier?</span><svg class="icon" aria-hidden="true"><use href="#lucide-plus"/><use href="#lucide-minus"/></svg></summary>
           <p data-en="Yes. We can review one current file or agree a fixed fee for several files. The review is a one-off service with no subscription.">Ja. We kunnen één lopend dossier bekijken of een vaste prijs afspreken voor meerdere dossiers. De check is eenmalig. Je zit nergens aan vast.</p>
-          <button class="text-btn" data-info="dossier" data-en="See the case file review">Bekijk de Dossier Check</button>
+          <button class="text-btn" data-info="dossier" aria-haspopup="dialog" data-en="See the case file review">Bekijk de Dossier Check</button>
         </details>
         <details><summary><span data-en="Which subscription fits our team?">Welk abonnement past bij ons team?</span><svg class="icon" aria-hidden="true"><use href="#lucide-plus"/><use href="#lucide-minus"/></svg></summary>
           <p data-en="Choose Basic if you manage your own files and need advice. Plus adds monthly file reviews and help preparing meetings. With Complete, we also keep your files up to date and coordinate with UWV.">Houden jullie zelf de dossiers bij en wil je af en toe overleggen? Dan past Basis. Met Plus controleren we ook maandelijks de dossiers en bereiden we gesprekken voor. Bij Compleet houden we de dossiers bij en stemmen we af met het UWV.</p>
-          <button class="text-btn" data-info="abonnementen" data-en="Compare subscriptions">Vergelijk abonnementen</button>
+          <button class="text-btn" data-info="abonnementen" aria-haspopup="dialog" data-en="Compare subscriptions">Vergelijk abonnementen</button>
         </details>
         <details><summary><span data-en="Can you take over cases already in progress?">Kunnen jullie instappen bij lopende trajecten?</span><svg class="icon" aria-hidden="true"><use href="#lucide-plus"/><use href="#lucide-minus"/></svg></summary>
           <p data-en="Yes. We start by reviewing the work so far and identifying urgent issues. For a larger caseload, we can agree on longer-term support with HR.">Ja. We bekijken eerst wat al is gedaan en wat prioriteit heeft. Bij een grotere groep dossiers kunnen we voor langere tijd meedraaien met HR.</p>
-          <button class="text-btn" data-info="samenwerking" data-en="Explore long-term support">Meer over langdurige inzet</button>
+          <button class="text-btn" data-info="samenwerking" aria-haspopup="dialog" data-en="Explore long-term support">Meer over langdurige inzet</button>
         </details>
         <details><summary><span data-en="How do you work with our occupational health service?">Hoe werken jullie samen met onze arbodienst?</span><svg class="icon" aria-hidden="true"><use href="#lucide-plus"/><use href="#lucide-minus"/></svg></summary>
           <p data-en="We work alongside your occupational health service. We help translate the occupational physician’s advice into practical arrangements with the employee and follow up on progress.">We sluiten aan bij je bestaande arbodienst. Samen met jou en je medewerker vertalen we het advies van de bedrijfsarts naar praktische werkafspraken en houden we de voortgang bij.</p>
@@ -344,55 +338,54 @@
           <a class="source" href="https://www.uwv.nl/nl/ziek/re-integratie/verslag" target="_blank" rel="noopener noreferrer" data-en="UWV guidance on the return-to-work report (Dutch)">UWV over het re-integratieverslag</a>
         </details>
         <details><summary><span data-en="What details do you need to get started?">Welke gegevens hebben jullie nodig voor het eerste contact?</span><svg class="icon" aria-hidden="true"><use href="#lucide-plus"/><use href="#lucide-minus"/></svg></summary>
-          <p data-en="Your name and a business email address or phone number are enough. Please leave out employee names and medical details. If we need documents later, we’ll agree how to share them securely.">Je naam en een zakelijk e-mailadres of telefoonnummer zijn genoeg. Deel geen namen of medische gegevens van medewerkers. Als we later stukken nodig hebben, spreken we af hoe je die veilig kunt delen.</p>
+          <p data-en="Enter your name, email address and phone number. Choose how you’d like us to contact you. You can also add a message. Please leave out employee names and medical details.">Vul je naam, e-mailadres en telefoonnummer in. Kies of je liever een e-mail krijgt of gebeld wordt. Je kunt ook een bericht toevoegen. Deel geen namen of medische gegevens van medewerkers.</p>
         </details>
       </div>
     </section>
 
-    <section class="closing">
+    <section class="closing" data-source="Kennismaken">
       <div class="wrap">
         <h2><span data-en="Let’s">Even</span> <em data-en="talk.">kennismaken?</em></h2>
-        <p data-en="Leave your contact details and we’ll get in touch to discuss the support your team needs.">Laat je gegevens achter. We nemen contact op om te bespreken wat je team nodig heeft.</p>
-        <button class="btn" data-contact=""><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg><span data-en="Leave your details">Laat je gegevens achter</span></button>
+        <p data-en="Call us to talk about your situation, or leave your details and we’ll get in touch.">Bel ons om je situatie te bespreken. Liever dat wij contact opnemen? Laat dan je gegevens achter.</p>
+        <div class="contact-options">
+          <button class="btn" data-contact="kennismaking" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg><span data-en="Leave your details">Laat je gegevens achter</span></button>
+          <span data-call></span>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer>
+  <footer data-source="Voettekst">
     <div class="wrap foot-inner">
       <a class="brand" href="#top" aria-label="Verzuimproof">Verzuim<span>proof</span></a>
       <div class="foot-links">
-        <a href="#diensten" data-en="Services">Diensten</a><a href="#erd">ERD</a>
-        <button data-info="crov" data-en="CROV certification">CROV-certificering</button>
-        <button data-info="privacy">Privacy</button>
+        <a href="#diensten" data-en="Services">Diensten</a>
+        <a href="#vragen" data-en="FAQs">Vragen</a>
+        <button data-info="crov" aria-haspopup="dialog" data-en="CROV certification">CROV-certificering</button>
+        <button data-info="privacy" aria-haspopup="dialog">Privacy</button>
       </div>
       <small>© 2026 Verzuimproof</small>
     </div>
   </footer>
 
-  <dialog id="info">
+  <dialog id="info" autofocus>
+    <div class="dialog-head">
+      <h2 id="crov-title" hidden><svg class="icon" aria-hidden="true"><use href="#lucide-badge-check"/></svg><span data-en="What does CROV mean?">Wat betekent CROV?</span></h2>
+      <h2 id="dossier-title" hidden><svg class="icon" aria-hidden="true"><use href="#lucide-file-text"/></svg><span data-en="Case file review">Dossier Check</span></h2>
+      <h2 id="abonnementen-title" hidden><svg class="icon" aria-hidden="true"><use href="#lucide-layers"/></svg><span data-en="Subscriptions">Abonnementen</span></h2>
+      <h2 id="samenwerking-title" hidden><span data-en="Long-term">Langdurige</span> <em data-en="support">inzet</em></h2>
+      <h2 id="privacy-title" hidden><svg class="icon" aria-hidden="true"><use href="#lucide-shield-check"/></svg><span data-en="Privacy">Privacy</span></h2>
+      <button type="button" class="close" aria-label="Sluiten" data-en-label="Close"><svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg></button>
+    </div>
     <div class="dialog-body">
-      <button class="circle close" aria-label="Sluiten" data-en-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg></button>
-
       <section id="crov" hidden>
-        <p class="eyebrow" data-en="Qualification">Vakdiploma</p>
-        <h2 id="crov-title" data-en="What does CROV mean?">Wat betekent CROV?</h2>
-        <p data-en="CROV stands for Casemanager Regie op Verzuim, a Dutch qualification in sickness absence case management. Your case manager is trained in employment law, social insurance, the costs of absence and conversations with employees.">CROV staat voor Casemanager Regie op Verzuim. Je werkt met een gediplomeerde casemanager die is opgeleid in arbeidsrecht, sociale zekerheid, de financiële gevolgen van verzuim en gespreksvoering.</p>
+        <p data-en="CROV stands for Casemanager Regie op Verzuim, a Dutch qualification in sickness absence case management. The training covers employment law, social insurance, the cost of sick leave and conversations with employees.">CROV staat voor Casemanager Regie op Verzuim. De opleiding behandelt arbeidsrecht, sociale zekerheid, de kosten van verzuim en gespreksvoering.</p>
         <h3 data-en="What that means for your team">Wat heb je daar als werkgever aan?</h3>
         <p data-en="If a return to work stalls, we help you understand what changed, who needs to be involved and how to record new agreements in the case file.">Loopt de terugkeer naar werk vast? Dan helpen we je te achterhalen wat er is veranderd, wie je bij het gesprek nodig hebt en hoe je nieuwe afspraken vastlegt in het dossier.</p>
-        <button class="btn" data-contact="" data-en="Talk to us">Neem contact op</button>
+        <button class="btn" data-contact="crov" aria-haspopup="dialog" data-en="Ask about CROV">Stel je vraag over CROV</button>
       </section>
 
       <section id="dossier" hidden>
-        <p class="eyebrow" data-en="Case file review">Dossier Check</p>
-        <h2 id="dossier-title"><span data-en="Is your sickness absence file ready for">Is jouw verzuimdossier klaar voor</span> <em data-en="a UWV assessment?">een toetsing door het UWV?</em></h2>
-        <p data-en="An incomplete or poorly documented file can have serious financial consequences. An independent review by Verzuimproof shows you how well your file supports your decisions, where the risks lie and what to do next.">Een onvolledig of onvoldoende onderbouwd verzuimdossier kan grote financiële gevolgen hebben. Met de onafhankelijke dossiercheck van Verzuimproof krijg je inzicht in de kwaliteit van jouw dossier, mogelijke risico’s en de stappen die nog nodig zijn.</p>
-        <ul class="ticks benefits">
-          <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Independent review by a certified case manager">Onafhankelijk beoordeeld door een gecertificeerd casemanager</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Personal, practical advice">Persoonlijk en praktisch advies</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="No subscription required">Geen abonnementsverplichting</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="A fee agreed in advance">Een vooraf afgesproken prijs</span></li>
-        </ul>
         <div class="plan-tabs" role="tablist" aria-label="Dossierchecks" data-en-label="File reviews" hidden>
           <button type="button" id="verzuim-tab" role="tab" aria-controls="verzuim-panel" aria-selected="true"><span data-en="Sick leave">Verzuim</span><small>€ 249</small></button>
           <button type="button" id="wia-tab" role="tab" aria-controls="wia-panel" aria-selected="false" tabindex="-1"><span data-en="WIA">WIA</span><small>€ 449</small></button>
@@ -401,39 +394,38 @@
           <article class="price-block" id="verzuim-panel">
             <h3 data-en="Sickness absence file review">Verzuimdossiercheck</h3>
             <p class="price"><strong>€ 249</strong> <span data-en="per file, excl. VAT">per dossier, excl. btw</span></p>
-            <p data-en="For employers who want to check whether an ongoing sickness absence file is in order.">Voor werkgevers die willen weten of hun lopende verzuimdossier op orde is.</p>
+            <p data-en="For ongoing sick leave. See what is documented and which steps you still need to take.">Voor een lopend traject. Je ziet wat al goed vastligt en welke stappen nog nodig zijn.</p>
             <ul class="ticks">
               <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Review against the Wet verbetering poortwachter">Toetsing aan de Wet verbetering poortwachter</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Check of required documents and deadlines">Controle van verplichte documenten en termijnen</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Assessment of return-to-work efforts">Beoordeling van de re-integratie-inspanningen</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Check of how you followed up on the occupational physician’s advice">Controle op de opvolging van adviezen van de bedrijfsarts</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Identification of potential wage sanction risks">Signalering van mogelijke loonsanctierisico’s</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Written advice with specific actions">Schriftelijk advies met concrete actiepunten</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Required documents and deadlines">Controle van documenten en termijnen</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Review of return-to-work efforts">Beoordeling van de re-integratie-inspanningen</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Follow-up on the occupational physician’s advice">Opvolging van het advies van de bedrijfsarts</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Potential wage sanction risks">Risico op een loonsanctie in beeld</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Written advice and next steps">Schriftelijk advies met actiepunten</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="30-minute follow-up call">Telefonische nabespreking van 30 minuten</span></li>
             </ul>
-            <button class="btn" data-contact="verzuim" data-en="Request a file review">Vraag verzuimdossiercheck aan</button>
+            <div class="plan-action"><button class="btn" data-contact="verzuim" aria-haspopup="dialog" data-en="Request a file review">Vraag de verzuimcheck aan</button></div>
           </article>
           <article class="price-block" id="wia-panel">
             <h3 data-en="WIA file review">WIA-dossiercheck</h3>
             <p class="price"><strong>€ 449</strong> <span data-en="per file, excl. VAT">per dossier, excl. btw</span></p>
-            <p data-en="An in-depth review of your file before you submit a WIA application.">Een uitgebreide inhoudelijke beoordeling van je dossier voorafgaand aan de WIA-aanvraag.</p>
+            <p data-en="An in-depth review of your file before you submit a WIA application.">Voor de WIA-aanvraag. Je krijgt een uitgebreide beoordeling van het volledige dossier.</p>
             <ul class="ticks">
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Everything in the sickness absence file review">Alles uit de reguliere verzuimdossiercheck</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Review of the full non-medical return-to-work report">Controle van het volledige niet-medische re-integratieverslag</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Assessment of efforts to find work with the current employer and elsewhere">Beoordeling van de inzet van het eerste en tweede spoor</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Review of the reasons behind return-to-work decisions">Beoordeling van de onderbouwing van re-integratiekeuzes</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Detailed risk analysis">Uitgebreide risicoanalyse</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Practical advice on how to address gaps">Concreet advies om tekortkomingen te herstellen</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Everything in the sickness absence review">Alles uit de verzuimdossiercheck</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Full non-medical return-to-work report">Volledig niet-medisch re-integratieverslag</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Review of efforts to find work with this or another employer">Beoordeling van het eerste en tweede spoor</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Reasons for return-to-work decisions">Onderbouwing van re-integratiekeuzes</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="In-depth risk analysis">Uitgebreide risicoanalyse</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Practical advice on how to address gaps">Advies om ontbrekende informatie aan te vullen</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="45-minute consultation">Adviesgesprek van 45 minuten</span></li>
             </ul>
-            <button class="btn" data-contact="wia" data-en="Request a WIA review">Vraag WIA-dossiercheck aan</button>
+            <div class="plan-action"><button class="btn" data-contact="wia" aria-haspopup="dialog" data-en="Request a WIA review">Vraag de WIA-check aan</button></div>
           </article>
         </div>
+        <p class="small" data-en="Both reviews are independent. You pay a fixed fee per file, excluding VAT. No subscription required.">Beide checks zijn onafhankelijk. Je betaalt een vaste prijs per dossier, exclusief btw. Je zit nergens aan vast.</p>
       </section>
 
       <section id="abonnementen" hidden>
-        <p class="eyebrow" data-en="Subscriptions">Abonnementen</p>
-        <h2 id="abonnementen-title"><span data-en="Which plan">Welk abonnement</span> <em data-en="suits your team?">past bij je team?</em></h2>
         <div class="plan-tabs" role="tablist" aria-label="Abonnementen" data-en-label="Subscriptions" hidden>
           <button type="button" id="basis-tab" role="tab" aria-controls="basis-panel" aria-selected="true"><span data-en="Basic">Basis</span><small data-en="€149 / mo">€ 149 / mnd</small></button>
           <button type="button" id="plus-tab" role="tab" aria-controls="plus-panel" aria-selected="false" tabindex="-1"><span data-en="Plus">Plus</span><small data-en="€249 / mo">€ 249 / mnd</small></button>
@@ -443,106 +435,135 @@
           <article class="price-block" id="basis-panel">
             <h3 data-en="Basic">Basis</h3>
             <p class="price"><strong>€ 149</strong> <span data-en="per month">per maand</span></p>
-            <p data-en="You hold meetings and manage your files. Call us when you need advice.">Je voert zelf de gesprekken en houdt de dossiers bij. Je kunt ons bellen voor advies.</p>
+            <p data-en="You hold meetings and manage your files. Call us when you need advice.">Je beheert je dossiers zelf en belt ons als je advies nodig hebt.</p>
             <ul class="ticks">
               <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="One point of contact">Eén vast aanspreekpunt</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Advice on new sickness reports">Advies bij ziekmeldingen</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Overview of upcoming deadlines">Overzicht van komende termijnen</span></li>
             </ul>
-            <button class="btn" data-contact="basis" data-en="Ask about Basic">Bespreek Basis</button>
+            <div class="plan-action"><button class="btn" data-contact="basis" aria-haspopup="dialog" data-en="Ask about Basic">Bespreek Basis</button></div>
           </article>
           <article class="price-block" id="plus-panel">
             <h3 data-en="Plus">Plus</h3>
             <p class="price"><strong>€ 249</strong> <span data-en="per month">per maand</span></p>
-            <p data-en="You stay in charge. We review your files each month and help you prepare for meetings.">Je houdt zelf de regie. We kijken maandelijks mee en helpen je gesprekken voor te bereiden.</p>
+            <p data-en="You stay in charge. We review your files each month and help you prepare for meetings.">Je houdt de regie. We kijken elke maand mee en bereiden gesprekken met je voor.</p>
             <ul class="ticks">
               <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Everything in Basic">Alles uit Basis</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Monthly case file review">Maandelijkse dossiercontrole</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Meeting preparation">Voorbereiding van gesprekken</span></li>
             </ul>
-            <button class="btn" data-contact="plus" data-en="Ask about Plus">Bespreek Plus</button>
+            <div class="plan-action"><button class="btn" data-contact="plus" aria-haspopup="dialog" data-en="Ask about Plus">Bespreek Plus</button></div>
           </article>
           <article class="price-block" id="compleet-panel">
             <h3 data-en="Complete">Compleet</h3>
             <p class="price"><strong>€ 349</strong> <span data-en="per month">per maand</span></p>
-            <p data-en="We coordinate the process and follow up on agreed actions with everyone involved.">We begeleiden het hele traject en zorgen dat alle betrokkenen de afspraken opvolgen.</p>
+            <p data-en="We coordinate the process and follow up on agreed actions with everyone involved.">We begeleiden het hele traject en bewaken samen met je team de afspraken.</p>
             <ul class="ticks">
               <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Everything in Plus">Alles uit Plus</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="File management and follow-up on agreed actions">Dossieropbouw en opvolging van afspraken</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="File management and follow-up">Dossieropbouw en opvolging</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Coordination with UWV">Afstemming met het UWV</span></li>
             </ul>
-            <button class="btn" data-contact="compleet" data-en="Ask about Complete">Bespreek Compleet</button>
+            <div class="plan-action"><button class="btn" data-contact="compleet" aria-haspopup="dialog" data-en="Ask about Complete">Bespreek Compleet</button></div>
           </article>
         </div>
-        <p class="small" data-en="Sample monthly rates per organisation, excluding VAT and specialist or occupational health service fees. We agree the number of cases and duration in advance.">Voorbeeldtarieven per organisatie, exclusief btw en kosten van de arbodienst of andere specialisten. We spreken het aantal dossiers en de looptijd vooraf af.</p>
+        <p class="small" data-en="Sample monthly rates per organisation, excluding VAT and specialist or occupational health service fees. We agree the number of cases and duration in advance.">Voorbeeldtarieven per organisatie, exclusief btw, arbodienst en andere specialisten. We spreken het aantal dossiers en de looptijd vooraf af.</p>
       </section>
 
       <section id="samenwerking" hidden>
-        <p class="eyebrow" data-en="Long-term support">Langdurige inzet</p>
-        <h2 id="samenwerking-title" data-en="A dedicated case manager">Een vaste casemanager</h2>
-        <p data-en="If cases are piling up or your team is short-staffed, we can manage an agreed group of cases for several months.">Bij een achterstand of tijdelijke onderbezetting begeleiden we voor langere tijd een afgesproken groep dossiers.</p>
+        <p data-en="Need an extra pair of hands in HR? A dedicated case manager can take on a group of sickness absence cases for several months.">Heeft je HR-team extra hulp nodig? Een vaste casemanager neemt voor langere tijd een deel van de verzuimdossiers over.</p>
         <ul class="ticks">
-          <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="An initial review of urgent cases">Bij de start een overzicht van urgente dossiers</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Regular meetings with HR, managers and the occupational health service">Vast overleg met HR, leidinggevenden en arbodienst</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="A handover with open actions for each file">Een overdracht met openstaande acties per dossier</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="We identify urgent cases first.">We brengen eerst de urgente dossiers in kaart.</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="We meet regularly with HR, managers and your occupational health service.">We overleggen regelmatig met HR, leidinggevenden en de arbodienst.</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="At handover, you receive a list of open actions for each case.">Bij de overdracht krijg je per dossier de openstaande acties.</span></li>
         </ul>
-        <p class="price"><strong data-en="On request">Op aanvraag</strong></p>
-        <p class="small" data-en="We agree on the scope, hours, duration and fee before we start.">We spreken vooraf de opdracht, het aantal uren, de looptijd en het tarief af.</p>
-        <button class="btn" data-contact="samenwerking" data-en="Discuss an assignment">Bespreek je opdracht</button>
+        <p class="assignment-rate"><strong data-en="Fee on request.">Tarief op aanvraag.</strong> <span data-en="We agree on the scope, hours and duration in advance.">We stemmen de taken, uren en looptijd vooraf met je af.</span></p>
+        <div class="contact-options">
+          <button class="btn" data-contact="samenwerking" aria-haspopup="dialog" data-en="Discuss your needs">Bespreek je opdracht</button>
+          <span data-call></span>
+        </div>
       </section>
 
       <section id="privacy" hidden>
-        <p class="eyebrow">Verzuimproof</p>
-        <h2 id="privacy-title">Privacy</h2>
-        <p data-en="The demo form works in your browser. We do not send or save your entries. Closing the form clears the fields. Please use fictional contact details only.">Het demoformulier werkt in je browser. We verzenden of bewaren je invoer niet. Bij het sluiten worden de velden gewist. Gebruik alleen fictieve contactgegevens.</p>
+        <p data-en="Your details stay in this browser and are cleared when you submit or close the form.">Je gegevens blijven in deze browser. Zodra je het formulier verstuurt of sluit, wissen we de ingevulde gegevens.</p>
         <h3 data-en="Employee privacy">Privacy van medewerkers</h3>
         <p data-en="Please leave employee names and medical information out of any initial enquiry.">Deel bij een eerste contact geen namen of medische gegevens van medewerkers.</p>
         <h3 data-en="Visiting the site">Bezoek aan de website</h3>
         <p data-en="We do not use advertising or analytics cookies. Our hosting provider may process technical data to serve and protect the site. UWV’s privacy policy applies when you visit its website.">We gebruiken geen advertentie- of analysecookies. De hostingdienst kan technische gegevens verwerken om de pagina te tonen en te beveiligen. Voor de website van UWV geldt de eigen privacyverklaring van UWV.</p>
       </section>
+      <p class="call-alternative" hidden>
+        <span data-en="Want to talk it over?">Even overleggen?</span>
+        <span data-call></span>
+      </p>
     </div>
   </dialog>
 
-  <dialog id="contact" aria-labelledby="contact-title">
+  <dialog id="contact" aria-labelledby="contact-title" autofocus>
+    <div class="dialog-head">
+      <h2 id="contact-title" data-en="Your contact details">Je contactgegevens</h2>
+      <button type="button" class="close" aria-label="Sluiten" data-en-label="Close"><svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg></button>
+    </div>
     <div class="dialog-body">
-      <button class="circle close" aria-label="Sluiten" data-en-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg></button>
-      <p class="eyebrow" data-en="Get in touch">Contact</p>
-      <h2 id="contact-title" data-en="Leave your details">Laat je gegevens achter</h2>
-      <form method="dialog" autocomplete="off">
-        <p class="demo" data-en="Demo only. Use fictional details. Nothing will be sent.">Demo. Gebruik fictieve gegevens. Er wordt niets verzonden.</p>
-        <label><span data-en="Your name">Je naam</span>
-          <input name="name" required maxlength="100" pattern=".*\S.*">
-        </label>
-        <fieldset>
-          <legend data-en="How can we reach you?">Hoe kunnen we je bereiken?</legend>
-          <div class="channels">
-            <label><input type="radio" name="channel" value="email" checked><span data-en="Email">E-mail</span></label>
-            <label><input type="radio" name="channel" value="phone"><span data-en="Phone">Telefoon</span></label>
+      <form method="dialog" novalidate>
+        <div class="contact-subject">
+          <span id="subject-label" data-en="Subject">Onderwerp</span>
+          <strong id="subject"></strong>
+          <input type="hidden" name="topic">
+          <input type="hidden" name="source">
+        </div>
+        <div class="field">
+          <label for="contact-name" data-en="Your name">Je naam</label>
+          <input id="contact-name" name="name" autocomplete="name" required maxlength="100" aria-describedby="name-error">
+          <p class="field-error" id="name-error" aria-live="polite"></p>
+        </div>
+        <div class="contact-details">
+          <div class="field">
+            <label for="contact-email" data-en="Email address">E-mailadres</label>
+            <input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254" autocapitalize="off" spellcheck="false" aria-describedby="email-error">
+            <p class="field-error" id="email-error" aria-live="polite"></p>
           </div>
-          <label><span data-en="Business email address">Zakelijk e-mailadres</span>
-            <input name="email" type="email" required maxlength="254" autocapitalize="off">
-          </label>
-          <label hidden><span data-en="Business phone number">Zakelijk telefoonnummer</span>
-            <input name="phone" type="tel" required disabled maxlength="30" pattern="(?=(?:\D*\d){6})[0-9+\s\(\)\.\-]+">
-          </label>
+          <div class="field">
+            <label for="contact-phone" data-en="Phone number">Telefoonnummer</label>
+            <input id="contact-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30" aria-describedby="phone-error">
+            <p class="field-error" id="phone-error" aria-live="polite"></p>
+          </div>
+        </div>
+        <fieldset aria-describedby="channel-error">
+          <legend data-en="How would you prefer to be contacted?">Hoe wil je dat we je bereiken?</legend>
+          <div class="channels">
+            <label>
+              <input type="radio" name="channel" value="email" required aria-describedby="channel-error">
+              <svg class="icon" aria-hidden="true"><use href="#lucide-mail"/></svg>
+              <span data-en="Email">E-mail</span>
+              <svg class="icon channel-check" aria-hidden="true"><use href="#lucide-check"/></svg>
+            </label>
+            <label>
+              <input type="radio" name="channel" value="phone" required aria-describedby="channel-error">
+              <svg class="icon" aria-hidden="true"><use href="#lucide-phone"/></svg>
+              <span data-en="Phone">Telefoon</span>
+              <svg class="icon channel-check" aria-hidden="true"><use href="#lucide-check"/></svg>
+            </label>
+          </div>
+          <p class="field-error" id="channel-error" aria-live="polite"></p>
         </fieldset>
-        <label><span data-en="Topic">Onderwerp</span>
-          <select name="topic">
-            <option value="" data-en="General enquiry">Algemene vraag</option>
-            <option value="verzuim" data-en="Sickness absence file review">Verzuimdossiercheck</option>
-            <option value="wia" data-en="WIA file review">WIA-dossiercheck</option>
-            <option value="basis" data-en="Subscription · Basic">Abonnement · Basis</option>
-            <option value="plus" data-en="Subscription · Plus">Abonnement · Plus</option>
-            <option value="compleet" data-en="Subscription · Complete">Abonnement · Compleet</option>
-            <option value="samenwerking" data-en="Long-term support">Langdurige inzet</option>
-            <option value="erd" data-en="Self-insurance (ERD)">Eigenrisicodragerschap (ERD)</option>
-          </select>
-        </label>
-        <button class="btn" type="submit" data-en="Send request (demo)">Verstuur aanvraag (demo)</button>
+        <div class="field">
+          <label for="contact-message"><span data-en="Your message">Je bericht</span> <span class="optional" data-en="(optional)">(optioneel)</span></label>
+          <textarea id="contact-message" name="message" rows="3" aria-describedby="message-hint"></textarea>
+          <p id="message-hint" data-en="Please leave out employee names and medical details.">Deel geen namen of medische gegevens van medewerkers.</p>
+        </div>
+        <p class="form-error" role="alert" hidden data-en="We couldn’t send your request. Check your details and try again.">Versturen is niet gelukt. Controleer je gegevens en probeer het opnieuw.</p>
+        <button class="btn" type="submit">
+          <span data-en="Send request">Verstuur aanvraag</span>
+          <span data-en="Sending…" hidden>Bezig met versturen…</span>
+        </button>
+        <p class="call-alternative">
+          <span data-en="Prefer to call us?">Liever zelf bellen?</span>
+          <span data-call></span>
+        </p>
       </form>
       <div id="contact-result" hidden>
-        <p id="demo-message" data-en="Demo complete. Your details have been cleared. No request was sent.">Demo afgerond. Je gegevens zijn gewist. Er is geen aanvraag verstuurd.</p>
-        <button class="btn" data-dismiss aria-describedby="demo-message" data-en="Close">Sluiten</button>
+        <span class="success-icon" aria-hidden="true"><svg class="icon"><use href="#lucide-check"/></svg></span>
+        <h2 id="sent-title" tabindex="-1" aria-describedby="sent-message" data-en="Thanks for your request!">Bedankt voor je aanvraag!</h2>
+        <p id="sent-message"></p>
       </div>
     </div>
   </dialog>

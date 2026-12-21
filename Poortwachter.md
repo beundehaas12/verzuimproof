@@ -8,11 +8,9 @@ Een goede verzuimbegeleider kan bij elke stap drie vragen beantwoorden. Wat is e
 
 De website laat met een fictief voorbeeld zien wat een Dossier Check oplevert. De werkgever kan ook kiezen voor een abonnement of voor langdurige inzet. Het tijdschema hieronder dient als achtergrond voor de casemanager.
 
-## Vakdiploma en eigenrisicodragerschap
+## Vakdiploma
 
 De [opleiding Casemanager Regie op Verzuim](https://cs-opleidingen.nl/opleidingen/casemanager-regie-op-verzuim-crov) behandelt onder meer arbeidsrecht, sociale zekerheid, dossierbegeleiding en gesprekstechnieken. De badge verwijst naar het opgegeven diploma. Het [keurmerk van de RNVC](https://rnvc.nl/keurmerk-rnvc/) is voorbehouden aan registerleden. Een persoonlijke link kan later bij de uitleg over CROV komen.
-
-UWV beschrijft de uitkeringslasten en re-integratietaken van de eigenrisicodrager afzonderlijk voor de [Ziektewet](https://www.uwv.nl/nl/eigenrisicodrager/eigenrisicodrager-ziektewet) en de [WGA](https://www.uwv.nl/nl/eigenrisicodrager/eigenrisicodrager-wga). De site nodigt werkgevers uit hun situatie te bespreken. Spreek per opdracht af wie welke taken uitvoert.
 
 ## Wie waarvoor verantwoordelijk is
 
@@ -44,7 +42,7 @@ Deze route gaat uit van één doorlopende ziekteperiode bij een werknemer die in
 
 **Iemand meldt zich opnieuw ziek.** Bij een onderbreking korter dan vier weken telt UWV ziekteperioden in beginsel op. Bij zwangerschap en bevalling kunnen andere omstandigheden relevant zijn. De website vermijdt daarom een generieke berekening aan de hand van alleen de laatste ziekmelding. [UWV over samengesteld verzuim](https://www.uwv.nl/nl/ziek/ziekteperiodes-optellen)
 
-**Het contract eindigt tijdens ziekte.** Controleer de vereiste ziek-uit-dienstmelding en het type re-integratieverslag. Afhankelijk van de duur en omstandigheden kan een volledig, verkort of geen verslag nodig zijn. Controleer ook eigenrisicodragerschap. [UWV over verslag en uitzonderingen](https://www.uwv.nl/nl/ziek/re-integratie/verslag)
+**Het contract eindigt tijdens ziekte.** Controleer de vereiste ziek-uit-dienstmelding en het type re-integratieverslag. Afhankelijk van de duur en omstandigheden kan een volledig, verkort of geen verslag nodig zijn. [UWV over verslag en uitzonderingen](https://www.uwv.nl/nl/ziek/re-integratie/verslag)
 
 **Werkgever en medewerker komen er niet uit.** Bespreek welk concreet punt vastloopt, bijvoorbeeld de geschiktheid van aangeboden werk. Beiden kunnen bij UWV een deskundigenoordeel aanvragen. Het is een niet-bindend advies dat bij een latere beoordeling mee kan wegen. [UWV over deskundigenoordelen](https://www.uwv.nl/nl/ziek/re-integratie/deskundigenoordeel)
 

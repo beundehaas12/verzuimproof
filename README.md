@@ -8,7 +8,9 @@ De website opent in het Nederlands. In het schermvullende mobiele menu kun je bo
 
 De Dossier Check biedt een verzuimdossiercheck (€ 249) en een WIA-dossiercheck (€ 449), per dossier exclusief btw. De abonnementen Basis, Plus en Compleet hebben voorbeeldtarieven van € 149, € 249 en € 349 per maand. Het tarief voor langdurige inzet is op aanvraag. Op mobiel wissel je per dienst tussen de opties via tabs met prijzen. Op brede schermen staan de opties naast elkaar.
 
-Het contactformulier is een demo. De gekozen dienst wordt als onderwerp ingevuld. De bezoeker kiest e-mail of telefoon en kan geen tijd reserveren. Het formulier wist de gegevens na versturen of sluiten. Het verstuurt geen aanvragen en er is geen database aangesloten.
+Het contactformulier toont bovenaan een vast onderwerp. Bij verzending bevat het formulier het onderwerp (`topic`), de plek van de oorspronkelijke knop (`source`), de naam, het e-mailadres, het telefoonnummer, de contactvoorkeur (`channel`) en een optioneel bericht (`message`). Wie via het praktijkvoorbeeld een WIA-dossiercheck aanvraagt, krijgt bijvoorbeeld “WIA-dossiercheck” als onderwerp en “Praktijkvoorbeeld” als herkomst.
+
+De functie `sendRequest` simuleert een geslaagde verzending. Er gaat geen e-mail uit en er is geen database aangesloten. De gegevens worden na de bevestiging of bij sluiten gewist. Het formulier toont fouten per veld. Bij een verzendfout blijft de invoer beschikbaar voor een nieuwe poging.
 
 ## De site bekijken
 
@@ -37,15 +39,17 @@ De broncode staat in **src**. De gegenereerde map **dist** bevat alleen de webbe
 
 ## Aanpassen
 
-- **src/index.html** bevat het woordmerk, de navigatie, de tarieven, het contactformulier en de teksten. Zet Engelse vertalingen op de afzonderlijke tekstelementen in `data-en`. De attributen `data-en-label`, `data-en-alt` en `data-en-content` vertalen toegankelijkheidslabels, beeldbeschrijvingen en de metabeschrijving.
+- **Telefoonnummer** staat één keer in de bovenbalk in **src/index.html**. Vervang `0800-XXX` door het bevestigde nummer. Alle belopties nemen dezelfde opmaak over. De telefoonlink wordt pas actief bij 0800 met vier of zeven cijfers erachter. Spaties en streepjes worden weggelaten bij het kiezen.
+- Het woordmerk in de navigatie, het mobiele menu en de voettekst staat als tekst in **src/index.html**. De regels voor `.brand` in **src/style.css** bepalen de kleuren en gewichten van DM Sans.
+- **src/index.html** bevat de navigatie, de tarieven, het contactformulier en de teksten. Zet Engelse vertalingen op de afzonderlijke tekstelementen in `data-en`. De attributen `data-en-label`, `data-en-alt` en `data-en-content` vertalen toegankelijkheidslabels, beeldbeschrijvingen en de metabeschrijving.
 - **src/style.css** bevat de huisstijl Rust, de navigatiebalk en de aanpassingen voor verschillende schermgroottes.
-- **src/app.js** regelt de taalkeuze, dialoogvensters, de vergelijking van dossierchecks en abonnementen en het demoformulier.
+- **src/app.js** regelt de taalkeuze, dialoogvensters, de vergelijking van dossierchecks en abonnementen en het contactformulier.
 - De pictogrammen komen uit [Lucide](https://lucide.dev/) 0.544.0. De SVG-vormen uit `lucide-react` staan als symbolen met het voorvoegsel `lucide-` in **src/index.html**. Voor het groene CROV-zegel gebruiken we `badge-check` met een witte vink. De [licentietekst](src/assets/lucide-LICENSE.txt) gaat mee in de productiebuild en in het losse HTML-bestand.
 - **src/assets** bevat de foto’s, de lettertypen en hun licenties. [Beeldmateriaal.md](Beeldmateriaal.md) licht de fictieve fotografie toe.
-- [Poortwachter.md](Poortwachter.md) bevat de achtergrondinformatie en bronnen voor de Dossier Check, CROV en eigenrisicodragerschap.
+- [Poortwachter.md](Poortwachter.md) bevat de achtergrondinformatie en bronnen voor de Dossier Check en CROV.
 
 ## Eventueel later op Vercel
 
 Gebruik de projectmap met package.json en vercel.json als hoofdmap. De configuratie kiest `npm run build` en publiceert uitsluitend dist. De optionele omgevingsvariabele SITE_URL bepaalt de canonieke URL en de deelafbeelding. Er is geen domein verzonnen.
 
-De demonstratie blijft buiten de zoekindex via noindex. Controleer vóór een commerciële lancering de prijzen en pakketten, sluit het formulier aan op een eigen ontvangstadres en werk de demo- en privacyteksten bij. Controleer de ontvangst en bevestiging voor beide talen en contactkanalen. Pas daarna de instelling voor indexering in build.mjs aan.
+De demonstratie blijft buiten de zoekindex via noindex. Controleer vóór een commerciële lancering de prijzen en pakketten, sluit het formulier aan op een eigen ontvangstadres en werk de privacytekst bij. Controleer de ontvangst en bevestiging voor beide talen en contactkanalen. Pas daarna de instelling voor indexering in build.mjs aan.

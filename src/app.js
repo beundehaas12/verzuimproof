@@ -7,7 +7,16 @@ const toggle = $('.nav-toggle');
 const serviceMenu = $('#service-menu');
 const info = $('#info');
 const contact = $('#contact');
-const compact = window.matchMedia('(max-width:760px)');
+const compact = window.matchMedia('(max-width:940px)');
+
+// Safari kan bij herstel van de focus na dialog.close() toch :focus-visible
+// toepassen. Houd de toetsenbordindicatie beschikbaar zodra iemand gaat tabben.
+document.addEventListener('pointerdown', () => {
+  document.documentElement.setAttribute('data-pointer', '');
+}, true);
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') document.documentElement.removeAttribute('data-pointer');
+}, true);
 
 // Laat Safari na een systeemwissel opnieuw wit meten, zonder de header te verplaatsen.
 const statusColor = $('.ios-status-color');
@@ -28,6 +37,23 @@ if (statusColor?.offsetHeight) {
   window.addEventListener('focus', refreshStatusColor);
   document.addEventListener('visibilitychange', refreshStatusColor);
   for (const modal of [mobileMenu, info, contact]) modal.addEventListener('close', refreshStatusColor);
+}
+
+// Eén nummer voor alle belplekken. De tijdelijke aanduiding mag nooit de kiezer openen.
+const callLink = $('.head-actions .call-link');
+const phoneLabel = $('span', callLink).textContent.trim();
+const phoneDigits = phoneLabel.replace(/[\s-]/g, '');
+if (/^0800(?:\d{4}|\d{7})$/.test(phoneDigits)) {
+  callLink.href = 'tel:' + phoneDigits;
+  callLink.removeAttribute('aria-disabled');
+  callLink.setAttribute('aria-label', 'Bel Verzuimproof op ' + phoneLabel);
+  callLink.dataset.enLabel = 'Call Verzuimproof on ' + phoneLabel;
+} else {
+  callLink.setAttribute('aria-label', 'Telefoonnummer volgt');
+  callLink.dataset.enLabel = 'Phone number coming soon';
+}
+for (const slot of document.querySelectorAll('[data-call]')) {
+  slot.replaceWith(callLink.cloneNode(true));
 }
 
 // De URL onthoudt de taal, ook bij delen. Zonder taalkeuze is de site Nederlands.
@@ -108,17 +134,22 @@ function showServices(open) {
   toggle.setAttribute('aria-expanded', String(open));
   serviceMenu.hidden = !open;
 }
+// Focus het venster zelf. De eerste Tab bereikt de sluitknop.
+function openDialog(dialog) {
+  dialog.showModal();
+  if (document.activeElement !== dialog) dialog.focus({preventScroll:true});
+  $('.dialog-body, .menu-scroll', dialog).scrollTop = 0;
+}
 menu.addEventListener('click', () => {
   // Ook bij een tik in Safari keert de focus na sluiten terug naar de menuknop.
   menu.focus({preventScroll:true});
   menu.setAttribute('aria-expanded', 'true');
-  mobileMenu.showModal();
-  $('.menu-scroll', mobileMenu).scrollTop = 0;
+  openDialog(mobileMenu);
 });
-mobileMenu.addEventListener('close', () => menu.setAttribute('aria-expanded', 'false'));
+mobileMenu.addEventListener('close', () => menu.setAttribute('aria-expanded', String(mobileMenu.open)));
 mobileMenu.addEventListener('click', (event) => {
   // Sluit eerst het menu, zodat de gekozen link of dialoog de focus kan overnemen.
-  if (event.target.closest('a,.menu-close,[data-info],[data-contact]')) mobileMenu.close();
+  if (event.target.closest('a[href^="#"],.menu-close,[data-info],[data-contact]')) mobileMenu.close();
 });
 toggle.addEventListener('click', () => showServices(serviceMenu.hidden));
 document.addEventListener('keydown', (event) => {
@@ -140,7 +171,7 @@ window.matchMedia('(max-width:1140px)').addEventListener('change', () => {
   showServices(false);
   showLanguages(false);
 });
-compact.addEventListener('change', () => showLanguages(false));
+window.matchMedia('(max-width:760px)').addEventListener('change', () => showLanguages(false));
 for (const modal of [info, contact]) {
   $('.close', modal).addEventListener('click', () => modal.close());
   modal.addEventListener('click', (event) => {
@@ -152,25 +183,31 @@ document.addEventListener('click', (event) => {
   if (!languageMenu.hidden && !event.target.closest('#language')) showLanguages(false);
   if (!event.target.closest('.services-nav')) showServices(false);
   if (target?.closest('.nav-popup')) {
-    if (target.matches('button')) toggle.focus();
+    if (target.matches('button')) toggle.focus({preventScroll:true});
     showServices(false);
+  } else if (target?.matches('[data-info],[data-contact]') && !target.closest('dialog')) {
+    // Safari focust een aangeklikte knop niet altijd. Bewaar zo het juiste terugkeerpunt.
+    target.focus({preventScroll:true});
   }
   if (target?.hasAttribute('data-contact')) {
+    const source = target.closest('[data-source]').dataset.source;
     if (info.open) info.close();
-    openContact(target.dataset.contact);
+    openContact(target.dataset.contact, source);
   } else if (target?.hasAttribute('data-info')) {
+    info.dataset.source = target.closest('[data-source]').dataset.source;
     showInfo(target.dataset.info);
-  } else if (target?.hasAttribute('data-dismiss')) {
-    contact.close();
   }
 });
 
 function showInfo(key) {
-  for (const section of info.querySelectorAll('section')) section.hidden = section.id !== key;
+  for (const section of info.querySelectorAll('section')) {
+    section.hidden = section.id !== key;
+    document.getElementById(section.id + '-title').hidden = section.hidden;
+  }
   info.setAttribute('aria-labelledby', key + '-title');
   info.classList.toggle('wide', key === 'abonnementen' || key === 'dossier');
-  info.showModal();
-  info.scrollTop = 0;
+  $('.call-alternative', info).hidden = !info.classList.contains('wide');
+  openDialog(info);
 }
 
 // Elke vergelijking onthoudt op mobiel haar eigen selectie.
@@ -187,8 +224,7 @@ function initComparison(tabList) {
       const panel = panels[i];
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
-      // Alle panelen bepalen de hoogte zodat de tabs niet verspringen.
-      panel.toggleAttribute('inert', compact.matches && !selected);
+      panel.hidden = compact.matches && !selected;
       if (compact.matches) {
         panel.setAttribute('role', 'tabpanel');
         panel.setAttribute('aria-labelledby', tab.id);
@@ -200,7 +236,11 @@ function initComparison(tabList) {
       }
     });
   }
-  tabs.forEach((tab, i) => tab.addEventListener('click', () => showPlan(i)));
+  function select(index) {
+    showPlan(index);
+    $('.dialog-body', info).scrollTop = 0;
+  }
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
   tabList.addEventListener('keydown', (event) => {
     const next = {
       ArrowLeft: (selectedPlan + tabs.length - 1) % tabs.length,
@@ -210,40 +250,170 @@ function initComparison(tabList) {
     };
     if (!Object.hasOwn(next, event.key)) return;
     event.preventDefault();
-    showPlan(next[event.key]);
+    select(next[event.key]);
     tabs[selectedPlan].focus({preventScroll:true});
   });
-  compact.addEventListener('change', () => showPlan(selectedPlan));
+  compact.addEventListener('change', () => {
+    const active = panels.findIndex(panel => panel.contains(document.activeElement));
+    const tabFocused = tabList.contains(document.activeElement);
+    showPlan(active >= 0 ? active : selectedPlan);
+    if (tabFocused && !compact.matches) $('button', panels[selectedPlan]).focus();
+  });
   showPlan(selectedPlan);
 }
 for (const tabList of info.querySelectorAll('.plan-tabs')) initComparison(tabList);
 
-// Demo. Alleen het gekozen contactkanaal is actief, ook voor de ingebouwde validatie.
+// Het onderwerp is zichtbaar als tekst. De herkomst blijft behouden bij een tussenstap
+// via een dienst, bijvoorbeeld van het praktijkvoorbeeld naar de WIA-dossiercheck.
+const topics = {
+  algemeen: ['Algemene vraag', 'General enquiry'],
+  kennismaking: ['Kennismaking', 'Introductory call'],
+  keuzehulp: ['Hulp bij het kiezen van een dienst', 'Help choosing a service'],
+  werkwijze: ['Onze werkwijze', 'How we work'],
+  vragen: ['Vraag over verzuim', 'Sickness absence enquiry'],
+  crov: ['CROV-certificering', 'CROV certification'],
+  verzuim: ['Verzuimdossiercheck', 'Sickness absence file review'],
+  wia: ['WIA-dossiercheck', 'WIA file review'],
+  basis: ['Abonnement · Basis', 'Subscription · Basic'],
+  plus: ['Abonnement · Plus', 'Subscription · Plus'],
+  compleet: ['Abonnement · Compleet', 'Subscription · Complete'],
+  samenwerking: ['Langdurige inzet', 'Long-term support']
+};
 const form = $('form', contact);
 const result = $('#contact-result');
-function updateChannel() {
-  for (const name of ['email', 'phone']) {
-    const input = form.elements.namedItem(name);
-    input.disabled = form.elements.channel.value !== name;
-    input.closest('label').hidden = input.disabled;
+const submit = $('button[type=submit]', form);
+const formError = $('.form-error', form);
+const fields = [...form.querySelectorAll('.field input')];
+const channels = [...form.querySelectorAll('[name=channel]')];
+const translate = (nl, en) => document.documentElement.lang === 'en' ? en : nl;
+let pendingRequest;
+
+function showConfirmation(sent) {
+  form.hidden = sent;
+  $('#contact-title').hidden = sent;
+  result.hidden = !sent;
+  contact.setAttribute('aria-labelledby', sent ? 'sent-title' : 'contact-title');
+}
+
+function openContact(topic, source) {
+  showConfirmation(false);
+  $('#subject').textContent = translate(...topics[topic]);
+  form.elements.topic.value = topics[topic][0];
+  form.elements.source.value = source;
+  openDialog(contact);
+}
+
+function validationMessage(input) {
+  const value = input.value.trim();
+  if (input.name === 'name') {
+    return value ? '' : translate('Vul je naam in.', 'Enter your name.');
+  }
+  if (input.name === 'email') {
+    if (!value) return translate('Vul je e-mailadres in.', 'Enter your email address.');
+    if (input.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      return translate('Vul een geldig e-mailadres in, zoals naam@bedrijf.nl.', 'Enter a valid email address, such as name@company.com.');
+    }
+  }
+  if (input.name === 'phone') {
+    if (!value) return translate('Vul je telefoonnummer in.', 'Enter your phone number.');
+    const digits = value.replace(/\D/g, '');
+    if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 7 || digits.length > 15) {
+      return translate('Vul een geldig telefoonnummer in, zoals 06 1234 5678.', 'Enter a valid phone number, such as +31 6 1234 5678.');
+    }
+  }
+  return '';
+}
+
+function setError(input, message) {
+  if (message) input.setAttribute('aria-invalid', 'true');
+  else input.removeAttribute('aria-invalid');
+  const error = document.getElementById(input.getAttribute('aria-describedby'));
+  if (error.textContent !== message) error.textContent = message;
+}
+function setChannelError(message) {
+  $('#channel-error').textContent = message;
+  for (const radio of channels) {
+    if (message) radio.setAttribute('aria-invalid', 'true');
+    else radio.removeAttribute('aria-invalid');
   }
 }
-function openContact(topic) {
-  form.hidden = false;
-  result.hidden = true;
-  form.elements.topic.value = topic;
-  updateChannel();
-  contact.showModal();
-  contact.scrollTop = 0;
-}
 form.addEventListener('change', (event) => {
-  if (event.target.name === 'channel') updateChannel();
+  if (event.target.name === 'channel') setChannelError('');
 });
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
+form.addEventListener('input', () => { formError.hidden = true; });
+for (const input of fields) {
+  input.addEventListener('blur', () => {
+    if (contact.open && !input.disabled && input.value) setError(input, validationMessage(input));
+  });
+  input.addEventListener('input', () => {
+    if (input.hasAttribute('aria-invalid')) setError(input, validationMessage(input));
+  });
+}
+function setSending(sending) {
+  form.setAttribute('aria-busy', String(sending));
+  submit.disabled = sending;
+  submit.firstElementChild.hidden = sending;
+  submit.lastElementChild.hidden = !sending;
+  for (const input of fields) input.readOnly = sending;
+  form.elements.message.readOnly = sending;
+  form.querySelector('fieldset').disabled = sending;
+}
+function clearContact() {
+  pendingRequest = null;
   form.reset();
-  form.hidden = true;
-  result.hidden = false;
-  $('[data-dismiss]', result).focus();
+  setSending(false);
+  formError.hidden = true;
+  for (const input of fields) setError(input, '');
+  setChannelError('');
+  form.elements.topic.value = '';
+  form.elements.source.value = '';
+}
+
+// Gesimuleerde verzending. De formuliergegevens blijven in deze browser.
+async function sendRequest(request) {
+  await new Promise(resolve => setTimeout(resolve, 450));
+  return request.get('channel');
+}
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (pendingRequest) return;
+  let firstInvalid;
+  for (const input of fields) {
+    input.value = input.value.trim();
+    const message = validationMessage(input);
+    setError(input, message);
+    if (message && !firstInvalid) firstInvalid = input;
+  }
+  if (!form.elements.channel.value) {
+    setChannelError(translate('Kies e-mail of telefoon.', 'Select email or phone.'));
+    firstInvalid ??= channels[0];
+  }
+  if (firstInvalid) {
+    firstInvalid.focus();
+    return;
+  }
+  const request = new FormData(form);
+  pendingRequest = request;
+  formError.hidden = true;
+  setSending(true);
+  try {
+    const channel = await sendRequest(request);
+    if (!contact.open || pendingRequest !== request) return;
+    clearContact();
+    $('#sent-message').textContent = channel === 'phone'
+      ? translate('We bellen je binnenkort.', 'We’ll call you soon.')
+      : translate('Je krijgt binnenkort een reactie per e-mail.', 'We’ll reply by email soon.');
+    showConfirmation(true);
+    $('.dialog-body', contact).scrollTop = 0;
+    $('#sent-title').focus({preventScroll:true});
+  } catch {
+    if (!contact.open || pendingRequest !== request) return;
+    pendingRequest = null;
+    setSending(false);
+    formError.hidden = false;
+    submit.focus();
+  }
 });
-contact.addEventListener('close', () => form.reset());
+contact.addEventListener('close', () => {
+  if (!contact.open) clearContact();
+});
