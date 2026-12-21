@@ -15,6 +15,9 @@
   <a class="skip" href="#inhoud" data-en="Skip to content">Direct naar de inhoud</a>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <!-- Lucide 0.544.0 · lucide.dev · lucide-LICENSE.txt -->
+    <symbol id="lucide-arrow-up" viewBox="0 0 24 24">
+      <path d="M12 19V5m-7 7 7-7 7 7"/>
+    </symbol>
     <symbol id="lucide-badge-check" viewBox="0 0 24 24">
       <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" fill="currentColor"/>
       <path d="m9 12 2 2 4-4" stroke="white"/>
@@ -362,12 +365,15 @@
   <footer data-source="Voettekst">
     <div class="wrap foot-inner">
       <a class="brand" href="#top" aria-label="Verzuimproof">Verzuim<span>proof</span></a>
-      <div class="foot-links">
+      <a class="foot-top" href="#top" aria-label="Terug naar boven" data-en-label="Back to top">
+        <svg class="icon" aria-hidden="true"><use href="#lucide-arrow-up"/></svg>
+      </a>
+      <nav class="foot-links" aria-label="Voettekst" data-en-label="Footer">
         <a href="#diensten" data-en="Services">Diensten</a>
         <a href="#vragen" data-en="FAQs">Vragen</a>
         <button data-info="crov" aria-haspopup="dialog" data-en="CROV certification">CROV-certificering</button>
         <button data-info="privacy" aria-haspopup="dialog">Privacy</button>
-      </div>
+      </nav>
       <small>© 2026 Verzuimproof</small>
     </div>
   </footer>
