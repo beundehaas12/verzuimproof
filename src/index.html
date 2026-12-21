@@ -406,6 +406,15 @@
       </h2>
       <button type="button" class="close" aria-label="Sluiten" data-en-label="Close"><svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg></button>
     </div>
+      <div class="plan-tabs" data-section="dossier" role="tablist" aria-label="Dossierchecks" data-en-label="File reviews" hidden>
+        <button type="button" id="verzuim-tab" role="tab" aria-controls="verzuim-panel" aria-selected="true"><span data-en="Sick leave">Verzuim</span><small>€ 249</small></button>
+        <button type="button" id="wia-tab" role="tab" aria-controls="wia-panel" aria-selected="false" tabindex="-1"><span data-en="WIA">WIA</span><small>€ 449</small></button>
+      </div>
+      <div class="plan-tabs" data-section="abonnementen" role="tablist" aria-label="Abonnementen" data-en-label="Subscriptions" hidden>
+        <button type="button" id="basis-tab" role="tab" aria-controls="basis-panel" aria-selected="true"><span data-en="Basic">Basis</span><small data-en="€ 149 / mo">€ 149 / mnd</small></button>
+        <button type="button" id="plus-tab" role="tab" aria-controls="plus-panel" aria-selected="false" tabindex="-1"><span data-en="Plus">Plus</span><small data-en="€ 249 / mo">€ 249 / mnd</small></button>
+        <button type="button" id="compleet-tab" role="tab" aria-controls="compleet-panel" aria-selected="false" tabindex="-1"><span data-en="Complete">Compleet</span><small data-en="€ 349 / mo">€ 349 / mnd</small></button>
+      </div>
     <div class="dialog-body">
       <section id="crov" hidden>
         <p data-en="CROV stands for Casemanager Regie op Verzuim, a Dutch qualification in sickness absence case management. The training covers employment law, social insurance, the cost of sick leave and conversations with employees.">CROV staat voor Casemanager Regie op Verzuim. De opleiding behandelt arbeidsrecht, sociale zekerheid, de kosten van verzuim en gespreksvoering.</p>
@@ -415,10 +424,6 @@
       </section>
 
       <section id="dossier" hidden>
-        <div class="plan-tabs" role="tablist" aria-label="Dossierchecks" data-en-label="File reviews" hidden>
-          <button type="button" id="verzuim-tab" role="tab" aria-controls="verzuim-panel" aria-selected="true"><span data-en="Sick leave">Verzuim</span><small>€ 249</small></button>
-          <button type="button" id="wia-tab" role="tab" aria-controls="wia-panel" aria-selected="false" tabindex="-1"><span data-en="WIA">WIA</span><small>€ 449</small></button>
-        </div>
         <div class="compare">
           <article class="price-block" id="verzuim-panel">
             <h3 data-en="Sickness absence file review">Verzuimdossiercheck</h3>
@@ -455,11 +460,6 @@
       </section>
 
       <section id="abonnementen" hidden>
-        <div class="plan-tabs" role="tablist" aria-label="Abonnementen" data-en-label="Subscriptions" hidden>
-          <button type="button" id="basis-tab" role="tab" aria-controls="basis-panel" aria-selected="true"><span data-en="Basic">Basis</span><small data-en="€149 / mo">€ 149 / mnd</small></button>
-          <button type="button" id="plus-tab" role="tab" aria-controls="plus-panel" aria-selected="false" tabindex="-1"><span data-en="Plus">Plus</span><small data-en="€249 / mo">€ 249 / mnd</small></button>
-          <button type="button" id="compleet-tab" role="tab" aria-controls="compleet-panel" aria-selected="false" tabindex="-1"><span data-en="Complete">Compleet</span><small data-en="€349 / mo">€ 349 / mnd</small></button>
-        </div>
         <div class="compare">
           <article class="price-block" id="basis-panel">
             <h3 data-en="Basic">Basis</h3>

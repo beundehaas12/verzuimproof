@@ -191,14 +191,19 @@ test('Alle vensterkoppen tonen de sectie en het onderdeel in beide talen',async(
     sent:[contact,['Aanvraag verstuurd','Request sent']]
   });
 });
-test('De twee dossierchecks en drie abonnementen koppelen tab, prijs en contactonderwerp',async()=>{
+test('De vaste keuze boven het scrollgebied koppelt elke tab aan de juiste prijs, inhoud en actie',async()=>{
   const html=(await request('/')).body.toString();
+  const [,dialog]=html.match(/<dialog id="info"[^>]*>(.*?)<\/dialog>/s);
+  const [controls,content]=dialog.split('<div class="dialog-body">');
+  assert.doesNotMatch(content,/role="tablist"/);
   for (const [section, plans] of Object.entries({
     dossier: {verzuim:249, wia:449},
     abonnementen: {basis:149, plus:249, compleet:349}
   })) {
-    const body=html.split('<section id="'+section+'" hidden>')[1].split('</section>')[0];
-    const tabs=[...body.matchAll(/<button [^>]*role="tab".*?<\/button>/gs)];
+    const body=content.split('<section id="'+section+'" hidden>')[1].split('</section>')[0];
+    const list=controls.split('class="plan-tabs" data-section="'+section+'"')[1].split('</div>')[0];
+    assert.match(list,/role="tablist"[^>]*hidden/);
+    const tabs=[...list.matchAll(/<button [^>]*role="tab".*?<\/button>/gs)];
     const panels=[...body.matchAll(/<article class="price-block".*?<\/article>/gs)];
     assert.equal(tabs.length,Object.keys(plans).length);
     assert.equal(panels.length,tabs.length);
@@ -206,10 +211,12 @@ test('De twee dossierchecks en drie abonnementen koppelen tab, prijs en contacto
       const tab=tabs[index][0], panel=panels[index][0];
       assert.ok(tab.includes('aria-controls="'+id+'-panel"'));
       assert.ok(tab.includes('aria-selected="'+(index===0)+'"'));
-      assert.ok(tab.includes('€ '+price));
+      assert.match(tab,/<span data-en="[^"]+">[^<]+<\/span><small[^>]*>€ [^<]+<\/small>/);
+      assert.ok(tab.includes('>€ '+price));
+      assert.ok(tab.includes('id="'+id+'-tab"'));
       assert.ok(panel.includes('id="'+id+'-panel"'));
       assert.ok(panel.includes('<strong>€ '+price+'</strong>'));
-      assert.ok(panel.includes('data-contact="'+id+'"'));
+      assert.ok(panel.includes('class="plan-action"><button class="btn" data-contact="'+id+'"'));
     }
   }
   assert.match(html,/Vanaf € 249/);

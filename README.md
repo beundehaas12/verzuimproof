@@ -39,6 +39,8 @@ De broncode staat in **src**. De gegenereerde map **dist** bevat alleen de webbe
 
 ## Aanpassen
 
+- **Vergelijkingen** gebruiken één indeling. Op mobiel staan de keuzeknoppen met naam en prijs onder de kop. Alleen de uitleg en de lijst scrollen. De knop voor de gekozen optie blijft onderaan staan. Op brede schermen staat elke knop in de bijbehorende kaart.
+- Koppel een rij `.plan-tabs` via `data-section` aan de sectie en elke tab via `aria-controls` aan de bijbehorende kaart. Zet de rij vóór `.dialog-body` en de actie in de kaart. Dezelfde code regelt de selectie, de knop en de terugweg voor alle vergelijkingen.
 - **Telefoonnummer** staat één keer in de bovenbalk in **src/index.html**. Vervang `0800-XXX` door het bevestigde nummer. Alle belopties nemen dezelfde opmaak over. De telefoonlink wordt pas actief bij 0800 met vier of zeven cijfers erachter. Spaties en streepjes worden weggelaten bij het kiezen.
 - Het woordmerk in de navigatie, het mobiele menu en de voettekst staat als tekst in **src/index.html**. De regels voor `.brand` in **src/style.css** bepalen de kleuren en gewichten van DM Sans.
 - **src/index.html** bevat de navigatie, de tarieven, het contactformulier en de teksten. Zet Engelse vertalingen op de afzonderlijke tekstelementen in `data-en`. De attributen `data-en-label`, `data-en-alt` en `data-en-content` vertalen toegankelijkheidslabels, beeldbeschrijvingen en de metabeschrijving.

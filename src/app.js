@@ -242,43 +242,33 @@ function setDialogHeading(dialog, id) {
   dialog.setAttribute('aria-labelledby', id);
 }
 
-// Op smalle schermen staat alleen de gekozen actie buiten het scrollgebied.
-// Verplaats de bestaande knop zodat focus, vertaling en onderwerp behouden blijven.
-const planActions = [...info.querySelectorAll('.plan-action')].map(action => ({
-  action, panel:action.parentElement, section:action.closest('section')
-}));
-function positionPlanActions() {
-  for (const {action, panel, section} of planActions) {
-    const destination = compact.matches && !section.hidden && !panel.hidden ? info : panel;
-    if (action.parentElement === destination) continue;
-    const focused = document.activeElement;
-    destination.append(action);
-    if (action.contains(focused)) focused.focus({preventScroll:true});
-  }
-}
+const comparisons = Array.from(info.querySelectorAll('.plan-tabs'), initComparison);
 
 function showInfo(key) {
   for (const section of info.querySelectorAll('section')) {
     section.hidden = section.id !== key;
   }
   setDialogHeading(info, key + '-title');
-  info.classList.toggle('wide', key === 'abonnementen' || key === 'dossier');
-  $('.call-alternative', info).hidden = !info.classList.contains('wide');
-  positionPlanActions();
+  const comparing = comparisons.some(({section}) => !section.hidden);
+  info.classList.toggle('wide', comparing);
+  $('.call-alternative', info).hidden = !comparing;
+  for (const comparison of comparisons) comparison.render();
   openDialog(info);
 }
 
-// Elke vergelijking onthoudt op mobiel haar eigen selectie.
+// Iedere vergelijking heeft een vaste tabrij, een scrollgebied en één actieve
+// knop onderaan. Op brede schermen keert elke knop terug naar haar eigen kaart.
 function initComparison(tabList) {
+  const section = document.getElementById(tabList.dataset.section);
   const tabs = Array.from(tabList.querySelectorAll('[role=tab]'));
   const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  const actions = panels.map(panel => $('.plan-action', panel));
   let selectedPlan = 0;
 
-  function showPlan(index) {
-    selectedPlan = index;
-    tabList.hidden = !compact.matches;
+  function render() {
+    tabList.hidden = !compact.matches || section.hidden;
     tabs.forEach((tab, i) => {
-      const selected = index === i;
+      const selected = selectedPlan === i;
       const panel = panels[i];
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
@@ -292,11 +282,18 @@ function initComparison(tabList) {
         panel.removeAttribute('aria-labelledby');
         panel.removeAttribute('tabindex');
       }
+      const action = actions[i];
+      const destination = !tabList.hidden && selected ? info : panel;
+      if (action.parentElement !== destination) {
+        const focused = document.activeElement;
+        destination.append(action);
+        if (action.contains(focused)) focused.focus({preventScroll:true});
+      }
     });
-    if (!tabList.closest('section').hidden) positionPlanActions();
   }
   function select(index) {
-    showPlan(index);
+    selectedPlan = index;
+    render();
     $('.dialog-body', info).scrollTop = 0;
   }
   tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
@@ -315,12 +312,13 @@ function initComparison(tabList) {
   compact.addEventListener('change', () => {
     const active = panels.findIndex(panel => panel.contains(document.activeElement));
     const tabFocused = tabList.contains(document.activeElement);
-    showPlan(active >= 0 ? active : selectedPlan);
+    if (active >= 0) selectedPlan = active;
+    render();
     if (tabFocused && !compact.matches) $('button', panels[selectedPlan]).focus();
   });
-  showPlan(selectedPlan);
+  render();
+  return {section, render};
 }
-for (const tabList of info.querySelectorAll('.plan-tabs')) initComparison(tabList);
 
 // Het onderwerp is zichtbaar als tekst. De herkomst blijft behouden bij een tussenstap
 // via een dienst, bijvoorbeeld van het praktijkvoorbeeld naar de WIA-dossiercheck.
