@@ -384,7 +384,7 @@ dialog p+.btn{margin-top:1.6rem}
 }
 @media(max-width:940px){
   #info.wide{width:min(35rem,calc(100% - 3rem));--inset:2rem}
-  .wide .dialog-body{padding-block:0 1.5rem;background:var(--paper);scroll-padding-block:6.5rem 5rem}
+  .wide .dialog-body{padding-block:0 .25rem;background:var(--paper);scroll-padding-block:6.5rem .75rem}
   .plan-tabs{position:sticky;top:0;z-index:2;background:var(--paper);padding:.55rem 0 1.25rem}
   .compare,.price-block{display:block}
   .price-block{padding:0;border:none;border-radius:0}
@@ -393,9 +393,12 @@ dialog p+.btn{margin-top:1.6rem}
   .price-block .price,#abonnementen .price-block h3{display:none}
   .price-block .price+p{margin-top:.45rem}
   #abonnementen .price+p{margin-top:0}
-  .price-block .ticks{margin:1.35rem 0 .45rem;gap:.85rem}
-  .plan-action{position:sticky;bottom:0;padding:1rem 0 .8rem;background:linear-gradient(transparent,white .9rem)}
-  .wide .small{font-size:.87rem;text-align:left;margin:.35rem 0 0}
+  .price-block .ticks{margin:1.35rem 0 1rem;gap:.85rem}
+  .wide .small{font-size:.87rem;text-align:left;margin:0}
+  #info > .plan-action{
+    flex:none;align-self:stretch;background:var(--paper);
+    padding:.8rem var(--inset) max(.8rem,env(safe-area-inset-bottom,0px));
+  }
 }
 @media(max-width:600px){
   :is(#info,#contact[aria-labelledby="contact-title"]){
@@ -417,17 +420,17 @@ dialog p+.btn{margin-top:1.6rem}
   .dialog-head h2{font-size:clamp(1.23rem,5.6vw,1.5rem);row-gap:.25rem}
   .dialog-back{font-size:.81rem}
   .dialog-section{font-size:.7rem}
-  :is(#info,#contact[aria-labelledby="contact-title"]) .dialog-body{
-    flex-grow:1;padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px));
+  :is(#info,#contact[aria-labelledby="contact-title"]) .dialog-body{flex-grow:1}
+  :is(#info:not(.wide),#contact[aria-labelledby="contact-title"]) .dialog-body{
+    padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px));
   }
   .dialog-body .btn{width:100%}
-  .plan-action{padding-bottom:max(.8rem,env(safe-area-inset-bottom,0px))}
 }
 @media(max-height:520px){
   dialog,#info.wide{max-height:calc(100dvh - 2rem)}
   .dialog-head{padding-block:.5rem;row-gap:.15rem}
   .dialog-head h2{font-size:1.3rem;row-gap:.15rem}
-  .plan-tabs,.plan-action{position:static}
+  .plan-tabs{position:static}
   .wide .dialog-body{scroll-padding-block:1rem}
 }
 

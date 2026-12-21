@@ -242,6 +242,21 @@ function setDialogHeading(dialog, id) {
   dialog.setAttribute('aria-labelledby', id);
 }
 
+// Op smalle schermen staat alleen de gekozen actie buiten het scrollgebied.
+// Verplaats de bestaande knop zodat focus, vertaling en onderwerp behouden blijven.
+const planActions = [...info.querySelectorAll('.plan-action')].map(action => ({
+  action, panel:action.parentElement, section:action.closest('section')
+}));
+function positionPlanActions() {
+  for (const {action, panel, section} of planActions) {
+    const destination = compact.matches && !section.hidden && !panel.hidden ? info : panel;
+    if (action.parentElement === destination) continue;
+    const focused = document.activeElement;
+    destination.append(action);
+    if (action.contains(focused)) focused.focus({preventScroll:true});
+  }
+}
+
 function showInfo(key) {
   for (const section of info.querySelectorAll('section')) {
     section.hidden = section.id !== key;
@@ -249,6 +264,7 @@ function showInfo(key) {
   setDialogHeading(info, key + '-title');
   info.classList.toggle('wide', key === 'abonnementen' || key === 'dossier');
   $('.call-alternative', info).hidden = !info.classList.contains('wide');
+  positionPlanActions();
   openDialog(info);
 }
 
@@ -277,6 +293,7 @@ function initComparison(tabList) {
         panel.removeAttribute('tabindex');
       }
     });
+    if (!tabList.closest('section').hidden) positionPlanActions();
   }
   function select(index) {
     showPlan(index);
