@@ -138,7 +138,7 @@ test('Nederlandse startpagina met drie diensten, taalkeuze en passende contacton
   const [,mobileLanguages]=mobileMenu.match(/<div class="mobile-languages"[^>]*>(.*?)<\/div>/s);
   assert.match(mobileLanguages,/lang="nl" aria-pressed="true"/);
   assert.match(mobileLanguages,/lang="en" aria-pressed="false"/);
-  assert.match(html,/data-info="crov"[^>]*>\s*<svg[^>]*><use href="#lucide-badge-check"\/><\/svg>\s*<span data-en="CROV-certified">CROV-gecertificeerd<\/span>\s*<svg[^>]*><use href="#lucide-chevron-right"\/><\/svg>\s*<\/button>/);
+  assert.match(html,/data-info="crov"[^>]*>\s*<svg[^>]*><use href="#lucide-badge-check"\/><\/svg>\s*<span data-en="CROV-certified">CROV-gecertificeerd<\/span>\s*<svg[^>]*><use href="#lucide-info"\/><\/svg>\s*<\/button>/);
   assert.doesNotMatch(html,/\b(ik|mij|mijn)\b|Crov®|Poortwachtercheck|id="moment"/i);
   const offers=[...html.matchAll(/<article class="offer [^"]+">.*?data-info="([^"]+)"/gs)];
   assert.deepEqual(offers.map(match=>match[1]),['dossier','abonnementen','samenwerking']);
@@ -167,6 +167,29 @@ test('Elk venster opent met focus op het venster en een aparte sluitknop naast d
     assert.match(head,/class="(?:menu-close|close)".*?href="#lucide-x"/s);
     assert.equal(body.match(/href="#lucide-x"/g).length,1);
   }
+});
+test('Alle vensterkoppen tonen de sectie en het onderdeel in beide talen',async()=>{
+  const html=(await request('/')).body.toString();
+  const headings={};
+  for (const [,head] of html.matchAll(/<div class="dialog-head">(.*?)<\/div>/gs)) {
+    assert.match(head,/<button type="button" class="dialog-back" hidden>/);
+    for (const [,key,content] of head.matchAll(/<h2 id="([^"]+)-title"[^>]*>(.*?)<\/h2>/gs)) {
+      const parts=[...content.matchAll(/<span([^>]*) data-en="([^"]+)">([^<]+)<\/span>/g)];
+      assert.equal(parts.length,2,key);
+      assert.match(parts[0][1],/class="dialog-section"/);
+      headings[key]=parts.map(([, ,en,nl])=>[nl,en]);
+    }
+  }
+  const services=['Diensten','Services'], info=['Informatie','Information'], contact=['Contact','Contact'];
+  assert.deepEqual(headings,{
+    dossier:[services,['Dossier Check','Case file review']],
+    abonnementen:[services,['Abonnementen','Subscriptions']],
+    samenwerking:[services,['Langdurige inzet','Long-term support']],
+    crov:[info,['CROV-certificering','CROV certification']],
+    privacy:[info,['Privacy','Privacy']],
+    contact:[contact,['Je gegevens','Your details']],
+    sent:[contact,['Aanvraag verstuurd','Request sent']]
+  });
 });
 test('De twee dossierchecks en drie abonnementen koppelen tab, prijs en contactonderwerp',async()=>{
   const html=(await request('/')).body.toString();
@@ -217,10 +240,11 @@ test('Contact met vast onderwerp, herkomst, validatie en lokale bevestiging',asy
   assert.doesNotMatch(form,/<textarea[^>]*required/);
   assert.match(form,/id="message-hint".*?medische gegevens/);
   assert.match(form,/role="alert"/);
-  assert.match(html,/<h2 id="contact-title"[^>]*>Je contactgegevens<\/h2>/);
+  assert.match(html,/<dialog id="contact" aria-labelledby="contact-title"/);
+  assert.match(html,/<h2 id="sent-title"[^>]*aria-describedby="sent-message"[^>]*hidden>/);
   const [,confirmation]=html.match(/<div id="contact-result" hidden>(.*?)<\/div>/s);
-  assert.match(confirmation,/<h2 id="sent-title"[^>]*aria-describedby="sent-message"[^>]*>Bedankt voor je aanvraag!<\/h2>/);
-  assert.doesNotMatch(confirmation,/<button/);
+  assert.match(confirmation,/id="sent-message"/);
+  assert.doesNotMatch(confirmation,/<button|<h2/);
   assert.doesNotMatch(html+js,/data-plan=|bookingUrl|planner|type="(?:time|date)"/i);
   assert.match(js,/form\.addEventListener\('submit', async \(event\) => \{\s*event\.preventDefault\(\)/);
   assert.doesNotMatch(js,/fetch\(|sendBeacon\(|XMLHttpRequest|localStorage/);

@@ -134,22 +134,45 @@ function showServices(open) {
   toggle.setAttribute('aria-expanded', String(open));
   serviceMenu.hidden = !open;
 }
-// Focus het venster zelf. De eerste Tab bereikt de sluitknop.
-function openDialog(dialog) {
+// Houd slechts één venster open. De vorige stap blijft beschikbaar via de kop.
+const previousDialogs = [];
+function rememberStep(trigger) {
+  const parent = trigger.closest('dialog');
+  if (!parent) {
+    previousDialogs.length = 0;
+    return;
+  }
+  const scroller = $('.dialog-body, .menu-scroll', parent);
+  previousDialogs.push({dialog:parent, trigger, scrollTop:scroller.scrollTop});
+  parent.close();
+}
+function updateBackButton(dialog) {
+  const button = $('.dialog-back', dialog);
+  const previous = previousDialogs.at(-1);
+  button.hidden = !previous;
+  if (!previous) return;
+  const label = previous.dialog === mobileMenu
+    ? mobileMenu.getAttribute('aria-label')
+    : $('.dialog-head h2:not([hidden]) span:last-child', previous.dialog).textContent;
+  $('span', button).textContent = label;
+  button.setAttribute('aria-label', translate('Terug naar ', 'Back to ') + label);
+}
+function openDialog(dialog, scrollTop = 0) {
+  if (dialog === mobileMenu) menu.setAttribute('aria-expanded', 'true');
+  else updateBackButton(dialog);
   dialog.showModal();
   if (document.activeElement !== dialog) dialog.focus({preventScroll:true});
-  $('.dialog-body, .menu-scroll', dialog).scrollTop = 0;
+  $('.dialog-body, .menu-scroll', dialog).scrollTop = scrollTop;
 }
 menu.addEventListener('click', () => {
   // Ook bij een tik in Safari keert de focus na sluiten terug naar de menuknop.
   menu.focus({preventScroll:true});
-  menu.setAttribute('aria-expanded', 'true');
+  previousDialogs.length = 0;
   openDialog(mobileMenu);
 });
 mobileMenu.addEventListener('close', () => menu.setAttribute('aria-expanded', String(mobileMenu.open)));
 mobileMenu.addEventListener('click', (event) => {
-  // Sluit eerst het menu, zodat de gekozen link of dialoog de focus kan overnemen.
-  if (event.target.closest('a[href^="#"],.menu-close,[data-info],[data-contact]')) mobileMenu.close();
+  if (event.target.closest('a[href^="#"],.menu-close')) mobileMenu.close();
 });
 toggle.addEventListener('click', () => showServices(serviceMenu.hidden));
 document.addEventListener('keydown', (event) => {
@@ -166,13 +189,25 @@ document.addEventListener('focusin', (event) => {
   if (!languageMenu.hidden && !event.target.closest('#language')) showLanguages(false);
   if (!event.target.closest('.services-nav')) showServices(false);
 });
-window.matchMedia('(max-width:1140px)').addEventListener('change', () => {
+window.matchMedia('(max-width:1140px)').addEventListener('change', (event) => {
   mobileMenu.close();
+  if (!event.matches && previousDialogs[0]?.dialog === mobileMenu) {
+    previousDialogs.shift();
+    if (info.open) updateBackButton(info);
+    if (contact.open) updateBackButton(contact);
+  }
   showServices(false);
   showLanguages(false);
 });
 window.matchMedia('(max-width:760px)').addEventListener('change', () => showLanguages(false));
 for (const modal of [info, contact]) {
+  $('.dialog-back', modal).addEventListener('click', () => {
+    const previous = previousDialogs.pop();
+    if (!previous) return;
+    modal.close();
+    openDialog(previous.dialog, previous.scrollTop);
+    previous.trigger.focus({preventScroll:true});
+  });
   $('.close', modal).addEventListener('click', () => modal.close());
   modal.addEventListener('click', (event) => {
     if (event.target === modal) modal.close();
@@ -189,22 +224,29 @@ document.addEventListener('click', (event) => {
     // Safari focust een aangeklikte knop niet altijd. Bewaar zo het juiste terugkeerpunt.
     target.focus({preventScroll:true});
   }
-  if (target?.hasAttribute('data-contact')) {
-    const source = target.closest('[data-source]').dataset.source;
-    if (info.open) info.close();
+  if (!target?.matches('[data-contact],[data-info]')) return;
+  const source = target.closest('[data-source]').dataset.source;
+  rememberStep(target);
+  if (target.hasAttribute('data-contact')) {
     openContact(target.dataset.contact, source);
-  } else if (target?.hasAttribute('data-info')) {
-    info.dataset.source = target.closest('[data-source]').dataset.source;
+  } else {
+    info.dataset.source = source;
     showInfo(target.dataset.info);
   }
 });
 
+function setDialogHeading(dialog, id) {
+  for (const heading of dialog.querySelectorAll('.dialog-head h2')) {
+    heading.hidden = heading.id !== id;
+  }
+  dialog.setAttribute('aria-labelledby', id);
+}
+
 function showInfo(key) {
   for (const section of info.querySelectorAll('section')) {
     section.hidden = section.id !== key;
-    document.getElementById(section.id + '-title').hidden = section.hidden;
   }
-  info.setAttribute('aria-labelledby', key + '-title');
+  setDialogHeading(info, key + '-title');
   info.classList.toggle('wide', key === 'abonnementen' || key === 'dossier');
   $('.call-alternative', info).hidden = !info.classList.contains('wide');
   openDialog(info);
@@ -290,9 +332,12 @@ let pendingRequest;
 
 function showConfirmation(sent) {
   form.hidden = sent;
-  $('#contact-title').hidden = sent;
   result.hidden = !sent;
-  contact.setAttribute('aria-labelledby', sent ? 'sent-title' : 'contact-title');
+  setDialogHeading(contact, sent ? 'sent-title' : 'contact-title');
+  if (sent) {
+    previousDialogs.length = 0;
+    updateBackButton(contact);
+  }
 }
 
 function openContact(topic, source) {
@@ -401,8 +446,8 @@ form.addEventListener('submit', async (event) => {
     if (!contact.open || pendingRequest !== request) return;
     clearContact();
     $('#sent-message').textContent = channel === 'phone'
-      ? translate('We bellen je binnenkort.', 'We’ll call you soon.')
-      : translate('Je krijgt binnenkort een reactie per e-mail.', 'We’ll reply by email soon.');
+      ? translate('Bedankt! We bellen je binnenkort.', 'Thanks! We’ll call you soon.')
+      : translate('Bedankt! Je krijgt binnenkort een reactie per e-mail.', 'Thanks! We’ll reply by email soon.');
     showConfirmation(true);
     $('.dialog-body', contact).scrollTop = 0;
     $('#sent-title').focus({preventScroll:true});

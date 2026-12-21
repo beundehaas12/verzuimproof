@@ -40,6 +40,10 @@
       <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
       <path d="M2 12h20"/>
     </symbol>
+    <symbol id="lucide-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 16v-4M12 8h.01"/>
+    </symbol>
     <symbol id="lucide-layers" viewBox="0 0 24 24">
       <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/>
       <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/>
@@ -198,7 +202,7 @@
           <button type="button" class="credential" data-info="crov" aria-haspopup="dialog" aria-label="CROV-gecertificeerd. Wat betekent CROV?" data-en-label="CROV-certified. What does CROV mean?">
             <svg class="icon" aria-hidden="true"><use href="#lucide-badge-check"/></svg>
             <span data-en="CROV-certified">CROV-gecertificeerd</span>
-            <svg class="icon go" aria-hidden="true"><use href="#lucide-chevron-right"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#lucide-info"/></svg>
           </button>
         </div>
         <a class="quick-link" href="#poortwachter">
@@ -370,11 +374,30 @@
 
   <dialog id="info" autofocus>
     <div class="dialog-head">
-      <h2 id="crov-title" hidden><svg class="icon" aria-hidden="true"><use href="#lucide-badge-check"/></svg><span data-en="What does CROV mean?">Wat betekent CROV?</span></h2>
-      <h2 id="dossier-title" hidden><svg class="icon" aria-hidden="true"><use href="#lucide-file-text"/></svg><span data-en="Case file review">Dossier Check</span></h2>
-      <h2 id="abonnementen-title" hidden><svg class="icon" aria-hidden="true"><use href="#lucide-layers"/></svg><span data-en="Subscriptions">Abonnementen</span></h2>
-      <h2 id="samenwerking-title" hidden><span data-en="Long-term">Langdurige</span> <em data-en="support">inzet</em></h2>
-      <h2 id="privacy-title" hidden><svg class="icon" aria-hidden="true"><use href="#lucide-shield-check"/></svg><span data-en="Privacy">Privacy</span></h2>
+      <button type="button" class="dialog-back" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-right"/></svg>
+        <span></span>
+      </button>
+      <h2 id="dossier-title" hidden>
+        <span class="dialog-section" data-en="Services">Diensten</span>
+        <span data-en="Case file review">Dossier Check</span>
+      </h2>
+      <h2 id="abonnementen-title" hidden>
+        <span class="dialog-section" data-en="Services">Diensten</span>
+        <span data-en="Subscriptions">Abonnementen</span>
+      </h2>
+      <h2 id="samenwerking-title" hidden>
+        <span class="dialog-section" data-en="Services">Diensten</span>
+        <span data-en="Long-term support">Langdurige inzet</span>
+      </h2>
+      <h2 id="crov-title" hidden>
+        <span class="dialog-section" data-en="Information">Informatie</span>
+        <span data-en="CROV certification">CROV-certificering</span>
+      </h2>
+      <h2 id="privacy-title" hidden>
+        <span class="dialog-section" data-en="Information">Informatie</span>
+        <span data-en="Privacy">Privacy</span>
+      </h2>
       <button type="button" class="close" aria-label="Sluiten" data-en-label="Close"><svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg></button>
     </div>
     <div class="dialog-body">
@@ -499,7 +522,18 @@
 
   <dialog id="contact" aria-labelledby="contact-title" autofocus>
     <div class="dialog-head">
-      <h2 id="contact-title" data-en="Your contact details">Je contactgegevens</h2>
+      <button type="button" class="dialog-back" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-right"/></svg>
+        <span></span>
+      </button>
+      <h2 id="contact-title">
+        <span class="dialog-section" data-en="Contact">Contact</span>
+        <span data-en="Your details">Je gegevens</span>
+      </h2>
+      <h2 id="sent-title" tabindex="-1" aria-describedby="sent-message" hidden>
+        <span class="dialog-section" data-en="Contact">Contact</span>
+        <span data-en="Request sent">Aanvraag verstuurd</span>
+      </h2>
       <button type="button" class="close" aria-label="Sluiten" data-en-label="Close"><svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg></button>
     </div>
     <div class="dialog-body">
@@ -562,7 +596,6 @@
       </form>
       <div id="contact-result" hidden>
         <span class="success-icon" aria-hidden="true"><svg class="icon"><use href="#lucide-check"/></svg></span>
-        <h2 id="sent-title" tabindex="-1" aria-describedby="sent-message" data-en="Thanks for your request!">Bedankt voor je aanvraag!</h2>
         <p id="sent-message"></p>
       </div>
     </div>

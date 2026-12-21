@@ -174,7 +174,7 @@ p.small{font-size:.89rem;line-height:1.5;color:var(--muted)}
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin-top:2rem}
 .credential{display:flex;align-items:center;gap:.48rem;margin-top:.7rem;min-height:44px;color:var(--text);font-size:.95rem;font-weight:550;letter-spacing:-.01em;line-height:1.35;text-align:left}
 .credential .icon:first-child{width:1.5em;height:1.5em;color:var(--teal)}
-.credential .go{width:1em;height:1em;margin-left:-.15rem;stroke-width:2}
+.credential .icon:last-child{width:1.13em;height:1.13em;color:var(--teal);stroke-width:1.9}
 .credential:is(:hover,:focus-visible) span{color:var(--teal);text-decoration:underline;text-underline-offset:.2em}
 .quick-link{position:absolute;display:flex;align-items:center;right:0;bottom:2.55rem;padding:1.02rem 1.23rem 1.02rem 1.05rem;gap:.92rem;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border:1px solid #ffffffa1;border-radius:1.13rem;color:var(--text);font-size:.9rem;letter-spacing:-.01em;box-shadow:0 9px 36px #352a171c}
 .quick-link strong{display:block;color:var(--ink);font-size:1.09rem;font-weight:680;letter-spacing:-.035em;margin-bottom:.12rem}
@@ -283,17 +283,41 @@ dialog{
 }
 dialog[open]{display:flex;flex-direction:column;animation:fade .18s ease-out}
 dialog:focus{outline:none}
-dialog::backdrop{background:rgba(18,30,29,.32);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog::backdrop{
+  --dim:rgba(18,30,29,.32);background:var(--dim);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .dialog-head{
-  flex:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
   padding:1.65rem var(--inset) 1rem;
 }
+.dialog-head .close{grid-column:2;grid-row:1/3;margin-left:1rem}
 .dialog-head h2{
-  display:flex;align-items:center;gap:.8rem;margin:0;
-  font-size:clamp(1.55rem,2.3vw,1.95rem);font-weight:620;line-height:1.2;letter-spacing:-.04em;
+  display:grid;grid-column:1;min-width:0;row-gap:.32rem;
+  font-size:clamp(1.55rem,2.3vw,1.9rem);font-weight:620;line-height:1.15;letter-spacing:-.04em;
 }
-.dialog-head .icon{color:var(--teal);width:1em;height:1em}
+.dialog-section{
+  color:var(--teal);font-size:.73rem;font-weight:710;line-height:1.3;
+  letter-spacing:.13em;text-transform:uppercase;
+}
+.dialog-back{
+  position:relative;z-index:1;justify-self:start;display:flex;align-items:center;gap:.25rem;
+  color:var(--teal);font-size:.875rem;line-height:1.25;font-weight:600;letter-spacing:-.01em;
+}
+.dialog-back::before{content:"";position:absolute;inset:50% 0 auto;height:44px;transform:translateY(-50%)}
+.dialog-back .icon{width:1rem;height:1rem;margin-left:-.25rem;transform:rotate(180deg);stroke-width:2.2}
+.dialog-back:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:.2em}
+/* De terugknop en sectie delen de bovenste regel. De titel benut de hele breedte. */
+@supports (grid-template-columns:subgrid){
+  .dialog-head{grid-template-columns:auto minmax(0,1fr) auto;row-gap:.32rem}
+  .dialog-head .close{grid-column:3}
+  .dialog-back{grid-area:1/1}
+  .dialog-back::after{content:"";width:1px;height:.85rem;margin:0 .75rem 0 .5rem;background:#adc4bc;transform:skew(-18deg)}
+  .dialog-head h2{grid-area:1/1/3/3;grid-template:subgrid/subgrid;align-items:center}
+  .dialog-section{grid-column:2}
+  .dialog-section+span{grid-column:1/-1}
+}
 .close,.menu-close{
   display:grid;place-items:center;flex:none;width:44px;height:44px;
   padding:0;border-radius:50%;background:#f1f5f3;color:var(--ink);appearance:none;
@@ -316,8 +340,6 @@ dialog p+.btn{margin-top:1.6rem}
 .price{font-size:1rem;color:var(--ink);margin:1.35rem 0 0}
 .price strong{font-size:1.9rem;letter-spacing:-.05em;font-weight:610}
 /* Langdurige inzet */
-#samenwerking-title{display:block;font-size:clamp(1.85rem,3.8vw,2.4rem);letter-spacing:-.045em;line-height:1.1}
-#samenwerking-title em{font-size:1.12em}
 #samenwerking .ticks{margin:1.55rem 0;gap:1rem}
 #samenwerking .ticks li{padding-left:2rem;color:var(--ink)}
 #samenwerking .ticks .icon{width:1.35rem;height:1.35rem;padding:.2rem;background:var(--mint);border-radius:50%;top:.08rem}
@@ -325,7 +347,6 @@ dialog p+.btn{margin-top:1.6rem}
 .assignment-rate strong{color:var(--ink);font-weight:655}
 #samenwerking .contact-options{justify-content:flex-start;gap:.45rem 1.65rem;margin-top:1.65rem}
 @media(max-width:600px){
-  #samenwerking-title{font-size:clamp(1.5rem,6.65vw,1.85rem)}
   #samenwerking .contact-options{justify-content:center}
 }
 
@@ -384,9 +405,17 @@ dialog p+.btn{margin-top:1.6rem}
     border-radius:1.55rem 1.55rem 0 0;
   }
   :is(#info,#contact)::backdrop{-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
-  .dialog-head{min-height:var(--header);padding-block:.75rem;gap:.75rem}
-  .dialog-head h2{font-size:clamp(1.23rem,5.3vw,1.45rem);gap:.6rem}
-  .dialog-head h2 .icon{width:1.1em;height:1.1em}
+  /* Safari neemt de achtergrondkleur over achter de werkbalk. Laat de
+     donkere bovenrand net achter de afgeronde hoeken doorlopen. */
+  :is(#info,#contact[aria-labelledby="contact-title"])::backdrop{
+    background-color:var(--paper,#fff);background-clip:padding-box;
+    border-top:calc(var(--masthead-height,70px) + 2rem) solid var(--dim);
+  }
+  .dialog-head{padding-block:1.15rem .75rem;row-gap:.25rem}
+  .dialog-head .close{margin-left:.75rem}
+  .dialog-head h2{font-size:clamp(1.23rem,5.6vw,1.5rem);row-gap:.25rem}
+  .dialog-back{font-size:.81rem}
+  .dialog-section{font-size:.7rem}
   :is(#info,#contact[aria-labelledby="contact-title"]) .dialog-body{
     flex-grow:1;padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px));
   }
@@ -395,8 +424,8 @@ dialog p+.btn{margin-top:1.6rem}
 }
 @media(max-height:520px){
   dialog,#info.wide{max-height:calc(100dvh - 2rem)}
-  .dialog-head{min-height:0;padding-block:.5rem}
-  .dialog-head h2{font-size:1.3rem}
+  .dialog-head{padding-block:.5rem;row-gap:.15rem}
+  .dialog-head h2{font-size:1.3rem;row-gap:.15rem}
   .plan-tabs,.plan-action{position:static}
   .wide .dialog-body{scroll-padding-block:1rem}
 }
@@ -471,19 +500,14 @@ dialog p+.btn{margin-top:1.6rem}
   width:min(27.5rem,calc(100% - 2rem));height:fit-content;
   max-height:calc(100dvh - 2rem);padding:0;border-radius:1.4rem;
 }
-#contact[aria-labelledby="sent-title"] .dialog-head{
-  position:absolute;top:.75rem;right:.75rem;z-index:1;min-height:0;padding:0;
-}
-#contact[aria-labelledby="sent-title"] .close:not(:hover){background:transparent;color:var(--muted)}
-#contact[aria-labelledby="sent-title"] .dialog-body{padding:clamp(2rem,6vh,2.75rem) 1.25rem}
-#contact-result{display:grid;justify-items:center;text-align:center;gap:.55rem}
+#sent-title{outline:none}
+#contact-result{display:flex;align-items:flex-start;gap:.65rem}
 .success-icon{
-  display:grid;place-items:center;width:3.25rem;height:3.25rem;margin-bottom:.6rem;
+  flex:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;
   background:var(--mint);color:var(--teal);border-radius:50%;
 }
-.success-icon .icon{width:1.65rem;height:1.65rem;stroke-width:2.25}
-#sent-title{font-size:clamp(1.35rem,6vw,1.7rem);font-weight:620;line-height:1.2;outline:none}
-#sent-message{color:var(--muted);line-height:1.5;text-wrap:balance}
+.success-icon .icon{width:1rem;height:1rem;stroke-width:2.25}
+#sent-message{line-height:1.5}
 
 /* Schermvullende navigatie. De bovenbalk blijft staan bij weinig schermhoogte. */
 #mobile-menu{
@@ -711,7 +735,6 @@ dialog p+.btn{margin-top:1.6rem}
   .actions svg,.eyebrow:before,.center .eyebrow:after{display:none}
   .case-example{padding:1.25rem}
   .quick-link .shield{width:2.25rem}
-  .dialog-head h2 .icon{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}
