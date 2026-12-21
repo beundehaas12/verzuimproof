@@ -60,12 +60,14 @@ Bronnen zijn de Autoriteit Persoonsgegevens over [registratie](https://autoritei
 
 | Voorbeeld | Past bij | Voor een echt voorstel vastleggen |
 | --- | --- | --- |
-| Dossier Check · € 295 per dossier | Eenmalig inzicht in lopende verzuimdossiers. | Aantal dossiers, omvang van de beoordeling, schriftelijke bevindingen en nabespreking. |
-| Advies · € 149 per maand | Eigen leidinggevende houdt regie en wil een vast klankbord. | Aantal dossiers, bereikbaarheid en omvang van de maandelijkse controle. |
-| Regie · € 349 per maand | De werkgever wil ook de begeleiding laten coördineren. | Gesprekken, registratie, toegangsrechten, meldingen en eventuele meerkosten. |
-| Zzp-inzet · € 95 per uur | Een afgebakende opdracht met meerdere dossiers en een overdracht. | Resultaat, looptijd, zelfstandige uitvoering en evaluatiemomenten. |
+| Verzuimdossiercheck · € 249 per dossier | Eenmalig inzicht in een lopend verzuimdossier. | Schriftelijk advies met actiepunten en een telefonische nabespreking van 30 minuten. |
+| WIA-dossiercheck · € 449 per dossier | Uitgebreide beoordeling voorafgaand aan de WIA-aanvraag. | Niet-medisch re-integratieverslag, risicoanalyse, hersteladvies en een adviesgesprek van 45 minuten. |
+| Basis · € 149 per maand | De leidinggevende houdt de regie en zoekt een vast aanspreekpunt. | Aantal dossiers, bereikbaarheid en termijnbewaking. |
+| Plus · € 249 per maand | De werkgever wil ook ondersteuning bij dossiers en gesprekken. | Omvang van de maandelijkse controle en voorbereiding van gesprekken. |
+| Compleet · € 349 per maand | De werkgever wil de begeleiding laten coördineren. | Dossieropbouw, opvolging van afspraken, toegangsrechten en afstemming met UWV. |
+| Langdurige inzet · op aanvraag | Een afgebakende opdracht met meerdere dossiers en een overdracht. | Tarief, uren, resultaat, looptijd, zelfstandige uitvoering en evaluatiemomenten. |
 
-Alle bedragen zijn fictief en exclusief btw. De bestaande arbodienst en eventueel extern onderzoek vallen buiten de voorbeelden. Een [voorbeeld van een marktpartij](https://www.arboconcern.nl/diensten/verzuimmanagement/verzuimabonnementen/optimaal) laat zien dat een abonnement ook de bedrijfsarts kan omvatten. Benoem dus expliciet wat Verzuimproof levert. De tariefvoorbeelden zijn geen marktgemiddelden.
+Alle bedragen zijn exclusief btw. De maandtarieven zijn voorbeelden. De bestaande arbodienst en eventueel extern onderzoek vallen buiten de voorbeelden. Een [voorbeeld van een marktpartij](https://www.arboconcern.nl/diensten/verzuimmanagement/verzuimabonnementen/optimaal) laat zien dat een abonnement ook de bedrijfsarts kan omvatten. Benoem dus expliciet wat Verzuimproof levert. De tariefvoorbeelden zijn geen marktgemiddelden.
 
 Voor een langere zzp-opdracht is de feitelijke samenwerking relevant bij de beoordeling van de arbeidsrelatie. Toets die samen met de opdrachtgever. Zie [Belastingdienst over loondienst](https://www.belastingdienst.nl/wps/wcm/connect/nl/arbeidsrelaties/content/wanneer-is-sprake-van-loondienst).
 

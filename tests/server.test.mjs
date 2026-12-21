@@ -103,7 +103,7 @@ test('Oude themalinks tonen dezelfde Rust-pagina zonder themakiezer',async()=>{
   assert.match(html,/Grip op verzuim\.<\/span><br><em[^>]*>Rust in je bedrijf\.<\/em>/);
   const brands = [...html.matchAll(/<a class="brand"[^>]*>(.*?)<\/a>/g)];
   assert.equal(brands.length, 3);
-  for (const [,brand] of brands) assert.equal(brand,'<span>Verzuim</span> <em>proof</em>');
+  for (const [,brand] of brands) assert.equal(brand,'Verzuim<span>proof</span>');
   assert.doesNotMatch(html,/beeldmerk/);
   assert.doesNotMatch(html,/data-(default-)?theme|data-choice|theme-switch|theme-picker|studio|horizon/i);
   const files=await readdir(new URL('../dist/assets/',import.meta.url));
@@ -154,14 +154,37 @@ test('Nederlandse startpagina met drie diensten, taalkeuze en passende contacton
   for (const [,topic] of html.matchAll(/data-contact="([^"]*)"/g)) {
     assert.ok(html.includes('<option value="'+topic+'"'),topic);
   }
-  for (const plan of ['advies','regie']) {
-    assert.ok(html.includes('aria-controls="'+plan+'-panel"'));
-    assert.ok(html.includes('id="'+plan+'-panel"'));
-    assert.ok(html.includes('data-contact="'+plan+'"'));
-  }
+  assert.match(html,/class="service-help".*?Twijfel je.*?data-contact="".*?Neem contact op/s);
   for (const scheme of ['ziektewet','wga']) {
     assert.ok(html.includes('https://www.uwv.nl/nl/eigenrisicodrager/eigenrisicodrager-'+scheme));
   }
+});
+test('De twee dossierchecks en drie abonnementen koppelen tab, prijs en contactonderwerp',async()=>{
+  const html=(await request('/')).body.toString();
+  for (const [section, plans] of Object.entries({
+    dossier: {verzuim:249, wia:449},
+    abonnementen: {basis:149, plus:249, compleet:349}
+  })) {
+    const body=html.split('<section id="'+section+'" hidden>')[1].split('</section>')[0];
+    const tabs=[...body.matchAll(/<button [^>]*role="tab".*?<\/button>/gs)];
+    const panels=[...body.matchAll(/<article class="price-block".*?<\/article>/gs)];
+    assert.equal(tabs.length,Object.keys(plans).length);
+    assert.equal(panels.length,tabs.length);
+    for (const [index,[id,price]] of Object.entries(plans).entries()) {
+      const tab=tabs[index][0], panel=panels[index][0];
+      assert.ok(tab.includes('aria-controls="'+id+'-panel"'));
+      assert.ok(tab.includes('aria-selected="'+(index===0)+'"'));
+      assert.ok(tab.includes('€ '+price));
+      assert.ok(panel.includes('id="'+id+'-panel"'));
+      assert.ok(panel.includes('<strong>€ '+price+'</strong>'));
+      assert.ok(panel.includes('data-contact="'+id+'"'));
+    }
+  }
+  assert.match(html,/Vanaf € 249/);
+  assert.match(html,/Telefonische nabespreking van 30 minuten/);
+  assert.match(html,/Adviesgesprek van 45 minuten/);
+  assert.match(html,/class="offer freelance".*?Op aanvraag/s);
+  assert.doesNotMatch(html,/op zzp-basis|€\s?(295|495)\b/i);
 });
 test('Contactdemo zonder agenda, gegevensverzending of externe scripts',async()=>{
   const html=(await request('/')).body.toString();

@@ -6,7 +6,7 @@ Op iOS geeft een leeg element boven de navigatie Safari een witte kleur voor de 
 
 De website opent in het Nederlands. In het schermvullende mobiele menu kun je boven de contactknop wisselen tussen NL en EN. De tekst verandert direct en het menu blijft open. Op grotere schermen staat de taalknop naast Contact. Via de webserver kun je een Engelstalige pagina delen door `?lang=en` achter het adres te plaatsen. Bij een los HTML-bestand geldt de taalkeuze tot de pagina opnieuw wordt geopend.
 
-De drie diensten zijn Dossier Check, abonnementen en langdurige inzet. Alle tarieven zijn voorbeelden. Op mobiel wissel je tussen Advies en Regie via de twee tabs met maandprijzen. Op een breed scherm zie je beide pakketten naast elkaar.
+De Dossier Check biedt een verzuimdossiercheck (€ 249) en een WIA-dossiercheck (€ 449), per dossier exclusief btw. De abonnementen Basis, Plus en Compleet hebben voorbeeldtarieven van € 149, € 249 en € 349 per maand. Het tarief voor langdurige inzet is op aanvraag. Op mobiel wissel je per dienst tussen de opties via tabs met prijzen. Op brede schermen staan de opties naast elkaar.
 
 Het contactformulier is een demo. De gekozen dienst wordt als onderwerp ingevuld. De bezoeker kiest e-mail of telefoon en kan geen tijd reserveren. Het formulier wist de gegevens na versturen of sluiten. Het verstuurt geen aanvragen en er is geen database aangesloten.
 
@@ -39,7 +39,7 @@ De broncode staat in **src**. De gegenereerde map **dist** bevat alleen de webbe
 
 - **src/index.html** bevat het woordmerk, de navigatie, de tarieven, het contactformulier en de teksten. Zet Engelse vertalingen op de afzonderlijke tekstelementen in `data-en`. De attributen `data-en-label`, `data-en-alt` en `data-en-content` vertalen toegankelijkheidslabels, beeldbeschrijvingen en de metabeschrijving.
 - **src/style.css** bevat de huisstijl Rust, de navigatiebalk en de aanpassingen voor verschillende schermgroottes.
-- **src/app.js** regelt de taalkeuze, dialoogvensters, abonnementsvergelijking en het demoformulier.
+- **src/app.js** regelt de taalkeuze, dialoogvensters, de vergelijking van dossierchecks en abonnementen en het demoformulier.
 - De pictogrammen komen uit [Lucide](https://lucide.dev/) 0.544.0. De SVG-vormen uit `lucide-react` staan als symbolen met het voorvoegsel `lucide-` in **src/index.html**. Voor het groene CROV-zegel gebruiken we `badge-check` met een witte vink. De [licentietekst](src/assets/lucide-LICENSE.txt) gaat mee in de productiebuild en in het losse HTML-bestand.
 - **src/assets** bevat de foto’s, de lettertypen en hun licenties. [Beeldmateriaal.md](Beeldmateriaal.md) licht de fictieve fotografie toe.
 - [Poortwachter.md](Poortwachter.md) bevat de achtergrondinformatie en bronnen voor de Dossier Check, CROV en eigenrisicodragerschap.

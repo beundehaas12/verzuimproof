@@ -168,52 +168,55 @@ document.addEventListener('click', (event) => {
 function showInfo(key) {
   for (const section of info.querySelectorAll('section')) section.hidden = section.id !== key;
   info.setAttribute('aria-labelledby', key + '-title');
-  info.classList.toggle('wide', key === 'abonnementen');
+  info.classList.toggle('wide', key === 'abonnementen' || key === 'dossier');
   info.showModal();
   info.scrollTop = 0;
 }
 
-// Op brede schermen staan de pakketten naast elkaar. Op mobiel blijven beide prijzen in beeld.
-const tabList = $('.plan-tabs');
-const tabs = Array.from(tabList.querySelectorAll('[role=tab]'));
-let selectedPlan = 0;
+// Elke vergelijking onthoudt op mobiel haar eigen selectie.
+function initComparison(tabList) {
+  const tabs = Array.from(tabList.querySelectorAll('[role=tab]'));
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  let selectedPlan = 0;
 
-function showPlan(index) {
-  selectedPlan = index;
-  tabList.hidden = !compact.matches;
-  tabs.forEach((tab, i) => {
-    const selected = index === i;
-    const panel = document.getElementById(tab.getAttribute('aria-controls'));
-    tab.setAttribute('aria-selected', String(selected));
-    tab.tabIndex = selected ? 0 : -1;
-    // Laat beide panelen de hoogte bepalen zodat de tabs niet verspringen.
-    panel.toggleAttribute('inert', compact.matches && !selected);
-    if (compact.matches) {
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', tab.id);
-      panel.tabIndex = 0;
-    } else {
-      panel.removeAttribute('role');
-      panel.removeAttribute('aria-labelledby');
-      panel.removeAttribute('tabindex');
-    }
+  function showPlan(index) {
+    selectedPlan = index;
+    tabList.hidden = !compact.matches;
+    tabs.forEach((tab, i) => {
+      const selected = index === i;
+      const panel = panels[i];
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      // Alle panelen bepalen de hoogte zodat de tabs niet verspringen.
+      panel.toggleAttribute('inert', compact.matches && !selected);
+      if (compact.matches) {
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tab.id);
+        panel.tabIndex = 0;
+      } else {
+        panel.removeAttribute('role');
+        panel.removeAttribute('aria-labelledby');
+        panel.removeAttribute('tabindex');
+      }
+    });
+  }
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => showPlan(i)));
+  tabList.addEventListener('keydown', (event) => {
+    const next = {
+      ArrowLeft: (selectedPlan + tabs.length - 1) % tabs.length,
+      ArrowRight: (selectedPlan + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1
+    };
+    if (!Object.hasOwn(next, event.key)) return;
+    event.preventDefault();
+    showPlan(next[event.key]);
+    tabs[selectedPlan].focus({preventScroll:true});
   });
+  compact.addEventListener('change', () => showPlan(selectedPlan));
+  showPlan(selectedPlan);
 }
-tabs.forEach((tab, i) => tab.addEventListener('click', () => showPlan(i)));
-tabList.addEventListener('keydown', (event) => {
-  const next = {
-    ArrowLeft: (selectedPlan + tabs.length - 1) % tabs.length,
-    ArrowRight: (selectedPlan + 1) % tabs.length,
-    Home: 0,
-    End: tabs.length - 1
-  };
-  if (!Object.hasOwn(next, event.key)) return;
-  event.preventDefault();
-  showPlan(next[event.key]);
-  tabs[selectedPlan].focus();
-});
-compact.addEventListener('change', () => showPlan(selectedPlan));
-showPlan(selectedPlan);
+for (const tabList of info.querySelectorAll('.plan-tabs')) initComparison(tabList);
 
 // Demo. Alleen het gekozen contactkanaal is actief, ook voor de ingebouwde validatie.
 const form = $('form', contact);
