@@ -20,6 +20,11 @@ test('De Vercel-build laat zowel de homepage als oude artikeladressen door de se
   assert.match(shell,/href="https:\/\/site\.example\.org\/"/);
   assert.ok(config.rewrites.some(rule=>rule.source==='/' && rule.destination==='/api/page?route=/'));
   assert.ok(config.rewrites.some(rule=>rule.source.startsWith('/artikelen/') && rule.destination.includes('pagina=:slug')));
+  const routes=new Map(config.rewrites.map(({source,destination})=>[source,destination]));
+  for(const path of ['/en','/en/:path+','/kennisbank','/kennisbank/:path+','/:slug([a-z0-9-]+)']) {
+    assert.ok(routes.has(path));
+    assert.equal(routes.get(path+'/'),routes.get(path),path);
+  }
   assert.ok((await readdir(output+'/admin')).includes('index.html'));
 });
 

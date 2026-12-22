@@ -48,7 +48,8 @@ export function publicHTML(shell,page,env) {
   }
   // Ship the same edition for the header, listing and interactive page. No second database read.
   const snapshot='<template id="vp-publication">'+escape(JSON.stringify(page))+'</template>';
-  let output=shell.replace(/<title[^>]*>.*?<\/title>/,'')
+  let output=shell.replace('<html lang="nl">',language==='en'?'<html lang="en">':'<html lang="nl">')
+    .replace(/<title[^>]*>.*?<\/title>/,'')
     .replace(/<meta (?:name="(?:description|robots|vp-site|twitter:card)"|property="og:[^"]+")[^>]*>|<link rel="canonical"[^>]*>/g,'')
     .replace('</head>',()=>metadata.join('\n  ')+'</head>')
     .replace('</body>',()=>snapshot+'</body>')

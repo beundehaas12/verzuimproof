@@ -13,10 +13,15 @@
     {"source":"/artikelen/:slug([a-z0-9-]+).html","destination":"/api/page?route=/&pagina=:slug"},
     {"source":"/admin","destination":"/admin/index.html"},
     {"source":"/admin/","destination":"/admin/index.html"},
+    {"source":"/kennisbank/","destination":"/api/page?route=/kennisbank/"},
     {"source":"/kennisbank","destination":"/api/page?route=/kennisbank/"},
+    {"source":"/kennisbank/:path+/","destination":"/api/page?route=/kennisbank/:path/"},
     {"source":"/kennisbank/:path+","destination":"/api/page?route=/kennisbank/:path/"},
+    {"source":"/en/","destination":"/api/page?route=/en/"},
     {"source":"/en","destination":"/api/page?route=/en/"},
+    {"source":"/en/:path+/","destination":"/api/page?route=/en/:path/"},
     {"source":"/en/:path+","destination":"/api/page?route=/en/:path/"},
+    {"source":"/:slug([a-z0-9-]+)/","destination":"/api/page?route=/:slug/"},
     {"source":"/:slug([a-z0-9-]+)","destination":"/api/page?route=/:slug/"}
   ],
   "headers": [
