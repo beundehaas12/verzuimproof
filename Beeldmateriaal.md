@@ -14,3 +14,21 @@ Composition is essential: the entire LEFT 46 percent is almost blank creamy ivor
 Bestand in de website is src/assets/werkwijze.webp.
 
 Use case: photorealistic-natural. A premium Dutch editorial photograph for a business website. 5:4 landscape format. A beautiful candid detail from a meeting at a pale oak table in a sunny modern office in Utrecht. In the center is a close-up of the hands of a professional woman in a light oatmeal linen blazer writing brief notes with a fine black pen in a soft white open notebook with a deep teal cover, as she listens to the other person. Her torso on the right, sleeves casually rolled up, glimpse of white cotton shirt and delicate wrist watch. Out of focus shoulder of a business contact in dark petroleum blue shirt at the far left edge. Only hands and natural gestures, no faces in frame. A handmade muted pale sage ceramic coffee cup to the left on the table. Top left some window light and leafy trees beyond diffused into olive bokeh. Golden natural side light through windows, atmospheric organic leafy sun shadows softly grazing the table, light and airy with a subtle analogue grain, natural hand anatomy. Shallow depth of field, reportage style, 58 mm lens. The focus is on the pen tip making contact with paper. Minimal composition, purposeful details, clean elegant photography. No legible writing, no logos, no text, no legible documents, no watermark.
+
+## Artikelen
+
+De ingebouwde beeldgenerator maakte met onderstaande instructies drie fictieve scènes. De site gebruikt de WebP op de kaart en als deelafbeelding. De artikelpagina zelf bevat geen foto. De bestanden zijn geoptimaliseerd tot 1140 × 760 pixels.
+
+Use case: photorealistic-natural. A single horizontal 3:2 editorial photograph, part of a series for an understated premium Dutch HR magazine about work and people. In a bright, airy modern Utrecht office, warm angled morning sunlight through tall windows, soft leafy shadows, muted ivory, golden oak, deep petrol and sage green palette. Analogue film texture, subtle grain, carefully composed and photorealistic, elegant but lived-in, not staged. Croppable to 16:9 with key action centered. No text, numbers, logos or watermarks.
+
+### src/assets/notitie.webp
+
+Quiet editorial still life from a 60-degree overhead angle, a single closed deep teal linen notebook, its cream page edges visible, with a slim dark pen resting slightly diagonally on top on a honey oak desk. An ivory sheet peeks out from beneath the notebook. The soft shadow of a leafy branch falls across the desk. A softly cropped pale sage ceramic cup of coffee is at the upper right edge. Clean, tactile and sunlit, visually bold large shapes, no hands or people.
+
+### src/assets/gespreksmoment.webp
+
+Candid, beautifully lit close portrait of an approachable Dutch male supervisor, late 30s with dark curly hair, light stubble and a textured navy overshirt over a white t-shirt, listening with an interested gentle smile to his colleague across a table. He looks left at the speaker, whose dark blond haired head and shoulder in soft warm beige knitwear are subtly out of focus at the extreme left edge. His face, in sharp focus just to the right of center, is fully in frame. Soft green trees through windows behind him. Natural skin, genuine unposed expression, 58 mm reportage photography.
+
+### src/assets/overdracht.webp
+
+Candid elegant close-up detail of a handover at a sunlit office desk. From left, one hand in a light denim blue cuff has slid a clean unmarked cream folder stacked on a slim pale sage-green paper file across the pale oak table. From the right, one hand in a warm oatmeal sweater sleeve rests lightly on the far corner of the folder to take it. Realistic relaxed hands, separated at opposite ends of the folder. The folders are flat on the desk. No faces. Low three-quarter viewpoint with a soft out-of-focus sunlit window and hints of indoor plants beyond. Subtle dappled shadows on the table. Simple balanced composition.

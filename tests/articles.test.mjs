@@ -1,0 +1,77 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {readArticles,renderPages} from '../articles.mjs';
+import {serve} from '../server.mjs';
+
+const template = await readFile(new URL('../src/index.html',import.meta.url),'utf8');
+const entries = await readArticles();
+const links = html => Array.from(html.matchAll(/class="article-card" href="([^"]+)"/g), match => match[1]);
+async function get(url, expected = 200) {
+  let result;
+  await serve({url,method:'GET'},{
+    writeHead(status){ assert.equal(status,expected,url); return this; },
+    end(data){ result=data?.toString(); }
+  });
+  return result;
+}
+
+test('De kennisbank toont foto’s op de kaarten en opent tekstpagina’s zonder foto', async () => {
+  const html = await get('/');
+  assert.match(html,/id="werkwijze".*?id="artikelen".*?id="vragen"/s);
+  assert.doesNotMatch(html,/Praktijkvoorbeeld|#poortwachter|Case example|sample finding/i);
+  assert.equal((html.match(/href="#artikelen"/g)||[]).length,3);
+  assert.equal((html.match(/data-en="Knowledge base">Kennisbank</g)||[]).length,4);
+  assert.doesNotMatch(html,/>Artikelen</);
+  assert.equal(links(html).length,Math.min(3,entries.length));
+  assert.equal(html.includes('class="all-articles"'),entries.length>3);
+  const pictures=new Set(Array.from(html.matchAll(/class="article-card"[^>]+>\s*<img src="([^"]+)"/g), match=>match[1]));
+  assert.equal(pictures.size,links(html).length);
+  for (const href of links(html)) {
+    const article = await get('/'+href+'?lang=en');
+    assert.match(article,/<meta property="og:type" content="article">/);
+    assert.match(article,/<article class="story">.*?<h1><span data-en="[^"]+">[^<]+<\/span>.*?<\/h1>.*?class="wrap story-body".*?<h2 data-en=".*?<\/article>/s);
+    assert.equal(article.match(/<h1[ >]/g).length,1);
+    assert.doesNotMatch(article,/<img\b|class="hero"|class="faq"|class="article-grid"/);
+    assert.match(article,/href="..\/index.html#artikelen"/);
+    assert.match(article,/class="reading-link back"[^>]*>.*?data-en="Knowledge base">Kennisbank<\/span>/s);
+    assert.match(article,/class="story-time".*?min leestijd/s);
+    assert.match(article,/data-source="Artikel · /);
+    const title = article.match(/<h1>(.*?)<\/h1>/s)[1].replace(/<[^>]*>/g,'');
+    assert.ok(html.includes('>'+title+'</h3>'));
+    assert.ok(article.includes('>'+title+' | Verzuimproof</title>'));
+    const base=new URL(href,'https://example.org/');
+    for (const [,value] of article.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (value.startsWith('#')) assert.ok(article.includes('id="'+value.slice(1)+'"'),value);
+      else if (!value.startsWith('https:')) await get(new URL(value,base).pathname);
+    }
+  }
+  for (const path of ['onbekend.html','../index.html','%2e%2e/index.html','overzicht.json']) {
+    await get('/artikelen/'+path,404);
+  }
+});
+
+test('Vanaf vier artikelen toont de startpagina de drie nieuwste en een link naar het overzicht', () => {
+  const samples = Array.from({length:10},(_,i)=>({
+    ...entries[0],slug:'stuk-'+i,date:'2026-03-'+String(i+1).padStart(2,'0')
+  }));
+  const three = renderPages(template,samples.slice(0,3));
+  assert.doesNotMatch(three.get('index.html').html,/class="all-articles"/);
+  assert.match(three.get('artikelen/stuk-0.html').html,/class="reading-link back" href="\.\.\/index.html#artikelen"/);
+  const four = renderPages(template,samples.slice(0,4));
+  const home = four.get('index.html').html;
+  assert.deepEqual(links(home),['artikelen/stuk-3.html','artikelen/stuk-2.html','artikelen/stuk-1.html']);
+  assert.match(home,/href="artikelen\/overzicht.html".*?>Bekijk de kennisbank</);
+  const overview = four.get('artikelen/overzicht.html').html;
+  assert.deepEqual(links(overview),['stuk-3.html','stuk-2.html','stuk-1.html','stuk-0.html']);
+  assert.doesNotMatch(overview,/class="archive-nav"/);
+  const ten = renderPages(template,samples);
+  const first = ten.get('artikelen/overzicht.html').html;
+  const second = ten.get('artikelen/overzicht-2.html').html;
+  assert.equal(links(first).length,9);
+  assert.deepEqual(links(second),['stuk-0.html']);
+  assert.match(first,/href="overzicht-2.html"/);
+  assert.match(second,/href="overzicht.html"/);
+  assert.match(ten.get('artikelen/stuk-0.html').html,/class="reading-link back" href="overzicht-2.html"/);
+  assert.equal(new Set([...links(first),...links(second)]).size,10);
+});

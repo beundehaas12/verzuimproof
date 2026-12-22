@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-22",
+  "image": "overdracht.webp",
+  "alt": ["Twee collega’s geven een dossier aan elkaar door", "Two colleagues handing over a file"],
+  "category": ["Overdracht", "Handovers"],
+  "title": ["Zo draag je een lopend\nverzuimdossier over", "How to hand over\nan ongoing absence case"],
+  "summary": ["Een collega neemt het tijdelijk over. Zo zorg je dat de eerstvolgende afspraak doorgaat en je medewerker weet wie er belt.", "A colleague is taking over for a while. Keep the next appointment on track and make sure your employee knows who will call."],
+  "body": [
+    ["p", "Vrijdagmiddag, vlak voor je vakantie. Je vervanger heeft het dossier gelezen en vraagt wie maandag de medewerker belt. Jij dacht dat de teamleider dat zou doen. De teamleider rekent op HR. Met een korte overdracht voorkom je die verwarring.", "It’s Friday afternoon, just before your holiday. Your stand-in has read the file and asks who is calling the employee on Monday. You thought the team leader would do it. The team leader is counting on HR. A short handover can clear that up before you leave."],
+    ["h2", "Zet het eerstvolgende contact bovenaan", "Put the next conversation first"],
+    ["p", "Begin de overdracht met de afspraak die als eerste in de agenda staat. Wat verwacht de medewerker van dat gesprek? Schrijf op wie belt, wanneer en welke vraag nog openstaat. Verwijs voor de achtergrond naar de laatste afspraak in het dossier.", "Start with the first appointment in the calendar. What does the employee expect from it? Write down who will call, when and which question is still open. Point your colleague to the most recent agreement in the file for context."],
+    ["blockquote", "Maandag om 10.00 uur belt de teamleider om de nieuwe taakverdeling door te nemen. HR bevestigt vrijdag wie de ochtenddienst overneemt. Ontbreekt die bevestiging maandag nog? Dan belt de teamleider eerst de planner.", "The team leader will call at 10 am on Monday to go over the new division of tasks. HR will confirm on Friday who is covering the morning shift. If there’s still no confirmation on Monday, the team leader will call the scheduler first."],
+    ["h2", "Loop één open punt samen door", "Walk through one open issue together"],
+    ["p", "Vraag je collega wat die maandagochtend als eerste zou doen. Als het antwoord ‘wachten op HR’ is, bespreek dan tot hoe laat wachten zin heeft. Zo ontdek je samen waar een afspraak nog te veel aan het toeval overlaat.", "Ask your colleague what they would do first on Monday morning. If the answer is ‘wait for HR’, discuss how long it makes sense to wait. It’s a quick way to find out which parts of the plan still leave too much to chance."],
+    ["p", "Controleer ook of de afspraak echt in de agenda van de beller staat. Een naam in een notitie is snel toegevoegd. De ander moet wel weten dat de afspraak is overgedragen.", "Check that the appointment is actually in the caller’s calendar. Adding someone’s name to a note is easy. They also need to know they’re taking over."],
+    ["h2", "Vertel je medewerker wat er verandert", "Tell your employee what will change"],
+    ["p", "Laat voor je vertrek weten wie het aanspreekpunt is, hoe lang de vervanging duurt en welke afspraken gewoon doorgaan. Is er nog iets onduidelijk? Dan kan je medewerker het nog met jou afstemmen.", "Before you leave, explain who the contact person will be, how long the cover lasts and which appointments are going ahead. Your employee still has time to clear up any doubts with you."],
+    ["p", "Plan bij terugkomst tien minuten met je vervanger. Bespreek welke acties zijn afgerond en wie het volgende gesprek voert. Daarmee is ook de terugweg geregeld.", "Book ten minutes with your stand-in when you return. Check what’s been done and who will handle the next conversation. That takes care of handing the case back, too."]
+  ]
+}

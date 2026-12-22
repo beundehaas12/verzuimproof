@@ -3,6 +3,7 @@ import {networkInterfaces} from 'node:os';
 import {readFile,lstat} from 'node:fs/promises';
 import {extname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {readArticles,renderPages} from './articles.mjs';
 
 const dev = process.argv.includes('--dev');
 const root = new URL(dev?'./src/':'./dist/', import.meta.url);
@@ -17,11 +18,20 @@ export const serve = async (request, response) => {
   if (!['GET','HEAD'].includes(request.method)) return response.writeHead(405).end();
   // Een nieuwe build vervangt dist en geeft gewijzigde bestanden een nieuwe naam.
   const asset = /^\/assets\/[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(route) && Object.hasOwn(types,extname(route));
-  if (!pages.has(route) && !asset) return notFound(response);
+  const article = /^\/artikelen\/[a-z0-9-]+\.html$/.test(route);
+  if (!pages.has(route) && !asset && !article) return notFound(response);
   try {
-    const file = new URL(route.slice(1),root);
-    if (!(await lstat(file)).isFile()) return notFound(response);
-    const data = await readFile(file);
+    let data;
+    if (dev && (article || route === '/index.html')) {
+      const template = await readFile(new URL('index.html',root),'utf8');
+      const page = renderPages(template, await readArticles()).get(route.slice(1));
+      if (!page) return notFound(response);
+      data = Buffer.from(page.html);
+    } else {
+      const file = new URL(route.slice(1),root);
+      if (!(await lstat(file)).isFile()) return notFound(response);
+      data = await readFile(file);
+    }
     response.writeHead(200, {
       'Content-Type':types[extname(route)] || 'application/octet-stream',
       'Content-Length':data.length,

@@ -68,6 +68,14 @@ for (const [source, attribute] of [['data-en', null], ['data-en-label', 'aria-la
     translations.push({element, attribute, nl, en: element.getAttribute(source)});
   }
 }
+// De taal gaat mee naar een ander document. Lokale ankers houden de huidige URL.
+for (const element of document.querySelectorAll('a[href]')) {
+  const nl = element.getAttribute('href');
+  if (nl.startsWith('#') || nl.includes(':')) continue;
+  const url = new URL(nl, location.href);
+  url.searchParams.set('lang', 'en');
+  translations.push({element, attribute:'href', nl, en:url.href});
+}
 function setLanguage(lang) {
   if (document.documentElement.lang === lang) return;
   document.documentElement.lang = lang;
@@ -172,7 +180,7 @@ menu.addEventListener('click', () => {
 });
 mobileMenu.addEventListener('close', () => menu.setAttribute('aria-expanded', String(mobileMenu.open)));
 mobileMenu.addEventListener('click', (event) => {
-  if (event.target.closest('a[href^="#"],.menu-close')) mobileMenu.close();
+  if (event.target.closest('a[href],.menu-close')) mobileMenu.close();
 });
 toggle.addEventListener('click', () => showServices(serviceMenu.hidden));
 document.addEventListener('keydown', (event) => {
@@ -321,7 +329,7 @@ function initComparison(tabList) {
 }
 
 // Het onderwerp is zichtbaar als tekst. De herkomst blijft behouden bij een tussenstap
-// via een dienst, bijvoorbeeld van het praktijkvoorbeeld naar de WIA-dossiercheck.
+// via een dienst, bijvoorbeeld van de veelgestelde vragen naar de WIA-dossiercheck.
 const topics = {
   algemeen: ['Algemene vraag', 'General enquiry'],
   kennismaking: ['Kennismaking', 'Introductory call'],

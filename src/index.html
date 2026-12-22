@@ -77,9 +77,8 @@
       <path d="M5 12h14"/>
       <path d="M12 5v14"/>
     </symbol>
-    <symbol id="lucide-shield-check" viewBox="0 0 24 24">
-      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
-      <path d="m9 12 2 2 4-4"/>
+    <symbol id="lucide-book-open" viewBox="0 0 24 24">
+      <path d="M12 7v13M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-5a5 5 0 0 0-4 2 5 5 0 0 0-4-2z"/>
     </symbol>
     <symbol id="lucide-users" viewBox="0 0 24 24">
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
@@ -108,7 +107,7 @@
           </div>
         </div>
         <a href="#werkwijze" data-en="How we work">Werkwijze</a>
-        <a href="#poortwachter" data-en="Case example">Praktijkvoorbeeld</a>
+        <a href="#artikelen" data-en="Knowledge base">Kennisbank</a>
         <a href="#vragen" data-en="FAQs">Vragen</a>
       </nav>
       <div class="head-actions">
@@ -167,7 +166,7 @@
           <div class="menu-sections" role="group" aria-labelledby="menu-sections-title">
             <div class="menu-heading" id="menu-sections-title" data-en="Information">Informatie</div>
             <a href="#werkwijze" data-en="How we work">Werkwijze</a>
-            <a href="#poortwachter" data-en="Case example">Praktijkvoorbeeld</a>
+            <a href="#artikelen" data-en="Knowledge base">Kennisbank</a>
             <a href="#vragen" data-en="Frequently asked questions">Veelgestelde vragen</a>
           </div>
         </nav>
@@ -208,9 +207,9 @@
             <svg class="icon" aria-hidden="true"><use href="#lucide-info"/></svg>
           </button>
         </div>
-        <a class="quick-link" href="#poortwachter">
-          <span class="shield"><svg class="icon" aria-hidden="true"><use href="#lucide-shield-check"/></svg></span>
-          <span><strong data-en="Case file review">Dossier Check</strong><span data-en="See a sample finding">Bekijk een praktijkvoorbeeld</span></span>
+        <a class="quick-link" href="#artikelen">
+          <span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#lucide-book-open"/></svg></span>
+          <span><strong data-en="Knowledge base">Kennisbank</strong><span data-en="Tips for employers">Tips voor werkgevers</span></span>
           <svg class="icon go" aria-hidden="true"><use href="#lucide-chevron-right"/></svg>
         </a>
       </div>
@@ -294,26 +293,13 @@
       </div>
     </section>
 
-    <section class="guide" id="poortwachter" data-source="Praktijkvoorbeeld">
-      <div class="wrap guide-wrap">
-        <div class="guide-intro">
-          <p class="eyebrow" data-en="Dutch return-to-work rules">Wet verbetering poortwachter</p>
-          <h2><span data-en="What does your file">Wat vertelt</span> <em data-en="actually show?">je dossier?</em></h2>
-          <p data-en="A return-to-work plan sets out what you agreed. Does your file also show what happened next? Our review flags missing links between the plan and the work your team has done.">Het plan van aanpak beschrijft wat jullie afspreken. Is ook duidelijk hoe het daarna ging? Met de Dossier Check zie je waar nog uitleg ontbreekt.</p>
-          <button class="btn" data-info="dossier" aria-haspopup="dialog" data-en="Choose a file review">Kies je dossiercheck</button>
+    <section id="artikelen" class="articles" aria-labelledby="articles-title">
+      <div class="wrap">
+        <div class="center">
+          <p class="eyebrow" data-en="Knowledge base">Kennisbank</p>
+          <h2 id="articles-title"><span data-en="Practical tips">Tips voor</span> <em data-en="for employers.">werkgevers.</em></h2>
         </div>
-        <article class="case-example">
-          <p class="case-label"><svg class="icon" aria-hidden="true"><use href="#lucide-file-text"/></svg><span data-en="Sample finding">Voorbeeld uit een Dossier Check</span></p>
-          <h3 data-en="“We agreed to increase working hours.”">‘We hebben afgesproken de uren op te bouwen.’</h3>
-          <div class="finding">
-            <h4 data-en="What’s unclear">Wat opvalt</h4>
-            <p data-en="The file contains the schedule. The next meeting notes refer to a different schedule without explaining what changed.">Het opbouwschema zit in het dossier. In het volgende gespreksverslag staat een ander schema. Wat was de reden voor die wijziging?</p>
-          </div>
-          <div class="finding">
-            <h4 data-en="What you get from us">Wat je van ons krijgt</h4>
-            <p data-en="We identify which decisions are hard to trace and give your team specific questions to discuss with the employee.">We wijzen aan welke besluiten lastig te volgen zijn en geven je gerichte vragen mee voor het gesprek met je medewerker.</p>
-          </div>
-        </article>
+        <!-- article cards -->
       </div>
     </section>
 

@@ -144,7 +144,7 @@ test('Nederlandse startpagina met drie diensten, taalkeuze en passende contacton
   assert.deepEqual(offers.map(match=>match[1]),['dossier','abonnementen','samenwerking']);
   const menuOffers = [...mobileMenu.matchAll(/data-info="([^"]+)"/g)];
   assert.deepEqual(menuOffers.map(match=>match[1]),offers.map(match=>match[1]));
-  for (const id of ['diensten','werkwijze','poortwachter','vragen']) {
+  for (const id of ['diensten','werkwijze','artikelen','vragen']) {
     assert.ok(mobileMenu.includes('href="#'+id+'"'),id);
   }
   for (const [,key] of html.matchAll(/data-info="([^"]+)"/g)) {

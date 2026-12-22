@@ -8,7 +8,7 @@ De website opent in het Nederlands. In het schermvullende mobiele menu kun je bo
 
 De Dossier Check biedt een verzuimdossiercheck (€ 249) en een WIA-dossiercheck (€ 449), per dossier exclusief btw. De abonnementen Basis, Plus en Compleet hebben voorbeeldtarieven van € 149, € 249 en € 349 per maand. Het tarief voor langdurige inzet is op aanvraag. Op mobiel wissel je per dienst tussen de opties via tabs met prijzen. Op brede schermen staan de opties naast elkaar.
 
-Het contactformulier toont bovenaan een vast onderwerp. Bij verzending bevat het formulier het onderwerp (`topic`), de plek van de oorspronkelijke knop (`source`), de naam, het e-mailadres, het telefoonnummer, de contactvoorkeur (`channel`) en een optioneel bericht (`message`). Wie via het praktijkvoorbeeld een WIA-dossiercheck aanvraagt, krijgt bijvoorbeeld “WIA-dossiercheck” als onderwerp en “Praktijkvoorbeeld” als herkomst.
+Het contactformulier toont bovenaan een vast onderwerp. Bij verzending bevat het formulier het onderwerp (`topic`), de plek van de oorspronkelijke knop (`source`), de naam, het e-mailadres, het telefoonnummer, de contactvoorkeur (`channel`) en een optioneel bericht (`message`). Wie onderaan een artikel een kennismaking aanvraagt, krijgt “Kennismaking” als onderwerp en de titel van het artikel als herkomst.
 
 De functie `sendRequest` simuleert een geslaagde verzending. Er gaat geen e-mail uit en er is geen database aangesloten. De gegevens worden na de bevestiging of bij sluiten gewist. Het formulier toont fouten per veld. Bij een verzendfout blijft de invoer beschikbaar voor een nieuwe poging.
 
@@ -36,6 +36,17 @@ De broncode staat in **src**. De gegenereerde map **dist** bevat alleen de webbe
 | `npm run dev -- --lan` | Serveert src op het privéadres van de computer. |
 | `npm run preview` | Serveert de productiebuild op [het lokale adres](http://127.0.0.1:4173/). |
 | `npm run bundle` | Maakt Verzuimproof-Rust.html met alle beelden, scripts, lettertypen en stijlen. |
+
+## Kennisbank
+
+Op mobiel kun je door de nieuwste kaarten vegen. De kaarten tonen een foto. De artikelpagina toont de titel, categorie en leestijd op een witte achtergrond.
+
+Kopieer een bestand uit **src/artikelen** en geef het een unieke naam met kleine letters, cijfers en koppeltekens. De bestandsnaam bepaalt het vaste adres. Zo wordt `dossiernotitie.json` de pagina `/artikelen/dossiernotitie.html`. Laat de naam na publicatie gelijk zodat gedeelde links blijven werken. De namen overzicht en overzicht met een paginanummer zijn gereserveerd.
+
+- Vul de publicatiedatum in als `JJJJ-MM-DD`. De nieuwste datum komt eerst. Op dezelfde datum bepaalt de bestandsnaam de volgorde. Alle bestanden in deze map worden gepubliceerd, ook met een datum in de toekomst.
+- Zet de foto als WebP in **src/assets** en vul de bestandsnaam in bij `image`. Gebruik bij voorkeur een liggende foto van 1140 × 760 pixels met het onderwerp in het midden.
+- Vul voor `alt`, `category`, `title` en `summary` eerst de Nederlandse en daarna de Engelse tekst in. Zet in beide titels eventueel één `\n` vóór het deel dat in de paginakop cursief mag staan. Op de kaart en in het browsertabblad komt daar een spatie. In `body` begint elk blok met `p` voor een alinea, `h2` voor een tussenkop of `blockquote` voor een uitgelicht voorbeeld. Daarna volgen beide teksten in dezelfde volgorde.
+- Controleer de pagina via `npm run dev`. De build maakt de kaart, leestijd, pagina en navigatie aan. Bij meer dan drie artikelen verschijnt **Bekijk de kennisbank** onder de drie nieuwste kaarten. Het overzicht toont negen artikelen per pagina.
 
 ## Aanpassen
 
