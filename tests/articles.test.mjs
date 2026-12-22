@@ -30,7 +30,7 @@ test('De kennisbank toont foto’s op de kaarten en opent tekstpagina’s zonder
   for (const href of links(html)) {
     const article = await get('/'+href+'?lang=en');
     assert.match(article,/<meta property="og:type" content="article">/);
-    assert.match(article,/<article class="story">.*?<h1><span data-en="[^"]+">[^<]+<\/span>.*?<\/h1>.*?class="wrap story-body".*?<h2 data-en=".*?<\/article>/s);
+    assert.match(article,/<article class="story"[^>]*>.*?<h1><span data-en="[^"]+">[^<]+<\/span>.*?<\/h1>.*?class="wrap story-body".*?<h2 data-en=".*?<\/article>/s);
     assert.equal(article.match(/<h1[ >]/g).length,1);
     assert.doesNotMatch(article,/<img\b|class="hero"|class="faq"|class="article-grid"/);
     assert.match(article,/href="..\/index.html#artikelen"/);
@@ -43,7 +43,7 @@ test('De kennisbank toont foto’s op de kaarten en opent tekstpagina’s zonder
     const base=new URL(href,'https://example.org/');
     for (const [,value] of article.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (value.startsWith('#')) assert.ok(article.includes('id="'+value.slice(1)+'"'),value);
-      else if (!value.startsWith('https:')) await get(new URL(value,base).pathname);
+      else if (!value.startsWith('https:') && !value.startsWith('tel:')) await get(new URL(value,base).pathname);
     }
   }
   for (const path of ['onbekend.html','../index.html','%2e%2e/index.html','overzicht.json']) {
@@ -74,4 +74,49 @@ test('Vanaf vier artikelen toont de startpagina de drie nieuwste en een link naa
   assert.match(second,/href="overzicht.html"/);
   assert.match(ten.get('artikelen/stuk-0.html').html,/class="reading-link back" href="overzicht-2.html"/);
   assert.equal(new Set([...links(first),...links(second)]).size,10);
+});
+
+test('Trainingen heeft twee menulinks en een eigen sectie zonder extra dienstkaart', async () => {
+  const home=await get('/');
+  const links=[...home.matchAll(/<a [^>]*href="#trainingen"[^>]*>.*?<\/a>/gs)];
+  assert.equal(links.length,2);
+  assert.match(home,/id="service-menu"[^>]*>.*?href="#trainingen"/s);
+  const offers=home.match(/<section class="services wrap".*?<\/section>/s)[0];
+  assert.doesNotMatch(offers,/workshop|#trainingen|Trainingen/);
+  assert.doesNotMatch(home,/data-info="trainingen"/);
+  assert.match(home,/id="trainingen"[^>]+>.*?data-contact="trainingen".*?href="artikelen\/verzuimtraining.html".*?id="artikelen"/s);
+  assert.match(home,/class="all-articles"/);
+  const overview=await get('/artikelen/overzicht.html');
+  assert.match(overview,/href="\.\.\/index.html#trainingen"/);
+  assert.ok(overview.includes('href="verzuimtraining.html"'));
+});
+
+test('Elk artikel koppelt een geschikte dienst en contactonderwerp aan de herkomst', async () => {
+  const script=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
+  for(const entry of entries) {
+    const page=await get('/artikelen/'+entry.slug+'.html');
+    const body=page.match(/<article class="story".*?<\/article>/s)[0];
+    assert.ok(body.includes('data-source="Artikel · '+entry.title[0]+'"'));
+    assert.doesNotMatch(body,/<img\b/);
+    assert.ok(body.includes('data-contact="'+entry.contact.topic+'"'));
+    assert.ok(script.includes('  '+entry.contact.topic+': ['));
+    assert.match(body,/class="story-contact".*?data-call/s);
+    assert.match(body,/class="reading-link" (?:data-info="[^"]+"|href="\.\.\/index.html#trainingen")/);
+    for(const [,key] of body.matchAll(/data-info="([^"]+)"/g)) {
+      assert.ok(page.includes('id="'+key+'" hidden'),key);
+    }
+    for(const [,key] of body.matchAll(/data-option="([^"]+)"/g)) {
+      assert.ok(page.includes('id="'+key+'-panel"'),key);
+    }
+    if (entry.slug==='wia-aanvraag') assert.match(body,/data-info="dossier" data-option="wia"/);
+    if (entry.slug==='verzuimtraining') assert.match(body,/href="\.\.\/index.html#trainingen"/);
+  }
+});
+
+test('Het telefoonnummer kan direct worden gebeld vanaf startpagina en kennisbank', async () => {
+  for(const path of ['/','/artikelen/overzicht.html','/artikelen/verzuimtraining.html']) {
+    const page=await get(path);
+    assert.match(page,/<a class="call-link" href="tel:\+31858008533"[^>]*>.*?<span>085-8008533<\/span>/s);
+    assert.doesNotMatch(page,/0800-XXX|Telefoonnummer volgt/);
+  }
 });

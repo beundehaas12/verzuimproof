@@ -7,14 +7,38 @@
   "summary": ["Met deze vragen ontdek je samen welke taken goed gaan, waar het werk vastloopt en wat je kunt aanpassen.", "Find out which tasks are going well, what gets in the way and which change to try together."],
   "body": [
     ["p", "‘Hoe gaat het?’ is een fijne opening. Maar wat vraag je als je medewerker ‘wel goed’ zegt en het daarna stilvalt? Pak er een werkdag bij die jullie allebei nog helder voor ogen hebben. Dat maakt het makkelijker om over de terugkeer naar werk te praten.", "‘How are things going?’ is a friendly opening. But what do you ask if your employee says ‘fine’ and the conversation stalls? Pick a working day you both remember clearly. It makes the return to work easier to talk about."],
+    ["p", "Bij re-integratie bespreken werkgever en medewerker volgens UWV ten minste eens per zes weken de voortgang. Leg jullie laatste afspraak erbij. Dan kun je met deze drie vragen verder.", "UWV guidance calls for employers and employees to review return-to-work progress at least once every six weeks. Bring your last agreement and use these three questions to build on it."],
     ["h2", "1. Wat ging er die dag zoals je had gehoopt?", "1. What went as you’d hoped that day?"],
     ["p", "Geef je medewerker even de tijd om een moment te kiezen. Misschien lukte het dinsdag voor het eerst om alle bestellingen voor de lunch te verwerken. Vraag door naar wat er die ochtend anders was.", "Give your employee a moment to choose an example. Perhaps Tuesday was the first day they managed to process all the orders before lunch. Ask what was different about that morning."],
     ["p", "Het kan iets kleins zijn. Een collega nam de telefoon op, waardoor er een uur lang ruimte was voor één taak. Nu weet je welke werkafspraak de moeite waard is om te behouden.", "It could be something small. A colleague answered the phone, leaving a full hour to focus on one task. Now you know which arrangement is worth keeping."],
     ["h2", "2. Op welk moment liep het anders?", "2. When did things go differently?"],
     ["p", "Loop samen de rest van de werkdag langs. Na de lunch belden er drie klanten terug. Ondertussen vroeg het magazijn om een spoedbestelling. Wie bepaalt dan wat voorrang krijgt? Soms ontdekt een team pas tijdens zo’n gesprek dat iedereen daar een ander antwoord op heeft.", "Walk through the rest of the day together. After lunch three customers called back and the warehouse put in an urgent order. Who decides what takes priority? Sometimes this is the first time a team realises everyone has a different answer."],
     ["blockquote", "Stel dat er morgen weer een spoedbestelling binnenkomt terwijl je een klant aan de lijn hebt. Wie zou je dan willen inschakelen?", "If another urgent order comes in tomorrow while you’re on the phone with a customer, who would you want to call on?"],
+    ["service","trainingen","Oefen een lastig gesprek met je team","Practise a difficult conversation with your team"],
     ["h2", "3. Wat proberen we de komende week?", "3. What shall we try next week?"],
     ["p", "Kies samen één verandering. In dit geval kan de teamleider de spoedbestellingen verdelen. Spreek af wie het magazijn daarover informeert en vanaf welke dag de nieuwe afspraak ingaat.", "Choose one change together. In this case the team leader could allocate urgent orders. Agree who will tell the warehouse and when the new arrangement starts."],
     ["p", "Zet meteen een korte terugblik in de agenda. Open die met de vraag wat er bij de laatste spoedbestelling gebeurde. Dat antwoord vertelt je of de nieuwe verdeling in de praktijk werkt.", "Put a brief follow-up in the calendar. Start it by asking what happened with the most recent urgent order. The answer will tell you how the new arrangement works in practice."]
-  ]
+  ],
+  "sources": [
+    [
+      "https://www.uwv.nl/nl/ziek/loondoorbetaling/plan-van-aanpak",
+      "UWV · Plan van aanpak en voortgangsgesprekken",
+      "UWV · Action plans and progress meetings"
+    ]
+  ],
+  "contact": {
+    "topic": "werkhervatting",
+    "question": [
+      "Wil je het gesprek samen voorbereiden?",
+      "Would you like help preparing for the meeting?"
+    ],
+    "explanation": [
+      "Vertel ons welke werkafspraak lastig blijkt. We denken mee over de vragen die je kunt stellen.",
+      "Tell us which arrangement is proving difficult. We can help you choose questions to ask."
+    ],
+    "label": [
+      "Bespreek je situatie",
+      "Discuss your situation"
+    ]
+  }
 }

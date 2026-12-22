@@ -32,3 +32,19 @@ Candid, beautifully lit close portrait of an approachable Dutch male supervisor,
 ### src/assets/overdracht.webp
 
 Candid elegant close-up detail of a handover at a sunlit office desk. From left, one hand in a light denim blue cuff has slid a clean unmarked cream folder stacked on a slim pale sage-green paper file across the pale oak table. From the right, one hand in a warm oatmeal sweater sleeve rests lightly on the far corner of the folder to take it. Realistic relaxed hands, separated at opposite ends of the folder. The folders are flat on the desk. No faces. Low three-quarter viewpoint with a soft out-of-focus sunlit window and hints of indoor plants beyond. Subtle dappled shadows on the table. Simple balanced composition.
+
+## Kennisbank en trainingen
+
+De ingebouwde beeldgenerator maakte ook de volgende drie fictieve scènes. De instructie boven de eerste serie artikelen geldt voor alle drie de foto's.
+
+### src/assets/training.webp
+
+Candid moment of an intimate workshop in an airy training room. A warm, engaged Dutch female trainer with short softly waving dark blonde hair in a forest green cotton shirt, late forties, shown waist up, standing by a blank flipchart at a relaxed angle, mid conversation. She is listening and gesturing naturally to a small group sitting around an oak table, two soft focus participants in the foreground on the left and right edges, seen from behind. Friendly eye contact with one participant. Face in sharp focus just right of center, framed with headroom. Spring trees outside. No posing, no writing or signage.
+
+### src/assets/ziekmelding.webp
+
+An engaging side portrait of a male team leader in his early 40s, medium-brown complexion, short cropped dark hair, short neatly trimmed beard, relaxed denim-blue overshirt and white T-shirt. At a sunny office window, listening thoughtfully to a call with a natural, calm expression and looking slightly down towards the right. He holds a small matte black phone naturally to his ear. The phone is visible, centered action. Soft green trees outdoors. Photographed candidly, professional, quiet and empathetic.
+
+### src/assets/wiadossier.webp
+
+Tactile close-up still life of three stacked, slightly offset paper case files in soft terracotta, sage and rich petrol with cream page edges and small visible ivory paper index tabs, a single pair of thin tortoiseshell reading glasses resting on the top folder in crisp focus, lying on the edge of a warmly sunlit oak desk. Photographed at a low angle, softly blurred large office windows with green trees, leaf shadows and warm golden highlights in the background. Calm, striking, uncluttered, no people, no visible marks of any kind on the folders. Subjects not too close, leave breathing room.

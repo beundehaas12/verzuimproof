@@ -39,19 +39,8 @@ if (statusColor?.offsetHeight) {
   for (const modal of [mobileMenu, info, contact]) modal.addEventListener('close', refreshStatusColor);
 }
 
-// Eén nummer voor alle belplekken. De tijdelijke aanduiding mag nooit de kiezer openen.
+// Alle belopties gebruiken dezelfde link en toegankelijke naam als de bovenbalk.
 const callLink = $('.head-actions .call-link');
-const phoneLabel = $('span', callLink).textContent.trim();
-const phoneDigits = phoneLabel.replace(/[\s-]/g, '');
-if (/^0800(?:\d{4}|\d{7})$/.test(phoneDigits)) {
-  callLink.href = 'tel:' + phoneDigits;
-  callLink.removeAttribute('aria-disabled');
-  callLink.setAttribute('aria-label', 'Bel Verzuimproof op ' + phoneLabel);
-  callLink.dataset.enLabel = 'Call Verzuimproof on ' + phoneLabel;
-} else {
-  callLink.setAttribute('aria-label', 'Telefoonnummer volgt');
-  callLink.dataset.enLabel = 'Phone number coming soon';
-}
 for (const slot of document.querySelectorAll('[data-call]')) {
   slot.replaceWith(callLink.cloneNode(true));
 }
@@ -239,7 +228,7 @@ document.addEventListener('click', (event) => {
     openContact(target.dataset.contact, source);
   } else {
     info.dataset.source = source;
-    showInfo(target.dataset.info);
+    showInfo(target.dataset.info, target.dataset.option);
   }
 });
 
@@ -252,7 +241,7 @@ function setDialogHeading(dialog, id) {
 
 const comparisons = Array.from(info.querySelectorAll('.plan-tabs'), initComparison);
 
-function showInfo(key) {
+function showInfo(key, option) {
   for (const section of info.querySelectorAll('section')) {
     section.hidden = section.id !== key;
   }
@@ -260,7 +249,7 @@ function showInfo(key) {
   const comparing = comparisons.some(({section}) => !section.hidden);
   info.classList.toggle('wide', comparing);
   $('.call-alternative', info).hidden = !comparing;
-  for (const comparison of comparisons) comparison.render();
+  for (const comparison of comparisons) comparison.render(option);
   openDialog(info);
 }
 
@@ -273,7 +262,11 @@ function initComparison(tabList) {
   const actions = panels.map(panel => $('.plan-action', panel));
   let selectedPlan = 0;
 
-  function render() {
+  function render(option) {
+    if (option && !section.hidden) {
+      const index = panels.findIndex(panel => panel.id === option + '-panel');
+      if (index >= 0) selectedPlan = index;
+    }
     tabList.hidden = !compact.matches || section.hidden;
     tabs.forEach((tab, i) => {
       const selected = selectedPlan === i;
@@ -335,6 +328,9 @@ const topics = {
   kennismaking: ['Kennismaking', 'Introductory call'],
   keuzehulp: ['Hulp bij het kiezen van een dienst', 'Help choosing a service'],
   werkwijze: ['Onze werkwijze', 'How we work'],
+  trainingen: ['Training voor leidinggevenden en HR', 'Training for managers and HR'],
+  ziekmelding: ['Vraag over een ziekmelding', 'Question about a sick call'],
+  werkhervatting: ['Begeleiding bij werkhervatting', 'Return-to-work support'],
   vragen: ['Vraag over verzuim', 'Sickness absence enquiry'],
   crov: ['CROV-certificering', 'CROV certification'],
   verzuim: ['Verzuimdossiercheck', 'Sickness absence file review'],
@@ -342,7 +338,7 @@ const topics = {
   basis: ['Abonnement · Basis', 'Subscription · Basic'],
   plus: ['Abonnement · Plus', 'Subscription · Plus'],
   compleet: ['Abonnement · Compleet', 'Subscription · Complete'],
-  samenwerking: ['Langdurige inzet', 'Long-term support']
+  samenwerking: ['Casemanagement', 'Case management']
 };
 const form = $('form', contact);
 const result = $('#contact-result');

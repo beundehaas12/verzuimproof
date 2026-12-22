@@ -6,9 +6,9 @@ Op iOS geeft een leeg element boven de navigatie Safari een witte kleur voor de 
 
 De website opent in het Nederlands. In het schermvullende mobiele menu kun je boven de contactknop wisselen tussen NL en EN. De tekst verandert direct en het menu blijft open. Op grotere schermen staat de taalknop naast Contact. Via de webserver kun je een Engelstalige pagina delen door `?lang=en` achter het adres te plaatsen. Bij een los HTML-bestand geldt de taalkeuze tot de pagina opnieuw wordt geopend.
 
-De Dossier Check biedt een verzuimdossiercheck (€ 249) en een WIA-dossiercheck (€ 449), per dossier exclusief btw. De abonnementen Basis, Plus en Compleet hebben voorbeeldtarieven van € 149, € 249 en € 349 per maand. Het tarief voor langdurige inzet is op aanvraag. Op mobiel wissel je per dienst tussen de opties via tabs met prijzen. Op brede schermen staan de opties naast elkaar.
+De Dossier Check biedt een verzuimdossiercheck (€ 249) en een WIA-dossiercheck (€ 449), per dossier exclusief btw. De abonnementen Basis, Plus en Compleet hebben voorbeeldtarieven van € 149, € 249 en € 349 per maand. Het tarief voor casemanagement is op aanvraag. Op mobiel wissel je per dienst tussen de opties via tabs met prijzen. Op brede schermen staan de opties naast elkaar.
 
-Het contactformulier toont bovenaan een vast onderwerp. Bij verzending bevat het formulier het onderwerp (`topic`), de plek van de oorspronkelijke knop (`source`), de naam, het e-mailadres, het telefoonnummer, de contactvoorkeur (`channel`) en een optioneel bericht (`message`). Wie onderaan een artikel een kennismaking aanvraagt, krijgt “Kennismaking” als onderwerp en de titel van het artikel als herkomst.
+Het contactformulier toont bovenaan een vast onderwerp. Bij verzending bevat het formulier het onderwerp (`topic`), de plek van de oorspronkelijke knop (`source`), de naam, het e-mailadres, het telefoonnummer, de contactvoorkeur (`channel`) en een optioneel bericht (`message`). Elk artikel koppelt een eigen contactonderwerp aan de titel van het artikel als herkomst. Ook via een tussenstap in een dienstvenster blijft die titel bewaard.
 
 De functie `sendRequest` simuleert een geslaagde verzending. Er gaat geen e-mail uit en er is geen database aangesloten. De gegevens worden na de bevestiging of bij sluiten gewist. Het formulier toont fouten per veld. Bij een verzendfout blijft de invoer beschikbaar voor een nieuwe poging.
 
@@ -43,16 +43,18 @@ Op mobiel kun je door de nieuwste kaarten vegen. De kaarten tonen een foto. De a
 
 Kopieer een bestand uit **src/artikelen** en geef het een unieke naam met kleine letters, cijfers en koppeltekens. De bestandsnaam bepaalt het vaste adres. Zo wordt `dossiernotitie.json` de pagina `/artikelen/dossiernotitie.html`. Laat de naam na publicatie gelijk zodat gedeelde links blijven werken. De namen overzicht en overzicht met een paginanummer zijn gereserveerd.
 
-- Vul de publicatiedatum in als `JJJJ-MM-DD`. De nieuwste datum komt eerst. Op dezelfde datum bepaalt de bestandsnaam de volgorde. Alle bestanden in deze map worden gepubliceerd, ook met een datum in de toekomst.
+- Vul de publicatiedatum in als `JJJJ-MM-DD`, eventueel met tijd en tijdzone. Het nieuwste artikel komt eerst. Bij een gelijke datum en tijd bepaalt de bestandsnaam de volgorde. Alle bestanden in deze map worden gepubliceerd, ook met een datum in de toekomst.
 - Zet de foto als WebP in **src/assets** en vul de bestandsnaam in bij `image`. Gebruik bij voorkeur een liggende foto van 1140 × 760 pixels met het onderwerp in het midden.
 - Vul voor `alt`, `category`, `title` en `summary` eerst de Nederlandse en daarna de Engelse tekst in. Zet in beide titels eventueel één `\n` vóór het deel dat in de paginakop cursief mag staan. Op de kaart en in het browsertabblad komt daar een spatie. In `body` begint elk blok met `p` voor een alinea, `h2` voor een tussenkop of `blockquote` voor een uitgelicht voorbeeld. Daarna volgen beide teksten in dezelfde volgorde.
+- Voeg voor een dienst een blok toe zoals `["service", "wia", "Bekijk de WIA-check", "See the WIA review"]`. De opties `verzuim`, `wia`, `abonnementen` en `samenwerking` openen een dienstvenster. Met `trainingen` scrol je naar de trainingssectie op de homepage. De beide navigatiemenu’s linken ook direct naar die sectie.
+- Leg in `contact` het vaste onderwerp uit de lijst in **src/app.js** vast bij `topic`. De velden `question`, `explanation` en `label` bevatten de twee taalversies. Optionele bronlinks in `sources` bevatten het HTTPS-adres en de twee linkteksten.
 - Controleer de pagina via `npm run dev`. De build maakt de kaart, leestijd, pagina en navigatie aan. Bij meer dan drie artikelen verschijnt **Bekijk de kennisbank** onder de drie nieuwste kaarten. Het overzicht toont negen artikelen per pagina.
 
 ## Aanpassen
 
 - **Vergelijkingen** gebruiken één indeling. Op mobiel staan de keuzeknoppen met naam en prijs onder de kop. Alleen de uitleg en de lijst scrollen. De knop voor de gekozen optie blijft onderaan staan. Op brede schermen staat elke knop in de bijbehorende kaart.
 - Koppel een rij `.plan-tabs` via `data-section` aan de sectie en elke tab via `aria-controls` aan de bijbehorende kaart. Zet de rij vóór `.dialog-body` en de actie in de kaart. Dezelfde code regelt de selectie, de knop en de terugweg voor alle vergelijkingen.
-- **Telefoonnummer** staat één keer in de bovenbalk in **src/index.html**. Vervang `0800-XXX` door het bevestigde nummer. Alle belopties nemen dezelfde opmaak over. De telefoonlink wordt pas actief bij 0800 met vier of zeven cijfers erachter. Spaties en streepjes worden weggelaten bij het kiezen.
+- **Telefoonnummer** staat in de bovenbalk in **src/index.html**. Alle belopties kopiëren de zichtbare tekst, de internationale telefoonlink en de Nederlandstalige en Engelstalige labels.
 - Het woordmerk in de navigatie, het mobiele menu en de voettekst staat als tekst in **src/index.html**. De regels voor `.brand` in **src/style.css** bepalen de kleuren en gewichten van DM Sans.
 - **src/index.html** bevat de navigatie, de tarieven, het contactformulier en de teksten. Zet Engelse vertalingen op de afzonderlijke tekstelementen in `data-en`. De attributen `data-en-label`, `data-en-alt` en `data-en-content` vertalen toegankelijkheidslabels, beeldbeschrijvingen en de metabeschrijving.
 - **src/style.css** bevat de huisstijl Rust, de navigatiebalk en de aanpassingen voor verschillende schermgroottes.

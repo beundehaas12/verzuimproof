@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-22T11:35:00+01:00",
+  "image": "ziekmelding.webp",
+  "alt": ["Een teamleider luistert naar een medewerker aan de telefoon", "A team leader listening to an employee on the phone"],
+  "category": ["Ziekmelding", "Sick leave"],
+  "title": ["Wat mag je vragen\nbij een ziekmelding?", "What can you ask\nwhen staff call in sick?"],
+  "summary": ["Drie vragen voor het eerste telefoontje en een voorbeeld van wat je daarna vastlegt.", "Three questions for the first call and an example of what to record afterwards."],
+  "body": [
+    ["p", "Het is tien voor acht. Een medewerker meldt zich ziek en over tien minuten gaat de winkel open. Je wilt weten of er iemand naar de leverancier moet bellen. Tegelijk wil je ruimte laten voor het verhaal van je medewerker. Hoe pak je dat aan?", "It’s ten to eight. An employee calls in sick and the shop opens in ten minutes. You need to know whether someone should call the supplier. You also want to give your employee a chance to speak. Where do you start?"],
+    ["h2", "Begin met luisteren", "Start by listening"],
+    ["p", "Bedank je medewerker voor het bellen en wens diegene beterschap. Als werkgever mag je bij de ziekmelding niet vragen wat iemand mankeert of waardoor de ziekte is ontstaan. Je mag wel vragen hoe lang iemand verwacht afwezig te zijn.", "Thank your employee for calling and wish them well. In the Netherlands, employers cannot ask about a diagnosis or the cause of the illness when someone calls in sick. You can ask how long they expect to be away."],
+    ["blockquote", "‘Heb je al een idee hoe lang je afwezig bent? Zijn er afspraken die we vandaag moeten overnemen? Wanneer kunnen we elkaar weer even spreken?’", "“Do you have a sense of how long you’ll be away? Are there any appointments we need to take over today? When would be a good time to speak again?”"],
+    ["p", "Weet je medewerker nog niet wanneer terugkeer lukt? Laat die vraag dan rusten. Voor de winkel kun je nu al regelen wie de levering aanneemt. Spreek ook af wie de volgende keer belt.", "If your employee cannot yet estimate when they’ll return, leave that question for now. You can already arrange for someone to take the delivery. Agree who will make the next call."],
+    ["h2", "Wat als iemand zelf medische details vertelt?", "What if someone volunteers medical details?"],
+    ["p", "Luister zonder door te vragen naar klachten of behandeling. Laat medische details uit je notitie, ook als iemand ze zelf vertelt. Voor vragen over wat iemand medisch gezien aankan, schakel je de bedrijfsarts in.", "Listen without probing for symptoms or treatment. Keep medical details out of your note, even if the employee volunteers them. Refer questions about medical capacity for work to the occupational physician."],
+    ["service", "trainingen", "Oefen het eerste gesprek met je team", "Practise the first call with your team"],
+    ["h2", "Schrijf op wie wat regelt", "Record who will do what"],
+    ["p", "Een korte werkafspraak kan genoeg zijn voor de overdracht aan de planner. Bijvoorbeeld ‘De teamleider neemt de levering van 8.00 uur aan en belt de leverancier als de bestelling afwijkt.’ De planner hoeft de reden voor de afwezigheid niet te kennen.", "A short instruction can be enough for the shift planner. For example, “The team leader will take the 8 am delivery and call the supplier if anything is missing.” The planner has no need to know the reason for the absence."],
+    ["p", "Verwerk de ziekmelding volgens jullie verzuimprotocol. Zet het terugbelmoment meteen in je agenda en controleer wie volgens het protocol de melding aan de arbodienst of bedrijfsarts doorgeeft.", "Follow your absence procedure. Put the follow-up call in your calendar and check who is responsible for notifying the occupational health service or occupational physician."],
+    ["service", "abonnementen", "Vergelijk abonnementen voor vaste begeleiding", "Explore ongoing support for your team"]
+  ],
+  "sources": [
+    ["https://www.arboportaal.nl/onderwerpen/verzuim-en-re-integratie/verzuim/richtlijnen-werkgever-en-werknemer-bij-ziekteverzuim", "Arboportaal · Richtlijnen bij ziekteverzuim", "Arboportaal · Sickness absence guidance"],
+    ["https://autoriteitpersoonsgegevens.nl/uploads/imported/beleidsregels_de_zieke_werknemer.pdf#page=19", "Autoriteit Persoonsgegevens · De zieke werknemer (pdf)", "Dutch Data Protection Authority · Employees on sick leave (PDF)"]
+  ],
+  "contact": {
+    "topic": "ziekmelding",
+    "question": ["Twijfel je over het volgende telefoontje?", "Unsure how to handle the next call?"],
+    "explanation": ["Bespreek met ons welke vraag je wilt stellen. Je hoeft geen namen of medische gegevens te delen.", "Talk us through the question you want to ask. Please leave out names and medical details."],
+    "label": ["Stel je vraag", "Ask a question"]
+  }
+}

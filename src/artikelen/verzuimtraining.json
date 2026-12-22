@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-22T11:37:00+01:00",
+  "image": "training.webp",
+  "alt": ["Een trainer oefent met leidinggevenden in een kleine groep", "A trainer working with a small group of managers"],
+  "category": ["Trainingen", "Training"],
+  "title": ["Zo oefen je een\nverzuimgesprek", "How to practise\na sick call"],
+  "summary": ["Probeer deze oefening met twee collega’s en ontdek waar jullie aanpak verschilt.", "Try this exercise with two colleagues to find out where your approaches differ."],
+  "body": [
+    ["p", "Een medewerker meldt zich ziek. De ene teamleider zegt dat de planning het oplost. Een ander vraagt de medewerker om zelf een vervanger te bellen. Allebei denken ze dat ze de afspraak volgen. Hoe kom je erachter wat er in jullie team gebeurt?", "An employee calls in sick. One manager says the scheduling team will sort it out. Another asks the employee to find cover. Both think they’re following the agreed procedure. How can you find out what happens in your team?"],
+    ["p", "Neem deze korte oefening uit een verzuimtraining mee naar je volgende teamoverleg. Leg jullie verzuimprotocol klaar en verdeel drie rollen. Eén collega speelt de medewerker, één de leidinggevende en één luistert mee. Werk met een verzonnen situatie.", "Try this short exercise from an absence management workshop at your next team meeting. Have your absence procedure handy and assign three roles. One colleague plays the employee, one the manager and one listens. Use a fictional situation."],
+    ["h2", "Speel de eerste minuut van het gesprek", "Act out the first minute of the call"],
+    ["p", "De medewerker belt een halfuur voor de vroege dienst. Gisteren besprak het team nog hoe lastig het was om het rooster rond te krijgen. Begin met deze zin en laat de leidinggevende reageren.", "The employee calls half an hour before the early shift. Only yesterday the team was discussing how hard it was to fill the rota. Start with this line and let the manager respond."],
+    ["blockquote", "‘Het lukt vandaag niet. We staan al zo krap. Moet er nog iemand invallen?’", "“I can’t make it today. The team is already short. Should I find someone to cover?”"],
+    ["p", "Stop na een minuut. Vraag de medewerker wie er nu een vervanger gaat regelen. Laat daarna de leidinggevende dezelfde vraag beantwoorden. De luisteraar leest de precieze zin terug waaruit dat duidelijk moest worden.", "Pause after a minute. Ask the employee who is now going to arrange cover. Ask the manager the same question. The observer reads back the exact words that were meant to make this clear."],
+    ["h2", "Verander één zin en probeer het opnieuw", "Change one sentence and try again"],
+    ["p", "‘Dat komt wel goed’ klinkt geruststellend. Toch kan de medewerker na het ophangen nog steeds met de telefoon in de hand zitten. Als de planning bij de leidinggevende ligt, probeer dan deze reactie.", "“It’ll be fine” sounds reassuring. Yet the employee may still be holding the phone after hanging up, wondering who to call. If the manager is responsible for cover, try this response."],
+    ["blockquote", "‘Dank je dat je belt. Ik regel de bezetting met de planner. Zijn er afspraken die we vandaag moeten overnemen? Dan bel ik je morgen om tien uur even terug. Past dat?’", "“Thanks for letting me know. I’ll sort out cover with the scheduler. Is there anything in your diary that we need to take over today? I can call you tomorrow at ten. Would that work?”"],
+    ["p", "Wissel van rol. Kies dit keer een dienst op zaterdag, wanneer de planner vrij is. Blijft de afspraak overeind? Vaak zit juist in die uitzondering een vraag die je samen met HR wilt oplossen.", "Swap roles. This time choose a Saturday shift when the scheduler is off. Does the agreement still hold? That exception may reveal a question worth settling with HR."],
+    ["service", "trainingen", "Bekijk de trainingen voor leidinggevenden en HR", "Explore training for managers and HR"],
+    ["h2", "Maak één afspraak voor de volgende dienst", "Agree on one change for the next shift"],
+    ["p", "Vergelijk de uitkomst met jullie eigen protocol. Spreek af wie de bezetting regelt, wie het volgende contact plant en wie de afspraak vastlegt. Laat één collega de afspraak in eigen woorden samenvatten.", "Compare the outcome with your procedure. Agree who arranges cover, who schedules the next call and who records the agreement. Ask one colleague to sum it up in their own words."],
+    ["p", "Kom er in het volgende overleg op terug. Vraag welke zin iemand echt heeft gebruikt en wat er daarna nog onduidelijk was. Dat is een goed vertrekpunt voor de volgende oefening.", "Return to it at your next meeting. Ask which phrase someone actually used and what was still unclear afterwards. That gives you a starting point for the next exercise."]
+  ],
+  "contact": {
+    "topic": "trainingen",
+    "question": ["Welk gesprek wil je team oefenen?", "Which conversation would your team like to practise?"],
+    "explanation": ["Vertel ons waar jullie op vastlopen. Samen kiezen we een oefensituatie voor jullie training.", "Tell us where your team gets stuck. We’ll choose a scenario for your training together."],
+    "label": ["Bespreek een training", "Discuss team training"]
+  }
+}

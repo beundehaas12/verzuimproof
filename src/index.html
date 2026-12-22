@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title data-en="Verzuimproof | Sickness absence support for employers in the Netherlands">Verzuimproof | Persoonlijke verzuimbegeleiding voor werkgevers</title>
-  <meta name="description" content="Verzuimbegeleiding voor werkgevers. Laat lopende dossiers controleren, kies een abonnement of schakel ons voor langere tijd in." data-en-content="Sickness absence support for employers in the Netherlands. Choose a case file review, monthly support or long-term support.">
+  <meta name="description" content="Verzuimbegeleiding voor werkgevers. Kies een dossiercheck, doorlopende ondersteuning of een training voor leidinggevenden en HR." data-en-content="Sickness absence support in the Netherlands. Explore case file reviews, ongoing support and training for managers and HR.">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="only light">
   <!-- public metadata -->
@@ -27,6 +27,9 @@
     </symbol>
     <symbol id="lucide-chevron-down" viewBox="0 0 24 24">
       <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="training-board" viewBox="0 0 24 24">
+      <path d="M2 3h20M4 3v12a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V3M12 16v5m-5 1 5-3 5 3M8 8h8m-8 4h5"/>
     </symbol>
     <symbol id="lucide-chevron-right" viewBox="0 0 24 24">
       <path d="m9 18 6-6-6-6"/>
@@ -103,7 +106,8 @@
             <a href="#diensten" data-en="All services">Alle diensten</a>
             <button type="button" data-info="dossier" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-file-text"/></svg><span data-en="Case file review">Dossier Check</span></button>
             <button type="button" data-info="abonnementen" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-layers"/></svg><span data-en="Subscriptions">Abonnementen</span></button>
-            <button type="button" data-info="samenwerking" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-users"/></svg><span data-en="Long-term support">Langdurige inzet</span></button>
+            <button type="button" data-info="samenwerking" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-users"/></svg><span data-en="Case management">Casemanagement</span></button>
+            <a href="#trainingen"><svg class="icon" aria-hidden="true"><use href="#training-board"/></svg><span data-en="Training">Trainingen</span></a>
           </div>
         </div>
         <a href="#werkwijze" data-en="How we work">Werkwijze</a>
@@ -122,9 +126,9 @@
             <button type="button" lang="en" aria-label="English" role="menuitemradio" aria-checked="false" tabindex="-1">English<svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg></button>
           </div>
         </div>
-        <a class="call-link" role="link" aria-disabled="true">
+        <a class="call-link" href="tel:+31858008533" aria-label="Bel Verzuimproof op 085-8008533" data-en-label="Call Verzuimproof on 085-8008533">
           <svg class="icon" aria-hidden="true"><use href="#lucide-phone"/></svg>
-          <span>0800-XXX</span>
+          <span>085-8008533</span>
         </a>
         <button class="btn head-btn" data-contact="algemeen" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg>Contact</button>
         <button class="hamburger" aria-controls="mobile-menu" aria-haspopup="dialog" aria-expanded="false" aria-label="Menu openen" data-en-label="Open menu"><svg class="icon" aria-hidden="true"><use href="#lucide-menu"/></svg></button>
@@ -159,9 +163,14 @@
             </button>
             <button type="button" data-info="samenwerking" aria-haspopup="dialog">
               <svg class="icon" aria-hidden="true"><use href="#lucide-users"/></svg>
-              <span data-en="Long-term support">Langdurige inzet</span>
+              <span data-en="Case management">Casemanagement</span>
               <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-right"/></svg>
             </button>
+            <a href="#trainingen">
+              <svg class="icon" aria-hidden="true"><use href="#training-board"/></svg>
+              <span data-en="Training">Trainingen</span>
+              <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-down"/></svg>
+            </a>
           </div>
           <div class="menu-sections" role="group" aria-labelledby="menu-sections-title">
             <div class="menu-heading" id="menu-sections-title" data-en="Information">Informatie</div>
@@ -254,14 +263,14 @@
             <span class="offer-icon"><svg class="icon" aria-hidden="true"><use href="#lucide-users"/></svg></span>
             <span class="type"><span data-en="On request">Op aanvraag</span> <small data-en="agreed in advance">tarief in overleg</small></span>
           </div>
-          <h3 data-en="Long-term support">Langdurige inzet</h3>
+          <h3 data-en="Case management">Casemanagement</h3>
           <p data-en="Need extra capacity for several months? We manage an agreed set of cases alongside your HR team.">We versterken je HR-team voor langere tijd en begeleiden een vaste groep dossiers.</p>
           <ul class="ticks">
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Support for complex cases">Hulp bij complexe trajecten</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Regular updates for HR">Vast overleg met HR</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg><span data-en="Agreed hours and duration">Uren en looptijd in overleg</span></li>
           </ul>
-          <button class="btn" data-info="samenwerking" aria-haspopup="dialog" data-en="Explore long-term support">Bekijk de samenwerking</button>
+          <button class="btn" data-info="samenwerking" aria-haspopup="dialog" data-en="Explore case management">Bekijk de samenwerking</button>
         </article>
       </div>
       <div class="service-help">
@@ -293,6 +302,26 @@
       </div>
     </section>
 
+    <section class="training wrap" id="trainingen" data-source="Trainingen" aria-labelledby="training-title">
+      <div class="training-intro">
+        <p class="eyebrow" data-en="Training">Trainingen</p>
+        <h2 id="training-title"><span data-en="Practise the conversation">Oefen het gesprek</span> <em data-en="with your team.">met je team.</em></h2>
+        <p data-en="How do you respond when someone calls in sick? What do you agree when they come back? Managers and HR practise these conversations together, using situations from their own workplace.">Hoe reageer je op een ziekmelding? Wat spreek je af als iemand weer begint? In onze trainingen oefenen leidinggevenden en HR samen met situaties uit hun eigen werk.</p>
+        <p data-en="Choose a situation you find difficult. We’ll practise the opening, give feedback and work out who follows up and what to record.">Jullie kiezen een lastig gespreksmoment. We oefenen de opening, geven feedback en spreken af wie het vervolg oppakt en wat je vastlegt.</p>
+        <button type="button" class="btn" data-contact="trainingen" aria-haspopup="dialog" data-en="Discuss team training">Bespreek een training</button>
+      </div>
+      <div class="training-example">
+        <h3 data-en="A practice scenario">Uit de training</h3>
+        <p data-en="An employee calls in sick just before their shift.">Een medewerker belt vlak voor de dienst en meldt zich ziek.</p>
+        <blockquote data-en="“I can’t make it today. The team is already short. Should I find someone to cover?”">‘Het lukt vandaag niet. We staan al zo krap. Moet er nog iemand invallen?’</blockquote>
+        <details>
+          <summary><span data-en="How could you respond?">Hoe kun je reageren?</span><svg class="icon" aria-hidden="true"><use href="#lucide-plus"/><use href="#lucide-minus"/></svg></summary>
+          <p data-en="“Thanks for letting me know. I’ll sort out cover. Is there an appointment we need to take over today? Can we speak again tomorrow morning?”">‘Dank je dat je belt. We regelen hier de bezetting. Zijn er afspraken die we vandaag moeten overnemen? Zullen we morgenochtend weer even bellen?’</p>
+        </details>
+        <a class="reading-link" href="artikelen/verzuimtraining.html"><span data-en="Try the full exercise">Bekijk de hele oefening</span><svg class="icon" aria-hidden="true"><use href="#lucide-arrow-up"/></svg></a>
+      </div>
+    </section>
+
     <section id="artikelen" class="articles" aria-labelledby="articles-title">
       <div class="wrap">
         <div class="center">
@@ -321,7 +350,7 @@
         </details>
         <details><summary><span data-en="Can you take over cases already in progress?">Kunnen jullie instappen bij lopende trajecten?</span><svg class="icon" aria-hidden="true"><use href="#lucide-plus"/><use href="#lucide-minus"/></svg></summary>
           <p data-en="Yes. We start by reviewing the work so far and identifying urgent issues. For a larger caseload, we can agree on longer-term support with HR.">Ja. We bekijken eerst wat al is gedaan en wat prioriteit heeft. Bij een grotere groep dossiers kunnen we voor langere tijd meedraaien met HR.</p>
-          <button class="text-btn" data-info="samenwerking" aria-haspopup="dialog" data-en="Explore long-term support">Meer over langdurige inzet</button>
+          <button class="text-btn" data-info="samenwerking" aria-haspopup="dialog" data-en="Explore case management">Meer over casemanagement</button>
         </details>
         <details><summary><span data-en="How do you work with our occupational health service?">Hoe werken jullie samen met onze arbodienst?</span><svg class="icon" aria-hidden="true"><use href="#lucide-plus"/><use href="#lucide-minus"/></svg></summary>
           <p data-en="We work alongside your occupational health service. We help translate the occupational physician’s advice into practical arrangements with the employee and follow up on progress.">We sluiten aan bij je bestaande arbodienst. Samen met jou en je medewerker vertalen we het advies van de bedrijfsarts naar praktische werkafspraken en houden we de voortgang bij.</p>
@@ -380,7 +409,7 @@
       </h2>
       <h2 id="samenwerking-title" hidden>
         <span class="dialog-section" data-en="Services">Diensten</span>
-        <span data-en="Long-term support">Langdurige inzet</span>
+        <span data-en="Case management">Casemanagement</span>
       </h2>
       <h2 id="crov-title" hidden>
         <span class="dialog-section" data-en="Information">Informatie</span>

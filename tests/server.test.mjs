@@ -23,7 +23,7 @@ test('Startpagina en verwijzingen zijn beschikbaar',async()=>{
   assert.equal(ids.length,new Set(ids).size);
   for(const [,target] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(target),target);
   for(const [,path] of html.matchAll(/(?:srcset|src|href)="([^#][^"]+)"/g)) {
-    if (!path.startsWith('https:')) assert.equal((await request('/'+path)).status,200,path);
+    if (!path.startsWith('https:') && !path.startsWith('tel:')) assert.equal((await request('/'+path)).status,200,path);
   }
 });
 test('Stijlen, scripts, afbeeldingen en lettertypen',async()=>{
@@ -124,7 +124,7 @@ test('Alleen licht vanaf het laden, ook bij een donkere systeemvoorkeur',async()
   assert.match(css,/env\(safe-area-inset-top/);
   assert.doesNotMatch(css,/\.masthead::?before/);
 });
-test('Nederlandse startpagina met drie diensten, taalkeuze en passende contactonderwerpen',async()=>{
+test('Nederlandse startpagina met drie dienstkaarten, taalkeuze en passende contactonderwerpen',async()=>{
   const html=(await request('/')).body.toString();
   assert.match(html,/<html lang="nl">/);
   assert.match(html,/aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu"/);
@@ -140,11 +140,13 @@ test('Nederlandse startpagina met drie diensten, taalkeuze en passende contacton
   assert.match(mobileLanguages,/lang="en" aria-pressed="false"/);
   assert.match(html,/data-info="crov"[^>]*>\s*<svg[^>]*><use href="#lucide-badge-check"\/><\/svg>\s*<span data-en="CROV-certified">CROV-gecertificeerd<\/span>\s*<svg[^>]*><use href="#lucide-info"\/><\/svg>\s*<\/button>/);
   assert.doesNotMatch(html,/\b(ik|mij|mijn)\b|Crov®|Poortwachtercheck|id="moment"/i);
-  const offers=[...html.matchAll(/<article class="offer [^"]+">.*?data-info="([^"]+)"/gs)];
+  const cards=[...html.matchAll(/<article class="offer [^"]+">(.*?)<\/article>/gs)];
+  assert.equal(cards.length,3);
+  const offers=cards.map(([,card])=>card.match(/data-info="([^"]+)"/)).filter(Boolean);
   assert.deepEqual(offers.map(match=>match[1]),['dossier','abonnementen','samenwerking']);
   const menuOffers = [...mobileMenu.matchAll(/data-info="([^"]+)"/g)];
   assert.deepEqual(menuOffers.map(match=>match[1]),offers.map(match=>match[1]));
-  for (const id of ['diensten','werkwijze','artikelen','vragen']) {
+  for (const id of ['diensten','werkwijze','trainingen','artikelen','vragen']) {
     assert.ok(mobileMenu.includes('href="#'+id+'"'),id);
   }
   for (const [,key] of html.matchAll(/data-info="([^"]+)"/g)) {
@@ -184,7 +186,7 @@ test('Alle vensterkoppen tonen de sectie en het onderdeel in beide talen',async(
   assert.deepEqual(headings,{
     dossier:[services,['Dossier Check','Case file review']],
     abonnementen:[services,['Abonnementen','Subscriptions']],
-    samenwerking:[services,['Langdurige inzet','Long-term support']],
+    samenwerking:[services,['Casemanagement','Case management']],
     crov:[info,['CROV-certificering','CROV certification']],
     privacy:[info,['Privacy','Privacy']],
     contact:[contact,['Je gegevens','Your details']],

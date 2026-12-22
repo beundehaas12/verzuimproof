@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-22T11:36:00+01:00",
+  "image": "wiadossier.webp",
+  "alt": ["Leesbril op een stapel dossiermappen", "Reading glasses on a stack of case files"],
+  "category": ["WIA", "WIA"],
+  "title": ["Is je dossier klaar\nvoor de WIA-aanvraag?", "Is your file ready\nfor a WIA application?"],
+  "summary": ["Controleer het re-integratieverslag en spreek af wie welke stukken naar UWV stuurt.", "Check the return-to-work report and agree who will send each document to UWV."],
+  "body": [
+    ["p", "De uitnodiging voor de WIA-aanvraag ligt er. HR heeft een map met verslagen, de leidinggevende heeft een recenter rooster en de medewerker heeft nog het eerste Plan van aanpak. Welke versie moet straks mee?", "The invitation to apply for WIA benefits arrives. HR has a folder of reports, the manager has a more recent rota and the employee still has the first action plan. Which version should go with the application?"],
+    ["h2", "Leg de documenten op volgorde", "Put the documents in order"],
+    ["p", "Ga eerst na welk verslag UWV in deze situatie vraagt. Bij een volledig re-integratieverslag horen de Probleemanalyse en het Plan van aanpak, inclusief de aanpassingen van beide documenten. Leg daar de (Eerstejaars)evaluatie, het Actueel oordeel van de bedrijfsarts of arbodienst en de Eindevaluatie bij.", "First check what UWV requires in this case. A full return-to-work report includes the problem analysis and action plan, with any revisions to either. Add the evaluation, including the first-year review where applicable, the current assessment from the occupational physician or occupational health service and the final evaluation."],
+    ["p", "Soms gelden andere eisen. Is er bijvoorbeeld geen Plan van aanpak gemaakt omdat de medewerker geen mogelijkheden had om te werken? UWV beschrijft voor die situatie welke onderdelen nodig zijn. Controleer dit voordat je ontbrekende stukken gaat opvragen.", "Requirements vary. For example, UWV specifies which documents are needed when no action plan was drawn up because the employee had no capacity to work. Check the guidance for your situation before chasing missing paperwork."],
+    ["h2", "Volg één wijziging door het dossier", "Trace one change through the file"],
+    ["p", "Neem het nieuwe rooster. Zoek terug wanneer jullie het wijzigden, wat de aanleiding op het werk was en wanneer jullie de uitkomst bespraken. Zo ontdek je of het verhaal ook te volgen is voor iemand die bij geen van de gesprekken aanwezig was.", "Take the new rota. Look for when you changed it, what prompted the change at work and when you reviewed the outcome. This shows whether someone who missed all the meetings could follow the sequence."],
+    ["blockquote", "In april zijn twee middagdiensten vervangen door ochtenddiensten. Waar staat wat jullie in mei hebben afgesproken na de eerste vier weken met dat rooster?", "In April, two afternoon shifts became morning shifts. Where is the decision you made in May after four weeks on the new rota?"],
+    ["p", "Ontbreekt een toelichting? Controleer met de betrokkenen wat er is gebeurd. Leg een latere aanvulling herkenbaar vast met de datum waarop je die maakt.", "If the explanation is missing, verify what happened with those involved. Clearly date any later addition on the day you write it."],
+    ["service", "wia", "Bekijk wat de WIA-dossiercheck omvat", "See what the WIA file review covers"],
+    ["h2", "Spreek af wie de stukken verstuurt", "Agree who will send the documents"],
+    ["p", "Geef je medewerker kopieën van de stukken. De medewerker stuurt het verslag mee met de WIA-aanvraag. Jullie kunnen ook afspreken dat jij de betreffende documenten via het werkgeversportaal uploadt. Medische informatie stuurt de medewerker altijd zelf naar UWV.", "Give your employee copies of the documents. The employee sends the report with the WIA application. You can also agree that you will upload the relevant documents through the employer portal. The employee must always send medical information directly to UWV."],
+    ["p", "Loop samen de lijst nog één keer door. Zet per document de laatste versie, de afzender en de verzenddatum op een rij. Zo zie je vóór de aanvraag of jullie allebei op dezelfde bijlage wachten.", "Review the list together. For each document, note the latest version, who is sending it and when. That way you can spot if you are both waiting for the same attachment."]
+  ],
+  "sources": [
+    ["https://www.uwv.nl/nl/ziek/re-integratie/verslag", "UWV · Onderdelen en verzending van het re-integratieverslag", "UWV · Contents and submission of the return-to-work report"],
+    ["https://www.uwv.nl/nl/ziek/re-integratie/stappenplan-zieke-werknemer", "UWV · Stappenplan bij ziekte", "UWV · Steps during sickness absence"]
+  ],
+  "contact": {
+    "topic": "wia",
+    "question": ["Zullen we je dossier samen nalopen?", "Would you like a second look at your file?"],
+    "explanation": ["We controleren de samenhang en geven aan waar nog uitleg ontbreekt. UWV beoordeelt de aanvraag.", "We check how the documents fit together and flag missing explanations. UWV assesses the application."],
+    "label": ["Vraag de WIA-check aan", "Request a WIA review"]
+  }
+}

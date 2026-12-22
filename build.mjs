@@ -57,7 +57,7 @@ export async function build({env=process.env,output=join(project, 'dist')}={}) {
         '<meta property="og:locale" content="nl_NL">',
         '<meta property="og:site_name" content="Verzuimproof">',
         `<meta property="og:title" content="${page.title || 'Grip op verzuim. Rust in je bedrijf.'}">`,
-        `<meta property="og:description" content="${page.description || 'Verzuimbegeleiding voor werkgevers in Nederland. Kies een Dossier Check, een abonnement of langdurige inzet.'}">`,
+        `<meta property="og:description" content="${page.description || 'Verzuimbegeleiding voor werkgevers in Nederland. Bekijk dossierchecks, begeleiding en trainingen voor leidinggevenden en HR.'}">`,
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="robots" content="noindex,nofollow">'
       ];

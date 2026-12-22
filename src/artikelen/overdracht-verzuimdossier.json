@@ -13,8 +13,24 @@
     ["h2", "Loop één open punt samen door", "Walk through one open issue together"],
     ["p", "Vraag je collega wat die maandagochtend als eerste zou doen. Als het antwoord ‘wachten op HR’ is, bespreek dan tot hoe laat wachten zin heeft. Zo ontdek je samen waar een afspraak nog te veel aan het toeval overlaat.", "Ask your colleague what they would do first on Monday morning. If the answer is ‘wait for HR’, discuss how long it makes sense to wait. It’s a quick way to find out which parts of the plan still leave too much to chance."],
     ["p", "Controleer ook of de afspraak echt in de agenda van de beller staat. Een naam in een notitie is snel toegevoegd. De ander moet wel weten dat de afspraak is overgedragen.", "Check that the appointment is actually in the caller’s calendar. Adding someone’s name to a note is easy. They also need to know they’re taking over."],
+    ["service","samenwerking","Bekijk hoe we HR tijdelijk kunnen versterken","See how we can support your HR team"],
     ["h2", "Vertel je medewerker wat er verandert", "Tell your employee what will change"],
     ["p", "Laat voor je vertrek weten wie het aanspreekpunt is, hoe lang de vervanging duurt en welke afspraken gewoon doorgaan. Is er nog iets onduidelijk? Dan kan je medewerker het nog met jou afstemmen.", "Before you leave, explain who the contact person will be, how long the cover lasts and which appointments are going ahead. Your employee still has time to clear up any doubts with you."],
     ["p", "Plan bij terugkomst tien minuten met je vervanger. Bespreek welke acties zijn afgerond en wie het volgende gesprek voert. Daarmee is ook de terugweg geregeld.", "Book ten minutes with your stand-in when you return. Check what’s been done and who will handle the next conversation. That takes care of handing the case back, too."]
-  ]
+  ],
+  "contact": {
+    "topic": "samenwerking",
+    "question": [
+      "Wie vangt de lopende dossiers op?",
+      "Who will cover ongoing cases?"
+    ],
+    "explanation": [
+      "We bespreken hoeveel dossiers je wilt overdragen en welke taken bij je eigen team blijven.",
+      "Let’s discuss how many cases you want to hand over and what stays with your team."
+    ],
+    "label": [
+      "Bespreek de overdracht",
+      "Discuss a handover"
+    ]
+  }
 }

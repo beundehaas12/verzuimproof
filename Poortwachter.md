@@ -6,7 +6,7 @@ Onderzoeksnotitie voor de eigenaar van Verzuimproof · 19 december 2026
 
 Een goede verzuimbegeleider kan bij elke stap drie vragen beantwoorden. Wat is er afgesproken? Wie doet wat? Wanneer bekijken we het resultaat? UWV kan een re-integratieverslag gebruiken om de gevolgde aanpak te beoordelen. Alleen een ingevuld formulier geeft nog geen antwoord op de vraag of de werkgever genoeg heeft gedaan. [UWV over de beoordeling](https://www.uwv.nl/nl/ziek/re-integratie/beoordeling-re-integratieverslag)
 
-De website laat met een fictief voorbeeld zien wat een Dossier Check oplevert. De werkgever kan ook kiezen voor een abonnement of voor langdurige inzet. Het tijdschema hieronder dient als achtergrond voor de casemanager.
+De website laat met een fictief voorbeeld zien wat een Dossier Check oplevert. De werkgever kan ook kiezen voor een abonnement of voor casemanagement. Het tijdschema hieronder dient als achtergrond voor de casemanager.
 
 ## Vakdiploma
 
@@ -63,7 +63,7 @@ Bronnen zijn de Autoriteit Persoonsgegevens over [registratie](https://autoritei
 | Basis · € 149 per maand | De leidinggevende houdt de regie en zoekt een vast aanspreekpunt. | Aantal dossiers, bereikbaarheid en termijnbewaking. |
 | Plus · € 249 per maand | De werkgever wil ook ondersteuning bij dossiers en gesprekken. | Omvang van de maandelijkse controle en voorbereiding van gesprekken. |
 | Compleet · € 349 per maand | De werkgever wil de begeleiding laten coördineren. | Dossieropbouw, opvolging van afspraken, toegangsrechten en afstemming met UWV. |
-| Langdurige inzet · op aanvraag | Een afgebakende opdracht met meerdere dossiers en een overdracht. | Tarief, uren, resultaat, looptijd, zelfstandige uitvoering en evaluatiemomenten. |
+| Casemanagement · op aanvraag | Een afgebakende opdracht met meerdere dossiers en een overdracht. | Tarief, uren, resultaat, looptijd, zelfstandige uitvoering en evaluatiemomenten. |
 
 Alle bedragen zijn exclusief btw. De maandtarieven zijn voorbeelden. De bestaande arbodienst en eventueel extern onderzoek vallen buiten de voorbeelden. Een [voorbeeld van een marktpartij](https://www.arboconcern.nl/diensten/verzuimmanagement/verzuimabonnementen/optimaal) laat zien dat een abonnement ook de bedrijfsarts kan omvatten. Benoem dus expliciet wat Verzuimproof levert. De tariefvoorbeelden zijn geen marktgemiddelden.
 

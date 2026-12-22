@@ -13,8 +13,24 @@
     ["h2", "Maak van een voornemen een afspraak", "Turn an intention into a commitment"],
     ["p", "‘We passen de planning aan’ laat ruimte voor twee verwachtingen. De medewerker wacht op een rooster en de leidinggevende wacht op een voorstel. Spreek tijdens het gesprek af wie de eerste stap zet en wanneer de ander iets hoort.", "‘We’ll adjust the schedule’ leaves room for two interpretations. The employee is waiting for a rota and the manager is waiting for a proposal. Agree during the conversation who will act first and when the other person will hear back."],
     ["blockquote", "6 mei · De balie was donderdag al bezet. Vanaf volgende week opent de medewerker op dinsdag de balie en verwerkt op donderdag de bestellingen. De teamleider past het rooster vóór 8 mei aan. Op 13 mei bespreken we of de taakverdeling werkt.", "6 May · Reception was already covered on Thursday. From next week the employee will open reception on Tuesdays and process orders on Thursdays. The team leader will update the rota before 8 May. We’ll review how the split is working on 13 May."],
+    ["service","verzuim","Laat een lopend dossier controleren","Explore a case file review"],
     ["h2", "Lees de laatste zin samen terug", "Read the last sentence back together"],
     ["p", "Vraag aan het eind van het gesprek wat je de volgende keer als eerste gaat bespreken. In dit voorbeeld is dat de verdeling tussen balie en bestellingen. Heeft de medewerker een andere vraag in gedachten? Dan kun je de afspraak meteen verduidelijken.", "At the end of the meeting, ask what you’ll discuss first next time. In this example it’s the split between reception and orders. If the employee has a different question in mind, you can clarify the agreement there and then."],
     ["p", "Begin de volgende notitie met het antwoord op die vraag. Zo kun je later van gesprek naar gesprek volgen welke aanpassing werkte en waarom jullie iets hebben veranderd.", "Open the next note with the answer to that question. Anyone reading the notes later can then follow what worked and why you made each change."]
-  ]
+  ],
+  "contact": {
+    "topic": "verzuim",
+    "question": [
+      "Zijn de afspraken in je dossier te volgen?",
+      "Can someone else follow the agreements in your file?"
+    ],
+    "explanation": [
+      "We lezen mee en geven schriftelijk aan welke afspraken nog verduidelijking nodig hebben.",
+      "We review your case file and explain in writing which agreements need clarification."
+    ],
+    "label": [
+      "Vraag de dossiercheck aan",
+      "Request a case file review"
+    ]
+  }
 }
