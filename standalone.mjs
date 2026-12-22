@@ -1,3 +1,4 @@
+import {siteScript} from './cms.mjs';
 import {readFile, readdir, writeFile} from 'node:fs/promises';
 const dist = new URL('./dist/',import.meta.url);
 const read = file=>readFile(new URL(file,dist),'utf8');
@@ -29,7 +30,7 @@ function openPage() {
     link.setAttribute('href','?pagina=start'+link.getAttribute('href'));
   }
 }
-const js=`'use strict';\n(${openPage})();\n`+await read(file('app'));
+const js=`'use strict';\n(${openPage})();\n`+await siteScript()+'\nstartSite();';
 const css=await read(file('style'));
 source=source.replace(/ *<link rel="preload".*?>\n/g,'')
   .replace('<link rel="stylesheet" href="'+file('style')+'">',()=>'<style>\n'+css+'</style>')

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {readArticles,renderPages} from '../articles.mjs';
 import {serve} from '../server.mjs';
+import {topics} from '../src/cms/labels.js';
 
 const template = await readFile(new URL('../src/index.html',import.meta.url),'utf8');
 const entries = await readArticles();
@@ -92,14 +93,13 @@ test('Trainingen heeft twee menulinks en een eigen sectie zonder extra dienstkaa
 });
 
 test('Elk artikel koppelt een geschikte dienst en contactonderwerp aan de herkomst', async () => {
-  const script=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
   for(const entry of entries) {
     const page=await get('/artikelen/'+entry.slug+'.html');
     const body=page.match(/<article class="story".*?<\/article>/s)[0];
     assert.ok(body.includes('data-source="Artikel · '+entry.title[0]+'"'));
     assert.doesNotMatch(body,/<img\b/);
     assert.ok(body.includes('data-contact="'+entry.contact.topic+'"'));
-    assert.ok(script.includes('  '+entry.contact.topic+': ['));
+    assert.ok(Object.hasOwn(topics,entry.contact.topic));
     assert.match(body,/class="story-contact".*?data-call/s);
     assert.match(body,/class="reading-link" (?:data-info="[^"]+"|href="\.\.\/index.html#trainingen")/);
     for(const [,key] of body.matchAll(/data-info="([^"]+)"/g)) {

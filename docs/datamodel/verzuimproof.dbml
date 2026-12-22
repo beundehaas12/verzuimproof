@@ -1,0 +1,416 @@
+// Verzuimproof, ontwerp met één actieve beheerder. Zie supabase/migrations voor het geïmplementeerde schema.
+// Zie README.md voor controle per type, partiële indexen, autorisatie en publicatieregels.
+Project Verzuimproof {
+  database_type: 'PostgreSQL'
+  Note: 'Eén website per omgeving. Supabase beheert auth en storage.'
+}
+
+// Externe verwijzing. Deze tabel bestaat al in Supabase.
+Table auth.users {
+  id uuid [pk]
+}
+
+Table cms.members {
+  id uuid [pk]
+  user_id uuid [unique, note: 'Auth-koppeling. Alleen leeg na ontkoppeling van een uitgeschakeld lid']
+  activation_email text [note: 'Eenmalige reservering, gewist na handmatige koppeling']
+  display_name text [not null]
+  role text [not null, note: 'owner. Maximaal één actief account']
+  disabled_at timestamptz
+  created_at timestamptz [not null]
+}
+Table cms.locales {
+  code text [pk, note: 'nl, en']
+  native_name text [not null]
+}
+Table cms.assets {
+  id uuid [pk]
+  bucket text [not null]
+  object_path text [not null]
+  mime_type text [not null]
+  bytes bigint [not null]
+  width int [not null]
+  height int [not null]
+  original_name text [not null]
+  created_by uuid [not null]
+  created_at timestamptz [not null]
+  archived_at timestamptz
+  indexes {
+    (bucket, object_path) [unique]
+  }
+}
+
+Table cms.items {
+  id uuid [pk]
+  kind text [not null, note: 'site, page, section, article, category, service, cta, topic, faq, menu, interface']
+  stable_key text [unique, not null, note: 'Onveranderlijk. Onafhankelijk van titel, positie en URL']
+  internal_name text [not null]
+  draft_id uuid
+  live_id uuid
+  lock_version bigint [not null, default: 0]
+  intent text [not null, default: 'publish', note: 'publish, keep, remove']
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  archived_at timestamptz
+  indexes {
+    (kind, updated_at, id)
+  }
+}
+Table cms.revisions {
+  id uuid [pk]
+  item_id uuid [not null]
+  seq int [not null]
+  based_on_id uuid
+  template text [not null]
+  show_phone boolean [note: 'Optioneel voor secties, menu en interface met een beloptie']
+  format_version smallint [not null, default: 1]
+  editor_name text
+  created_by uuid [not null]
+  updated_by uuid [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  sealed_at timestamptz
+  indexes {
+    (item_id, seq) [unique]
+    (item_id, id) [unique]
+  }
+}
+Table cms.translations {
+  revision_id uuid [not null]
+  locale text [not null]
+  copy jsonb [not null, note: 'Alleen vastgelegde tekstvelden per sjabloon. Zie veldkoppelingen.md']
+  state text [not null, note: 'draft, review, ready']
+  indexes {
+    (revision_id, locale) [pk]
+  }
+}
+Table cms.site_versions {
+  revision_id uuid [pk]
+  brand_name text [not null]
+  phone_e164 text
+  phone_display text
+  email text
+  timezone text [not null, default: 'Europe/Amsterdam']
+  home_id uuid [not null]
+  library_id uuid [not null]
+}
+Table cms.site_languages {
+  revision_id uuid [not null]
+  locale text [not null]
+  is_default boolean [not null, default: false]
+  position int [not null]
+  indexes {
+    (revision_id, locale) [pk]
+    (revision_id, position) [unique]
+  }
+}
+Table cms.documents {
+  revision_id uuid [pk]
+  article_date date
+  sort_time timestamptz
+  local_time text
+  category_id uuid
+  show_in_footer boolean [not null, default: false]
+  indexable boolean [not null, default: true]
+  indexes {
+    (sort_time, revision_id)
+    (category_id, sort_time)
+  }
+}
+Table cms.document_locales {
+  revision_id uuid [not null]
+  locale text [not null]
+  path text [note: 'Volledig sitepad inclusief taalprefix, bij publicatie verplicht']
+  seo_title text
+  seo_description text
+  share_title text
+  share_description text
+  indexes {
+    (revision_id, locale) [pk]
+  }
+}
+Table cms.routes {
+  path text [pk, note: 'Genormaliseerd pad. Gedeelde ruimte voor actieve paden en aliassen']
+  item_id uuid [not null]
+  locale text [not null]
+  mode text [not null, note: 'canonical, alias, gone']
+  changed_in uuid [not null]
+  indexes {
+    (item_id, locale)
+  }
+}
+Table cms.media_uses {
+  revision_id uuid [not null]
+  slot text [not null, note: 'hero, hero_mobile, image, card, social']
+  asset_id uuid [not null]
+  focal_x numeric(5,4)
+  focal_y numeric(5,4)
+  decorative boolean [not null, default: false]
+  indexes {
+    (revision_id, slot) [pk]
+    (asset_id, revision_id)
+  }
+}
+Table cms.media_texts {
+  revision_id uuid [not null]
+  slot text [not null]
+  locale text [not null]
+  alt text [not null]
+  indexes {
+    (revision_id, slot, locale) [pk]
+  }
+}
+
+// Blokidentiteit blijft gelijk bij verplaatsen en kopiëren naar een volgende revisie.
+// Voorbeeld van een vaste zone is hero.primary. Een vrij artikel gebruikt body en end.
+Table cms.blocks {
+  revision_id uuid [not null]
+  block_id uuid [not null]
+  zone text [not null]
+  position int [not null]
+  kind text [not null, note: 'paragraph, heading, quote, cta, section, service, faq, related']
+  ref_item_id uuid
+  plan_id uuid [note: 'Alleen bij de CTA van een specifiek pakket']
+  visible boolean [not null, default: true]
+  indexes {
+    (revision_id, block_id) [pk]
+    (revision_id, zone, position) [unique]
+    (ref_item_id, revision_id)
+    (revision_id, plan_id)
+  }
+}
+Table cms.block_texts {
+  revision_id uuid [not null]
+  block_id uuid [not null]
+  locale text [not null]
+  body text [not null]
+  indexes {
+    (revision_id, block_id, locale) [pk]
+  }
+}
+Table cms.sources {
+  revision_id uuid [not null]
+  source_id uuid [not null]
+  position int [not null]
+  url text [not null]
+  indexes {
+    (revision_id, source_id) [pk]
+    (revision_id, position) [unique]
+  }
+}
+Table cms.source_texts {
+  revision_id uuid [not null]
+  source_id uuid [not null]
+  locale text [not null]
+  label text [not null]
+  indexes {
+    (revision_id, source_id, locale) [pk]
+  }
+}
+Table cms.service_versions {
+  revision_id uuid [pk]
+  service_id uuid [not null]
+  mode text [not null, note: 'comparison, single']
+  icon_key text [not null]
+  theme_key text [not null]
+  show_card boolean [not null]
+  show_in_menu boolean [not null]
+  show_phone boolean [not null]
+  single_rate text [note: 'on_request, fixed']
+  price_cents bigint
+  unit text
+  vat text
+  indexes {
+    (revision_id, service_id) [unique]
+  }
+}
+Table cms.plans {
+  id uuid [pk]
+  service_id uuid [not null]
+  stable_key text [unique, not null]
+  indexes {
+    (service_id, id) [unique]
+  }
+}
+Table cms.plan_versions {
+  revision_id uuid [not null]
+  service_id uuid [not null]
+  plan_id uuid [not null]
+  position int [not null]
+  price_cents bigint
+  unit text [note: 'file, month, year, hour, session, once']
+  vat text [note: 'excluded, included, exempt']
+  visible boolean [not null, default: true]
+  indexes {
+    (revision_id, plan_id) [pk]
+    (revision_id, position) [unique]
+    (service_id, plan_id)
+  }
+}
+Table cms.plan_texts {
+  revision_id uuid [not null]
+  plan_id uuid [not null]
+  locale text [not null]
+  title text [not null]
+  short_title text
+  unit_label text
+  description text
+  points text[] [not null]
+  indexes {
+    (revision_id, plan_id, locale) [pk]
+  }
+}
+
+// Een actie is het klikdoel van één CTA of menu-item. Hergebruik gaat via de CTA.
+Table cms.actions {
+  revision_id uuid [not null]
+  action_id uuid [not null]
+  kind text [not null, note: 'contact, service, plan, section, document, dialog, phone, email, external, cta']
+  target_id uuid
+  plan_id uuid
+  url text
+  indexes {
+    (revision_id, action_id) [pk]
+    (target_id, revision_id)
+    (target_id, plan_id)
+  }
+}
+Table cms.cta_versions {
+  revision_id uuid [pk]
+  style text [not null, note: 'button, callout']
+  action_id uuid [note: 'Verplicht bij publicatie']
+  show_phone boolean [not null, default: false]
+}
+Table cms.menu_entries {
+  revision_id uuid [not null]
+  entry_id uuid [not null]
+  parent_id uuid
+  position int [not null]
+  variant text [not null, note: 'link, group, services_auto, pages_auto']
+  display_on text [not null, note: 'all, desktop, mobile']
+  action_id uuid
+  visible boolean [not null, default: true]
+  indexes {
+    (revision_id, entry_id) [pk]
+    (revision_id, parent_id, position)
+    (revision_id, action_id) [unique]
+  }
+}
+Table cms.menu_texts {
+  revision_id uuid [not null]
+  entry_id uuid [not null]
+  locale text [not null]
+  label text [not null]
+  mobile_label text
+  indexes {
+    (revision_id, entry_id, locale) [pk]
+  }
+}
+Table cms.releases {
+  id uuid [pk]
+  request_key uuid [unique, not null]
+  state text [not null, note: 'pending, applied, cancelled, failed']
+  requested_by uuid [not null]
+  requested_at timestamptz [not null]
+  base_order bigint [not null, note: 'Laatste livevolgnummer bij bevestiging, 0 vóór de eerste publicatie']
+  scheduled_at timestamptz
+  applied_by uuid [note: 'Bij directe publicatie de beheerder, bij automatische uitvoering leeg']
+  applied_at timestamptz
+  applied_order bigint [unique]
+  cache_synced_at timestamptz [note: 'Pas vullen na succesvolle verversing van alle geraakte publieke pagina’s']
+  failure_code text
+  indexes {
+    (state, scheduled_at)
+    (state, cache_synced_at, applied_order)
+  }
+}
+Table cms.release_changes {
+  release_id uuid [not null]
+  item_id uuid [not null]
+  previous_id uuid
+  next_id uuid [note: 'Leeg bij offline halen']
+  indexes {
+    (release_id, item_id) [pk]
+    (item_id, previous_id)
+    (item_id, next_id)
+  }
+}
+Table cms.activity {
+  id bigint [pk, increment]
+  actor_id uuid
+  event text [not null]
+  item_id uuid
+  revision_id uuid
+  release_id uuid
+  subject_member_id uuid
+  asset_id uuid
+  occurred_at timestamptz [not null]
+  indexes {
+    (item_id, occurred_at)
+    (actor_id, occurred_at)
+  }
+}
+
+// Samenstelling van de vreemde sleutels hoort bij het model. Standaard NO ACTION.
+Ref: auth.users.id - cms.members.user_id
+Ref: cms.assets.created_by > cms.members.id
+Ref: cms.revisions.item_id > cms.items.id
+Ref: cms.items.(draft_id, id) > cms.revisions.(id, item_id)
+Ref: cms.items.(live_id, id) > cms.revisions.(id, item_id)
+Ref: cms.revisions.(item_id, based_on_id) > cms.revisions.(item_id, id)
+Ref: cms.revisions.created_by > cms.members.id
+Ref: cms.revisions.updated_by > cms.members.id
+Ref: cms.translations.revision_id > cms.revisions.id
+Ref: cms.translations.locale > cms.locales.code
+Ref: cms.revisions.id - cms.site_versions.revision_id
+Ref: cms.site_versions.home_id > cms.items.id
+Ref: cms.site_versions.library_id > cms.items.id
+Ref: cms.site_languages.revision_id > cms.site_versions.revision_id
+Ref: cms.site_languages.locale > cms.locales.code
+Ref: cms.revisions.id - cms.documents.revision_id
+Ref: cms.documents.category_id > cms.items.id
+Ref: cms.document_locales.revision_id > cms.documents.revision_id
+Ref: cms.document_locales.(revision_id, locale) > cms.translations.(revision_id, locale)
+Ref: cms.routes.item_id > cms.items.id
+Ref: cms.routes.locale > cms.locales.code
+Ref: cms.routes.changed_in > cms.releases.id
+Ref: cms.media_uses.revision_id > cms.revisions.id
+Ref: cms.media_uses.asset_id > cms.assets.id
+Ref: cms.media_texts.(revision_id, slot) > cms.media_uses.(revision_id, slot)
+Ref: cms.media_texts.(revision_id, locale) > cms.translations.(revision_id, locale)
+Ref: cms.blocks.revision_id > cms.revisions.id
+Ref: cms.blocks.ref_item_id > cms.items.id
+Ref: cms.blocks.(revision_id, plan_id) > cms.plan_versions.(revision_id, plan_id)
+Ref: cms.block_texts.(revision_id, block_id) > cms.blocks.(revision_id, block_id)
+Ref: cms.block_texts.(revision_id, locale) > cms.translations.(revision_id, locale)
+Ref: cms.sources.revision_id > cms.revisions.id
+Ref: cms.source_texts.(revision_id, source_id) > cms.sources.(revision_id, source_id)
+Ref: cms.source_texts.(revision_id, locale) > cms.translations.(revision_id, locale)
+Ref: cms.service_versions.(service_id, revision_id) > cms.revisions.(item_id, id)
+Ref: cms.plans.service_id > cms.items.id
+Ref: cms.plan_versions.(revision_id, service_id) > cms.service_versions.(revision_id, service_id)
+Ref: cms.plan_versions.(service_id, plan_id) > cms.plans.(service_id, id)
+Ref: cms.plan_texts.(revision_id, plan_id) > cms.plan_versions.(revision_id, plan_id)
+Ref: cms.plan_texts.(revision_id, locale) > cms.translations.(revision_id, locale)
+Ref: cms.actions.revision_id > cms.revisions.id
+Ref: cms.actions.target_id > cms.items.id
+Ref: cms.actions.(target_id, plan_id) > cms.plans.(service_id, id)
+Ref: cms.revisions.id - cms.cta_versions.revision_id
+Ref: cms.cta_versions.(revision_id, action_id) > cms.actions.(revision_id, action_id)
+Ref: cms.menu_entries.revision_id > cms.revisions.id
+Ref: cms.menu_entries.(revision_id, parent_id) > cms.menu_entries.(revision_id, entry_id)
+Ref: cms.menu_entries.(revision_id, action_id) > cms.actions.(revision_id, action_id)
+Ref: cms.menu_texts.(revision_id, entry_id) > cms.menu_entries.(revision_id, entry_id)
+Ref: cms.menu_texts.(revision_id, locale) > cms.translations.(revision_id, locale)
+Ref: cms.releases.requested_by > cms.members.id
+Ref: cms.releases.applied_by > cms.members.id
+Ref: cms.release_changes.release_id > cms.releases.id
+Ref: cms.release_changes.item_id > cms.items.id
+Ref: cms.release_changes.(item_id, previous_id) > cms.revisions.(item_id, id)
+Ref: cms.release_changes.(item_id, next_id) > cms.revisions.(item_id, id)
+Ref: cms.activity.actor_id > cms.members.id
+Ref: cms.activity.item_id > cms.items.id
+Ref: cms.activity.(item_id, revision_id) > cms.revisions.(item_id, id)
+Ref: cms.activity.release_id > cms.releases.id
+Ref: cms.activity.subject_member_id > cms.members.id
+Ref: cms.activity.asset_id > cms.assets.id

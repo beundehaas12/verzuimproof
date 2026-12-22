@@ -1,0 +1,1188 @@
+import {previewAuth} from './preview-auth.js';
+import {enableBlockDrag,insertAt,moveBlock} from './blocks.js';
+import {assets,groups,initial,fullTitle,slugify,uid,createDocument,duplicateDocument,validate,serviceTypes} from './content.js';
+import {itemWork,itemPlan,retainEdits} from './item-save.js';
+import {assemble,changesFor,cmsError,normalizeLegacy} from './workspace.js';
+import {imageData} from './media.js';
+import {read,imageUrl,rememberImage,clearImages} from './repository.js';
+import {icon} from './icons.js';
+import {esc,logo,src,btn,tool,link,panel,hint,pill,cols,date,get,set} from './fields.js';
+import {editors} from './editors.js';
+import {placements,usage,routeFor,withLibrary,resolveCtas,slotFor,connect,ctaError,templateCta} from './ctas.js';
+import {ctaRows,ctaForm,previewCard,usesList} from './cta-ui.js';
+
+const $=sel=>document.querySelector(sel);
+const $$=sel=>[...document.querySelectorAll(sel)];
+const nav={
+  overzicht:['Overzicht','grid'],paginas:['Pagina’s','page'],kennisbank:['Kennisbank','book'],
+  diensten:['Diensten','layers'],vragen:['Veelgestelde vragen','message'],ctas:['CTA’s','pointer'],media:['Media','image'],
+  contact:['Contact','phone'],talen:['Talen','globe'],publicatie:['Versies','publish']
+};
+const labels={home:'Startpagina',archive:'Kennisbankoverzicht',...Object.fromEntries(Object.entries(groups).map(([id,[label]])=>[id,label]))};
+const status={draft:'Concept',published:'Online'};
+let localAccount, sessionCheck, checking=false, signOut=false;
+let loggedIn=false,lang=0,filter='all',picker='',timer,live,data;
+let dirty=false,legacyOpen=false;
+
+const locationParts=()=>location.hash.slice(1).split('/');
+const current=()=>Object.hasOwn(nav,locationParts()[0])?locationParts()[0]:'overzicht';
+const selected=()=>locationParts()[1];
+const docIndex=()=>data.docs.findIndex(d=>d.id===selected());
+const serviceIndex=()=>data.services.findIndex(s=>s.id===selected());
+const workingContent=()=>data;
+const nameOf=d=>fullTitle(d)||'Zonder titel';
+function activeChanges(previous=live?.work||base,data=workingContent()) {
+  const result=[];
+  const differs=(a,b)=>JSON.stringify(a)!==JSON.stringify(b);
+  const add=(label,path,detail='Gewijzigd')=>result.push({label,path,detail});
+  if (differs(previous.order,data.order)) add('Volgorde startpagina','paginas/home');
+  for(const [id,section] of Object.entries(data.sections)) {
+    const route=id==='trainingen'?'diensten/trainingen':id==='meta'?'paginas/home':id==='contact'?'contact':'paginas/'+id;
+    if(differs(previous.sections[id],section)) add(labels[id],route);
+  }
+  const originals=new Map(previous.ctas.map(item=>[item.id,item]));
+  for(const item of data.ctas) {
+    const original=originals.get(item.id);
+    if (differs(original,item)) add('CTA · '+item.name,'ctas',original?'Gewijzigd':'Nieuw');
+    originals.delete(item.id);
+  }
+  for (const item of originals.values()) add('CTA · '+item.name,'','Verwijderd');
+  for(const key of ['services','docs']) {
+    const items=new Map(previous[key].map(item=>[item.id,item]));
+    const name=item=>key==='docs'?nameOf(item):item.name[0];
+    const path=item=>key==='docs'?routeFor(item):'diensten/'+item.id;
+    for(const item of data[key]) {
+      const was=items.get(item.id);
+      if (differs(was,item)) add(name(item),path(item),item.status==='draft'?(was?.status==='published'?'Offline':'Concept'):was?'Gewijzigd':'Nieuw');
+      items.delete(item.id);
+    }
+    for(const item of items.values()) add(name(item),'','Verwijderd');
+  }
+  if(differs(data.services.map(s=>s.id),previous.services.map(s=>s.id))) add('Dienstkaarten','diensten');
+  for(const [keys,label,path] of [
+    [['faq'],'Veelgestelde vragen','vragen'],[['archive'],'Kennisbankoverzicht','paginas/archive'],
+    [['phone','email'],'Contactgegevens','contact'],[['topics','errors','responses'],'Formulierteksten','contact'],
+    [['single','language'],'Talen','talen'],[['uploads'],'Media','media']
+  ]) if (keys.some(key=>differs(previous[key],data[key]))) add(label,path);
+  return result;
+}
+const searchBox=`<label class="search">${icon('search',17)}<input type="search" placeholder="Zoeken…" aria-label="Zoeken"></label>`;
+const editLanguage=()=>`<div class="langs" role="group" aria-label="Taal van de inhoud">${['NL','EN'].map((l,i)=>`<button data-cmd="lang:${i}" aria-pressed="${i===lang}">${l}</button>`).join('')}</div>`;
+const upload=`<label class="button primary">${icon('publish',17)}Afbeelding uploaden<input class="sr" type="file" accept="image/webp,image/png,image/jpeg" id="upload"></label>`;
+const newDoc=kind=>btn('new:'+kind,kind==='article'?'Nieuw artikel':'Nieuwe pagina','plus','primary');
+const publicLink=`<a href="/" class="button plain" target="_blank" rel="noopener" title="Bekijk website">Website ${icon('go',16)}</a>`;
+
+async function account(action,values={}) {
+  if(localAccount) return localAccount(action,values);
+  const response=await fetch('/api/admin',{
+    method:'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(24000),
+    headers:{'Content-Type':'application/json','X-VP-Admin':'1'},
+    body:JSON.stringify({action,...values})
+  }).catch(()=>null);
+  const result=await response?.json().catch(()=>null);
+  if (!result || !response.ok) throw Error(result?.message||'Kan het beheer niet bereiken. Controleer je verbinding en probeer het opnieuw.');
+  if(result.preview && action==='session' && ['127.0.0.1','localhost'].includes(location.hostname)) {
+    localAccount=previewAuth(result.preview);
+    return localAccount('session');
+  }
+  return result;
+}
+function login(notice='') {
+  document.body.className='';
+  document.title='Inloggen · Verzuimproof';
+  document.body.innerHTML=`<main class="login">
+    <div class="login-content"><a href="/" aria-label="Verzuimproof">${logo}</a>
+      <form id="login" method="post">
+        <h1>Welkom <em>terug.</em></h1>
+        <p>Log in om je website te beheren.</p>
+        <label class="field"><span>E-mailadres</span><input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+        <label class="field"><span>Wachtwoord</span><input name="password" type="password" autocomplete="current-password" maxlength="512" required></label>
+        <p role="status" class="login-notice" ${notice?'':'hidden'}>${esc(notice)}</p>
+        <p role="alert" class="login-error" hidden></p>
+        <button class="button primary" type="submit">Inloggen ${icon('arrow')}</button>
+      </form>
+      <a class="muted" href="/">${icon('left',16)}Terug naar de website</a>
+    </div>
+    <div class="login-visual"><img src="${src('gespreksmoment.webp')}" alt="">
+      <p>Grip op verzuim.<br><em>Rust in je bedrijf.</em></p></div>
+    </main>`;
+}
+async function verifySession() {
+  if(checking || signOut || busy) return;
+  checking=true;
+  try {
+    const status=await account('session');
+    if(signOut) return;
+    if(!status.authenticated) {
+      const wasLoggedIn=loggedIn;
+      loggedIn=false;
+      clearInterval(sessionCheck);
+      login(wasLoggedIn?'Je sessie is verlopen. Log opnieuw in.':'');
+    } else if(!loggedIn) await enter();
+  } catch(error) {
+    if(loggedIn) toast(error.message,true);
+    else login(error.message);
+  } finally {checking=false;}
+}
+let snapshot,busy=false;
+const pending=()=>snapshot?.jobs?.find(job=>job.state==='pending');
+async function request(command,payload={}) {
+  const result=await account('cms',{command,payload});
+  if(!result.authenticated) {
+    loggedIn=false;
+    clearInterval(sessionCheck);
+    login('Je sessie is verlopen. Log opnieuw in om verder te werken.');
+    throw Error('Log opnieuw in.');
+  }
+  if(result.error) {
+    const [code,key,language]=String(result.error.message||'').split(' ');
+    const error=Error(cmsError({message:code}));
+    throw Object.assign(error,{code,key,language});
+  }
+  if(!result.workspace?.items?.length) throw Error('Het ophalen van de inhoud is mislukt. Probeer het opnieuw.');
+  const next=result.workspace;
+  if(next.compact) {
+    let count=0,after=null;
+    while(count<next.compact) {
+      const part=await request('catalogue',{version:next.version,after});
+      const cursor=part.items.at(-1)?.id;
+      if(!cursor || cursor===after) throw Error('Het artikeloverzicht is niet volledig geladen.');
+      after=cursor;
+      next.items.push(...part.items);
+      count+=part.items.length;
+    }
+    if(count!==next.compact) throw Error('De artikelverzameling is intussen gewijzigd. Herlaad het overzicht.');
+  }
+  return next;
+}
+async function loadArticles(ids) {
+  const view=snapshot;
+  const wanted=new Set(ids.map(id=>'article.'+id));
+  const rows=view.items.filter(i=>i.live?.compact && wanted.has(i.key));
+  for(let offset=0;offset<rows.length;offset+=40) {
+    const keys=rows.slice(offset,offset+40).map(r=>r.id);
+    const result=await request('details',{version:view.version,ids:keys});
+    if(!loggedIn || snapshot!==view || result.items.length!==keys.length)
+      throw Error('De artikelen zijn intussen gewijzigd. Herlaad de pagina.');
+    const incoming=new Map(result.items.map(i=>[i.id,i]));
+    for(const entry of rows.slice(offset,offset+40)) {
+      const updated=incoming.get(entry.id);
+      if(!updated || entry.lock!==updated.lock) throw Error('Er is een nieuwere artikelversie. Herlaad de pagina.');
+      entry.live=updated.live;
+    }
+    const full=assemble(view,true,new Set(keys)).docs.filter(d=>d.kind==='article');
+    for(const doc of full) for(const target of [data,live.work]) {
+      const i=target.docs.findIndex(d=>d.id===doc.id && d.compact);
+      if(i!==-1) target.docs[i]=structuredClone(doc);
+    }
+  }
+}
+let loadingArticle;
+function showArticle(id) {
+  if(loadingArticle===id) return;
+  loadingArticle=id;
+  loadArticles([id]).then(()=>{
+    if(loggedIn && selected()===id) render();
+  }).catch(failure).finally(()=>{if(loadingArticle===id)loadingArticle=null;});
+}
+async function loadPhotos(next) {
+  for(const a of next.assets) {
+    if(!a.path.startsWith('uploads/') || a.archived || imageUrl(a.name,assets)) continue;
+    const response=await account('media',{mode:'read',stock:false,id:a.id});
+    if(!response.image) throw Error('Je sessie is verlopen. Log opnieuw in.');
+    rememberImage(a.name,response.image);
+  }
+}
+async function syncStock(files) {
+  for(const file of files) {
+    if(signOut || !loggedIn || file.bucket!=='bundled' || !assets[file.name]) continue;
+    const response=await fetch(assets[file.name],{credentials:'omit'});
+    if(!response.ok) throw Error('Afbeelding ontbreekt.');
+    const image=await imageData(await response.blob());
+    const upload=await account('media',{mode:'upload',stock:true,id:file.id,image});
+    if(!upload.uploaded) throw Error('Afbeelding niet gekoppeld.');
+    file.bucket='vp-images';
+  }
+}
+async function applySnapshot(next) {
+  await loadPhotos(next);
+  const published=assemble(next,false),work=assemble(next);
+  live={work:published,revision:next.published};
+  snapshot=next;
+  data=work;
+  edited.clear();
+  legacyOpen=false;
+  dirty=false;
+}
+async function enter(resume=false) {
+  clearInterval(sessionCheck);
+  if(!resume || !dirty || !data) await applySnapshot(await request('read'));
+  loggedIn=true;
+  sessionCheck=setInterval(verifySession,240000);
+  render();
+  syncStock(snapshot.assets).catch(()=>toast('De meegeleverde foto’s werken lokaal. Bij de volgende aanmelding proberen we de kopie in Supabase opnieuw te maken.',true));
+}
+const editorRoute=()=>locationParts().slice(0,2).join('/');
+const edited=new Map();
+function canSave() {
+  if(pending()) return false;
+  const section=current(),id=selected();
+  if(section==='diensten') return !id || id==='trainingen' || serviceIndex()>=0;
+  if(section==='paginas' && (id==='home'||id==='archive'||Object.hasOwn(groups,id))) return true;
+  if(['paginas','kennisbank'].includes(section)) return docIndex()>=0 && !data.docs[docIndex()].compact;
+  return ['contact','talen','vragen'].includes(section);
+}
+
+async function saveItem(route=editorRoute(),action='save',{local=data,due=null,goTo,message,copyKey}={}) {
+  if(busy||pending()) return;
+  busy=true;
+  document.body.inert=true;
+  try {
+    const submitted=itemWork(snapshot,local,route,edited);
+    const {next,changes,ids,draft,hide}=itemPlan(snapshot,submitted,route,action);
+    if(!check(undefined,next)) return;
+    if(!changes.length && !ids.length && !hide.length) {
+      $('#modal')?.close();
+      if(!activeChanges(assemble(snapshot),data).length) dirty=false;
+      if($('.save-state')) $('.save-state').textContent=draft?'Privé':'Direct online';
+      return toast('Geen wijzigingen om op te slaan');
+    }
+    if(copyKey && (!draft || ids.length)) throw Error('De kopie kan alleen als concept worden opgeslagen.');
+    toast(copyKey?'Kopie als concept opslaan…':'Opslaan…');
+    const result=await request('commit',{version:snapshot.version,base:snapshot.base,request:crypto.randomUUID(),changes,ids,hide,due});
+    if(!loggedIn) return;
+    if(copyKey && !result.items.some(row=>row.key===copyKey && row.draft && row.intent==='keep' && !row.live))
+      throw Error('De kopie is niet bevestigd. Controleer het overzicht voordat je opnieuw dupliceert.');
+    const remaining=new Map(edited);
+    await applySnapshot(result);
+    dirty=retainEdits(data,submitted,local);
+    if(dirty) for(const [field,owner] of remaining) if(owner!==route) edited.set(field,owner);
+    if(copyKey) {
+      lang=0;
+      history.pushState(null,'','#'+route);
+    } else if(goTo) history.replaceState(null,'','#'+goTo);
+    render(Boolean(copyKey||goTo));
+    toast(message || (due?'Publicatie ingepland':draft?'Concept opgeslagen · Alleen zichtbaar in beheer':
+      action==='offline'?'Offline gehaald en bewaard als concept':action==='publish'?'Gepubliceerd':'Opgeslagen · Direct online'));
+    return true;
+  } catch(error) {
+    if($('#cta-form') && $('.cta-error')) $('.cta-error').textContent=error.message;
+    else failure(error);
+  } finally {document.body.inert=false;busy=false;}
+}
+
+// Whole-edition actions are reserved for recovery and legacy imports.
+async function persist(command,options={}) {
+  if(busy) return;
+  if(['save','publish'].includes(command) && !check()) return;
+  busy=true;
+  document.body.inert=true;
+  try {
+    toast(command==='publish'?'Publicatie controleren…':'Wijzigingen verwerken…');
+    if(command==='save'||command==='publish') {
+      for(const name of data.uploads.slice()) {
+        if(snapshot.assets.some(a=>a.name===name)) continue;
+        const image=imageUrl(name,assets);
+        if(!image.startsWith('data:image/webp;base64,')) throw Error('De eerder geüploade foto ontbreekt in deze browser.');
+        const bytes=Uint8Array.from(atob(image.split(',')[1]),c=>c.charCodeAt(0));
+        const blob=new Blob([bytes],{type:'image/webp'});
+        const bitmap=await createImageBitmap(blob);
+        const id=crypto.randomUUID(),newName='item-'+id+'.webp';
+        const response=await account('media',{mode:'upload',stock:false,id,image,width:bitmap.width,height:bitmap.height});
+        bitmap.close();
+        if(!response.uploaded) throw Error('Het overnemen van de foto is mislukt.');
+        rememberImage(newName,image);
+        for(const row of [...data.docs,...Object.values(data.sections)]) if(row.image===name) row.image=newName;
+        data.uploads[data.uploads.indexOf(name)]=newName;
+        snapshot.assets.push({name:newName,id,bucket:'vp-images',path:'uploads/'+id+'.webp'});
+      }
+    }
+    const changes=['save','publish'].includes(command)?changesFor(snapshot,data):[];
+    const hide=snapshot.assets.filter(a=>!a.archived && a.path.startsWith('uploads/') && !data.uploads.includes(a.name)).map(a=>a.name);
+    const next=await request(command,{version:snapshot.version,base:snapshot.base,changes,hide,...options});
+    if(!loggedIn) return;
+    await applySnapshot(next);
+    render();
+    toast({save:'Opgeslagen in Supabase',discard:'Concepten teruggedraaid',cancel:'Planning geannuleerd. Je wijzigingen staan weer klaar.',
+      restore:'Vorige publicatie als concept klaargezet',publish:options.due?'Publicatie ingepland':'Gepubliceerd',read:'Inhoud bijgewerkt'}[command]);
+  } catch(error) {failure(error);}
+  finally {document.body.inert=false;busy=false;}
+}
+
+function legacyVersions() {
+  const rows=[];
+  for(const key of ['saved','live']) {
+    try {
+      const record=read(key);
+      if(!record?.work) continue;
+      record.work.sections.cookies??=structuredClone(base.sections.cookies);
+      const media=Object.fromEntries(record.work.uploads.map(n=>[n,imageUrl(n,assets)]));
+      const work=normalizeLegacy(snapshot,withLibrary(record.work),media);
+      const differences=activeChanges(live.work,work);
+      rows.push({key,work,differences,title:key==='saved'?'Lokaal concept':'Lokale publicatie'});
+    } catch {rows.push({key,title:'Onleesbare browserversie'});}
+  }
+  return rows;
+}
+function legacyPanel() {
+  const rows=legacyVersions();
+  if(!rows.length) return '';
+  return panel('Eerdere browserversies',hint('Deze versies staan nog op dit apparaat. Als je een versie opent, kun je haar eerst vergelijken. Pas bij opslaan verandert het concept in Supabase.')+
+    rows.map(row=>row.work?btn('legacy:'+row.key,row.title+' bekijken','eye','soft'):hint(row.title)).join(''));
+}
+function sidebar() {
+  const section=(items)=>items.map(id=>{
+    const [label,symbol]=nav[id];
+    return `<a href="#${id}" ${current()===id?'aria-current="page"':''}>${icon(symbol)}${label}${id==='publicatie'&&activeChanges().length?`<span class="count">${activeChanges().length}</span>`:''}</a>`;
+  }).join('');
+  return `<button type="button" class="scrim" tabindex="-1" data-cmd="menu" aria-label="Menu sluiten"></button>
+    <aside class="sidebar" id="sidebar"><div class="logo-row"><a href="#overzicht">${logo}</a>${tool('menu','Menu sluiten','close')}</div>
+      <nav aria-label="Beheer">${section(['overzicht'])}
+      <h3>Inhoud</h3>${section(['paginas','kennisbank','diensten','vragen','ctas','media'])}
+      <h3>Website</h3>${section(['contact','talen','publicatie'])}</nav>
+      <div class="account"><span class="avatar">B</span><div><b>Beheerder</b><small>Supabase</small></div>
+        ${tool('logout','Uitloggen','log')}</div>
+    </aside>`;
+}
+function title() {
+  if (!selected()) return nav[current()][0];
+  if (current()==='diensten') return data.services[serviceIndex()]?.name[0] || 'Trainingen';
+  if (docIndex()>=0) return nameOf(data.docs[docIndex()]);
+  return labels[selected()]||nav[current()][0];
+}
+function topbar() {
+  const breadcrumb=`<div class="crumbs">${tool('menu','Menu openen','menu')}<a href="#${current()}">${nav[current()][0]}</a>
+    ${selected()?icon('right',15)+'<strong>'+esc(title())+'</strong>':''}</div>`;
+  const doc=data.docs[docIndex()];
+  const draft=doc?.status==='draft';
+  const save=canSave();
+  const changed=save && dirty && activeChanges(assemble(snapshot),itemWork(snapshot,data,editorRoute(),edited)).length;
+  const controls=draft?btn('save','Concept opslaan','save','soft save')+btn('publish-item','Publiceren','publish','primary publish'):
+    btn('save','Opslaan','save','primary save','title="Wijzigingen zijn direct zichtbaar op de website"');
+  return `<header class="bar">${breadcrumb}<div class="bar-actions">
+    ${save?`<span class="save-state" role="status">${changed?'Niet opgeslagen':draft?'Privé':'Direct online'}</span>`:''}
+    ${current()==='overzicht'||current()==='publicatie'?publicLink:btn('preview','Voorbeeld','eye','plain preview')}
+    ${save?controls:''}</div></header>`;
+}
+function heading(name,description='',controls='') {
+  return `<div class="heading"><div><h1>${esc(name)}</h1>${description?'<p>'+esc(description)+'</p>':''}</div>
+    <div class="inline">${controls}</div></div>`;
+}
+function listLink(href,label,small,symbol,aside='') {
+  return `<a class="list-line" href="#${href}"><span class="square">${icon(symbol)}</span><div><b>${esc(label)}</b><small>${esc(small)}</small></div>${aside}${icon('right',17)}</a>`;
+}
+function docStatus(d) {
+  const baseline=(live?.work||base).docs.find(item=>item.id===d.id);
+  if (d.status==='draft') return pill(status.draft,true);
+  return JSON.stringify(d)===JSON.stringify(baseline)?pill(status.published):pill('Gewijzigd',true);
+}
+function docRow(d,short=false) {
+  const i=data.docs.indexOf(d);
+  return `<div class="doc-row" data-search="${esc(nameOf(d)+' '+d.category.join(' ')+' '+d.slug)}" data-status="${d.status}">
+    <a class="doc-main" href="#${routeFor(d)}">${d.kind==='article'?`<img src="${src(d.image)}" alt="">`:icon('page')}
+    <div><b>${esc(nameOf(d))}</b><small>${d.kind==='article'?esc([d.category[0],d.date?date(d.date):''].filter(Boolean).join('  ·  ')):esc('/'+d.slug)}</small></div></a>
+    ${docStatus(d)}${short?'':tool('duplicate:'+i,'Dupliceren','copy')}
+    <a class="tool" href="#${routeFor(d)}" title="Bewerken" aria-label="Bewerk ${esc(nameOf(d))}">${icon('edit',17)}</a></div>`;
+}
+const articles=()=>data.docs.filter(d=>d.kind==='article').sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)||a.slug.localeCompare(b.slug));
+const customPages=()=>data.docs.filter(d=>d.kind==='page');
+const base=withLibrary(initial());
+function overview() {
+  const list=articles();
+  const stats=[['paginas',2+customPages().length],['kennisbank',list.length],['diensten',data.services.length+1],['ctas',data.ctas.length]];
+  const cards=stats.map(([id,n])=>`<a href="#${id}" class="stat"><span class="square">${icon(nav[id][1],21)}</span><span>${nav[id][0]}</span><b>${n}</b>${icon('go',16)}</a>`).join('');
+  const recents=panel('Kennisbank',list.slice(0,5).map(d=>docRow(d,true)).join('')||hint('Maak je eerste artikel.'),link('kennisbank','Bekijk alles','arrow','plain reverse'),'flush');
+  const shortcuts=panel('Snel bewerken',
+    listLink('paginas/home','Startpagina','Secties en volgorde','home')+
+    listLink('diensten','Diensten','Aanbod en tarieven','layers')+
+    listLink('contact','Contactgegevens','Telefoon en formulier','phone')+
+    listLink('vragen','Veelgestelde vragen',data.faq.length+' vragen','message'),'','flush');
+  const pending=activeChanges().length;
+  const summary=`<section class="summary"><span class="kicker">${icon('globe',16)}Website</span>
+      <h2>${pending?pending+(pending===1?' wijziging':' wijzigingen')+' in beheer':'Alles bijgewerkt'}</h2>
+      <p>${pending?'Open een onderdeel om het te bewerken. Concepten blijven privé.':'De website is bijgewerkt.'}</p>
+      ${link('publicatie',pending?'Wijzigingen bekijken':'Versies bekijken','arrow','plain reverse')}</section>`;
+  return heading('Overzicht','Beheer de inhoud van je website.',newDoc('article'))+`<div class="stats">${cards}</div>`+
+    cols(recents,shortcuts+summary);
+}
+let listPage=1;
+function listing(kind) {
+  const article=kind==='article',list=article?articles():customPages();
+  const tabs=[['all','Alles'],['published','Online'],['draft','Concepten']];
+  const filters=`<div class="filters"><div class="tabs">${tabs.map(([id,label])=>`<button data-cmd="filter:${id}" class="${id===filter?'active':''}">${label} <small>${list.filter(d=>id==='all'||d.status===id).length}</small></button>`).join('')}</div>${searchBox}</div>`;
+  const table=`<section class="panel table">${filters}<div data-rows="${kind}"></div></section>`;
+  if (article) return heading('Kennisbank','Schrijf artikelen en beheer de bijbehorende CTA’s.',newDoc('article'))+table;
+  const pages=panel('Vaste pagina’s',listLink('paginas/home','Startpagina','Volgorde, zichtbaarheid en inhoud','home')+listLink('paginas/archive','Kennisbank','Overzicht en navigatie','book'),'','flush');
+  const shared=panel('Gedeelde onderdelen',['header','mobile','footer','crov','privacy','cookies','compare'].map(id=>listLink('paginas/'+id,labels[id],'',id==='privacy'?'page':'panel')).join(''),'','flush');
+  return heading('Pagina’s','Beheer de startpagina, losse pagina’s en gedeelde onderdelen.',newDoc('page'))+
+    cols(pages+`<h2>Eigen pagina’s</h2>`+(list.length?table:panel('',hint('Nieuwe pagina’s komen hier te staan. Je kunt ze in de voettekst of via een CTA bereikbaar maken.'))),shared);
+}
+function services() {
+  const serviceRows=data.services.map((s,i)=>`<div class="service-line">
+    ${listLink('diensten/'+s.id,s.name[0],s.plans.length?s.plans.length+' pakketten · Vanaf € '+Math.min(...s.plans.map(t=>Number(t.price))):s.rate[0],'layers',pill(s.visible?'Zichtbaar':'Verborgen',!s.visible))}
+    <div class="tools">${tool('up:services:'+i,'Omhoog','up',i===0)}${tool('down:services:'+i,'Omlaag','down',i===data.services.length-1)}</div></div>`).join('');
+  return heading('Diensten','Beheer je aanbod, vergelijkingen en aanvraagknoppen.',btn('service','Nieuwe dienst','plus','primary'))+
+    cols(panel('Dienstkaarten',serviceRows,link('paginas/diensten','Sectie bewerken','edit','plain'),'flush')+
+      panel('Eigen sectie',listLink('diensten/trainingen',data.sections.trainingen.texts[0][0],'Training en praktijkoefening','book'),'','flush'),
+      panel('Contact en keuzehulp',hint('De knoppen voor elk pakket openen het contactformulier met een eigen onderwerp.')+
+      link('contact','Formulieronderwerpen','phone')+link('ctas','Alle CTA’s','pointer')));
+}
+function gallery(selecting=false) {
+  const images=[...data.uploads,...Object.keys(assets).filter(name=>name!=='gesprek-sm.webp')];
+  return `<div class="gallery">${images.map(name=>{
+    const label=name.startsWith('item-')?'Upload '+(data.uploads.indexOf(name)+1):name.split('.')[0];
+    const used=JSON.stringify([data.docs,data.sections]).split('"'+name+'"').length-1;
+    return `<button class="photo" data-cmd="${selecting?'pick':'view'}:${name}"><img src="${src(name)}" alt="${esc(label)}"><span>${esc(label)}<small>${used?used+'× gebruikt':'Vrij'}</small></span></button>`;
+  }).join('')}</div>`;
+}
+function publication() {
+  const changed=activeChanges(),drafts=data.docs.filter(d=>d.status==='draft');
+  const log=changed.filter(c=>c.detail!=='Concept').map(({label,path,detail})=>
+    `<div class="change">${icon(path?'edit':'trash',17)}${path?'<a href="#'+path+'">'+esc(label)+'</a>':esc(label)}${pill(detail,true)}</div>`).join('');
+  const job=pending();
+  const batch=snapshot.items.some(item=>item.intent!=='keep' && item.live && (item.draft || item.intent==='remove'));
+  const schedule=job?hint('Gepland voor '+new Date(job.due).toLocaleString('nl-NL',{dateStyle:'long',timeStyle:'short'})+'.')+
+    btn('cancel-job','Planning annuleren','','soft'):hint('Je slaat elk onderdeel op in de editor. Nieuwe pagina’s en artikelen blijven privé tot je ze publiceert.')+
+    (batch&&!dirty&&log?btn('publish','Klaargezette versie publiceren','publish','soft'):'')+
+    (legacyOpen?btn('import','Browserversie als concept opslaan','save','soft'):'')+
+    (changed.length?btn('revert','Alle wijzigingen terugdraaien','','plain danger'):'');
+  return heading('Versies','Bekijk openstaande wijzigingen, concepten en eerdere versies.',btn('preview','Voorbeeld','eye'))+
+    cols(panel('Wijzigingen',log||hint('Er staan geen wijzigingen klaar.'))+
+      (drafts.length?panel('Concepten',drafts.map(d=>docRow(d,true)).join(''),pill('Privé',true),'flush'):'')+
+      legacyPanel()+panel('Reservekopie',hint('Download de huidige inhoud in beide talen met de bijbehorende uploads.')+
+        btn('export','JSON exporteren','download','soft')),
+      panel(job?'Geplande publicatie':'Website',schedule+hint('Laatst gepubliceerd op '+date(live.revision)+'.')+
+        (snapshot.jobs.some(j=>j.state==='failed')?hint('Een geplande publicatie is mislukt. Controleer de inhoud en de koppelingen.'):'')+
+        (snapshot.base>1 && !job && !dirty && !changed.length?btn('restore','Vorige versie bekijken','','soft'):'')+
+        (!dirty?btn('refresh','Opnieuw laden','','plain'):'')));
+}
+function content() {
+  const section=current(), id=selected();
+  const ui=editors(data,lang);
+  const header=(name,desc='',extra='')=>heading(name,desc,extra+editLanguage());
+  if (section==='overzicht') return overview();
+  if (section==='publicatie') return publication();
+  if (section==='media') return heading('Media','Kies een foto voor een artikel of een paginasectie.',upload)+gallery();
+  if (section==='diensten') {
+    if (!id) return services();
+    if (id==='trainingen') return header('Trainingen')+ui.section('trainingen');
+    if (serviceIndex()>=0) return header(title())+ui.serviceEditor(serviceIndex(),locationParts()[2]);
+  }
+  if (section==='paginas'||section==='kennisbank') {
+    if (!id) return listing(section==='paginas'?'page':'article');
+    if (id==='home') return heading('Startpagina','Open een sectie om de inhoud aan te passen.',editLanguage())+ui.homeEditor();
+    if (id==='archive') return header('Kennisbankoverzicht')+ui.archive();
+    if (Object.hasOwn(groups,id)) return header(labels[id])+ui.section(id);
+    const i=docIndex();
+    if(i>=0 && data.docs[i].compact) {
+      showArticle(data.docs[i].id);
+      return heading(nameOf(data.docs[i]),'De volledige artikeltekst wordt opgehaald…');
+    }
+    if (i>=0) return header(section==='paginas'?'Pagina bewerken':'Artikel bewerken',
+      data.docs[i].status==='draft'?'Alleen jij ziet dit concept tot je het publiceert.':'Na opslaan zien bezoekers je wijzigingen direct.',
+      docStatus(data.docs[i]))+ui.article(i);
+  }
+  if (section==='contact') return header('Contact','Beheer de belknoppen, onderwerpen en formulierteksten.')+ui.contact();
+  if (section==='talen') return heading('Talen','Stel de standaardtaal in en controleer de vertalingen.')+ui.languages();
+  if (section==='ctas') return header('CTA-bibliotheek','Maak knoppen en blokken die je op meerdere plekken kunt gebruiken.',
+    btn('cta-new','Nieuwe CTA','plus','primary'))+ctaRows(data,lang,filter);
+  if (section==='vragen') return header('Veelgestelde vragen','Bepaal de volgorde, antwoorden en bijbehorende CTA’s.')+ui.faq();
+  return heading('Onderdeel niet gevonden')+link(section,'Terug','left');
+}
+function render(reset=false) {
+  cancelDrag();
+  ctaState=null;
+  const open=reset?[]:$$('details[open]').map(el=>$$('details').indexOf(el));
+  const top=reset?0:window.scrollY;
+  const search=reset?'':$('.canvas .search input')?.value;
+  document.title=title()+' · Verzuimproof';
+  document.body.className='admin';
+  document.body.innerHTML=sidebar()+`<div class="workspace">${topbar()}<main class="canvas">${content()}</main></div>
+    <dialog id="modal"></dialog><div class="toast" role="status" hidden></div>`;
+  if(pending()) {
+    for(const input of $$('[data-field],#upload')) input.disabled=true;
+    if(current()!=='publicatie') $('.canvas').insertAdjacentHTML('afterbegin',link('publicatie','Publicatie ingepland · Bekijk planning','publish','soft'));
+  }
+  open.forEach(i=>{if ($$('details')[i]) $$('details')[i].open=true;});
+  if(search && $('.search input')) $('.search input').value=search;
+  if(current()==='ctas') filterCtas($('.canvas'),filter);
+  else searchRows();
+  window.scrollTo(0,top);
+}
+function toast(message,error=false) {
+  clearTimeout(timer);
+  const el=$('.toast');
+  if(!el)return;
+  el.hidden=false;
+  el.classList.toggle('error',error);
+  el.textContent=message;
+  timer=setTimeout(()=>{el.hidden=true;},error?6800:2700);
+}
+function dialog(title,body,wide=false) {
+  const el=$('#modal');
+  el.className=wide?'wide':'';
+  el.setAttribute('aria-labelledby','modal-title');
+  el.innerHTML=`<div class="panel-head"><h2 id="modal-title">${esc(title)}</h2>${tool('close','Sluiten','close')}</div><div class="panel-body">${body}</div>`;
+  if (!el.open) el.showModal();
+}
+function confirmAction(cmd,title,text,label) {
+  dialog(title,hint(text)+`<div class="inline">${btn('close','Annuleren')}${btn(cmd,label,'','danger solid')}</div>`);
+}
+function mark() {
+  dirty=true;
+  if ($('.save-state')) $('.save-state').textContent='Niet opgeslagen';
+}
+function navigate(path) {
+  if (location.hash==='#'+path) render(true);
+  else location.hash=path;
+}
+function searchRows(){
+  const input=$('.search input');
+  if (!input) return;
+  const query=input.value.toLowerCase().trim();
+  const holder=$('[data-rows]');
+  if(holder) {
+    const rows=(holder.dataset.rows==='article'?articles():customPages()).filter(d=>
+      (filter==='all'||d.status===filter) && (!query||[nameOf(d),fullTitle(d,1),...d.category,d.slug].join(' ').toLowerCase().includes(query)));
+    const size=30, pages=Math.max(1,Math.ceil(rows.length/size));
+    listPage=Math.min(listPage,pages);
+    const controls=pages===1?'':`<div class="filters">${btn('list-prev','Vorige','left','soft',listPage===1?'disabled':'')}
+      <span>Pagina ${listPage} van ${pages}</span>${btn('list-next','Volgende','right','soft',listPage===pages?'disabled':'')}</div>`;
+    holder.innerHTML=(rows.slice((listPage-1)*size,listPage*size).map(d=>docRow(d)).join('')||
+      '<p class="empty">Geen resultaten gevonden.</p>')+controls;
+    return;
+  }
+  let n=0;
+  for(const el of $$('[data-search]')) {
+    el.hidden=!el.dataset.search.toLowerCase().includes(query)||(filter!=='all'&&el.dataset.status!==filter);
+    if(!el.hidden)n++;
+  }
+  if ($('.empty')) $('.empty').hidden=!!n;
+}
+function mediaPicker(path) {
+  picker=path;
+  dialog('Afbeelding kiezen',upload+gallery(true),true);
+}
+function showMedia(name) {
+  const usage=[];
+  for(const [id,s] of Object.entries(data.sections)) if(s.image===name) usage.push(link('paginas/'+id,esc(labels[id]),'page'));
+  for(const d of data.docs) if(d.image===name) usage.push(link(routeFor(d),esc(nameOf(d)),'book'));
+  dialog('Afbeelding',`<img class="large-photo" src="${src(name)}" alt="">`+hint(usage.length?'Gebruikt in':'Nog niet in gebruik')+usage.join('')+
+    (!usage.length&&data.uploads.includes(name)?btn('unlist:'+name,'Uit bibliotheek verwijderen','trash','plain danger'):''));
+}
+async function uploadImage(file) {
+  if (!file || !['image/webp','image/png','image/jpeg'].includes(file.type)) throw Error('Kies een PNG-, JPG- of WebP-afbeelding.');
+  if (file.size>12*1024*1024) throw Error('Kies een afbeelding kleiner dan 12 MB.');
+  const img=await createImageBitmap(file);
+  const canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(img.width,img.height));
+  canvas.width=Math.round(img.width*scale); canvas.height=Math.round(img.height*scale);
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  img.close();
+  const id=crypto.randomUUID(),name='item-'+id+'.webp';
+  const image=canvas.toDataURL('image/webp',0.84);
+  const response=await account('media',{mode:'upload',stock:false,id,image,width:canvas.width,height:canvas.height});
+  if(!response.uploaded || !loggedIn) throw Error('De foto is niet opgeslagen. Log opnieuw in.');
+  rememberImage(name,image);
+  snapshot.assets.unshift({name,id,bucket:'vp-images',path:'uploads/'+id+'.webp'});
+  live.work.uploads.unshift(name);
+  data.uploads.unshift(name);
+  if (picker) {set(data,picker,name);mark();}
+  picker='';
+  render(); toast('Afbeelding toegevoegd');
+}
+async function exportData(){
+  await loadArticles(data.docs.filter(d=>d.compact).map(d=>d.id));
+  const media=Object.fromEntries(data.uploads.map(name=>[name,imageUrl(name,assets)]));
+  const blob=new Blob([JSON.stringify({version:2,content:data,media},null,2)],{type:'application/json'});
+  const el=document.createElement('a');
+  el.href=URL.createObjectURL(blob); el.download='verzuimproof-inhoud.json';
+  el.click(); setTimeout(()=>URL.revokeObjectURL(el.href),5000);
+}
+function check(id,work=data) {
+  const index=usage(work);
+  for(const item of work.ctas) {
+    const uses=index.get(item.id);
+    if (!uses.some(s=>!s.ref.hidden)) continue;
+    const message=ctaError(item,uses);
+    if(message) {
+      dialog('Controleer de CTA',hint(item.name+' · '+message)+btn('cta-edit:'+item.id,'CTA bewerken','edit','primary'));
+      return false;
+    }
+  }
+  const error=validate(resolveCtas(work),id);
+  if (!error) return true;
+  dialog('Controleer de inhoud',hint(error[1])+link(error[0],'Naar dit onderdeel','arrow','primary'));
+  return false;
+}
+function preview() {
+  const doc=data.docs[docIndex()];
+  if(doc?.compact) return toast('De tekst wordt nog opgehaald.');
+  if (!check(doc?.id)) return;
+  const key=crypto.randomUUID();
+  const channel=new BroadcastChannel('vp-preview-'+key);
+  channel.onmessage=async event=>{
+    if(event.data?.type!=='ready'||!loggedIn)return;
+    const target=data.docs.find(d=>d.slug===event.data.slug && d.compact);
+    if(target) try {await loadArticles([target.id]);} catch(e) {failure(e);return;}
+    if(loggedIn) channel.postMessage({work:data,selected:doc?.id,media:Object.fromEntries(data.uploads.map(n=>[n,imageUrl(n,assets)]))});
+  };
+  setTimeout(()=>channel.close(),30*60*1000);
+  const url=new URL('/',location.href);
+  url.searchParams.set('voorbeeld',key);
+  url.searchParams.set('lang',lang?'en':'nl');
+  const id=selected();
+  if (doc) url.searchParams.set('pagina',doc.slug);
+  else if (id==='archive') url.searchParams.set('pagina','overzicht');
+  else if (['privacy','crov','cookies'].includes(id)||current()==='contact'||serviceIndex()>=0) url.searchParams.set('venster',current()==='contact'?'contact':id);
+  else if (['artikelen','diensten','werkwijze','vragen','trainingen'].includes(id)) url.hash=id;
+  else if (['vragen','diensten'].includes(current())) url.hash=current();
+  const option=locationParts()[2];
+  if (data.services[serviceIndex()]?.plans.some(plan=>plan.id===option)) url.searchParams.set('optie',option);
+  window.open(url.href,'_blank','noopener');
+}
+function newPlan(service) {
+  const id=uid();
+  const number=service.plans.length+1;
+  const name=['Pakket '+number,'Plan '+number];
+  data.topics[id]=[...name];
+  service.plans.push({id,name,tab:[...name],price:'0',period:service.plans[0]?.period||'once',vat:service.plans[0]?.vat||'excluded',unit:[...service.unit],description:['',''],points:[],
+    action:{target:'contact:'+id,label:['Bespreek dit pakket','Discuss this plan']}});
+  return id;
+}
+function newService(comparison) {
+  const service=structuredClone(base.services.find(s=>s.id==='samenwerking'));
+  service.name=['Nieuwe dienst','New service'];
+  service.description=['','']; service.points=[];
+  service.id=uid();
+  service.action={label:['Meer informatie','Learn more'],target:'info:'+service.id};
+  service.detail.description=['','']; service.detail.points=[];
+  service.detail.action={label:['Stel je vraag','Ask a question'],target:'contact:'+service.id};
+  if (comparison) {
+    service.detail=null;
+    service.note=['',''];
+    service.unit=['excl. btw','excl. VAT'];
+    newPlan(service);
+    newPlan(service);
+  }
+  data.topics[service.id]=[...service.name];
+  data.services.push(service);
+  withLibrary(data);
+  mark();
+  navigate('diensten/'+service.id);
+}
+function closeInsert(restoreFocus=false) {
+  const button=$('.block-plus[aria-expanded=true]');
+  if (!button) return;
+  button.setAttribute('aria-expanded','false');
+  document.getElementById(button.getAttribute('aria-controls')).hidden=true;
+  if (restoreFocus) button.focus({preventScroll:true});
+}
+function toggleInsert(button) {
+  const open=button.getAttribute('aria-expanded')!=='true';
+  closeInsert();
+  if (!open) return;
+  button.setAttribute('aria-expanded','true');
+  const menu=document.getElementById(button.getAttribute('aria-controls'));
+  menu.hidden=false;
+  menu.scrollIntoView({block:'nearest'});
+}
+function reorder(from,gap) {
+  const list=data.docs[docIndex()].body;
+  const to=moveBlock(list,from,gap);
+  if (to<0) return;
+  mark();
+  render();
+  const grip=$('#block-'+to+' .block-grip');
+  grip.scrollIntoView({block:'nearest'});
+  grip.focus({preventScroll:true});
+  toast('Blok verplaatst naar plek '+(to+1)+' van '+list.length);
+}
+const cancelDrag=enableBlockDrag(reorder);
+
+function addItem(path,type,position) {
+  const factory={
+    p:{type,text:['','']},h2:{type,text:['','']},blockquote:{type,text:['','']},
+    source:['','',''],point:['',''],
+    faq:{id:uid(),question:['',''],answer:['',''],source:['','',''],action:slotFor(null)}
+  };
+  const list=get(data,path);
+  const index=insertAt(list,factory[type],position);
+  mark();
+  render();
+  if (type==='faq') $$('details').at(-1).open=true;
+  const input=$('[data-field^="'+path+'.'+index+'."]');
+  input?.scrollIntoView({block:'center'});
+  input?.focus({preventScroll:true});
+}
+function references(target) {
+  const index=usage(data);
+  return data.ctas.filter(item=>item.target===target).flatMap(item=>{
+    const uses=index.get(item.id);
+    return uses.length?uses:[{place:item.name,path:'ctas.'+item.id}];
+  });
+}
+let ctaState=null;
+function filterCtas(root,kind) {
+  const list=root.querySelector('.cta-list');
+  if (!list) return;
+  const query=list.querySelector('[data-cta-query]').value.trim().toLowerCase();
+  let matched=0;
+  for (const row of list.querySelectorAll('[data-cta-search]')) {
+    const visible=kind==='all'||kind===row.dataset.kind||(kind==='free'&&row.dataset.uses==='0');
+    row.hidden=!visible||!row.dataset.ctaSearch.toLowerCase().includes(query);
+    if(!row.hidden) matched++;
+  }
+  for(const tab of list.querySelectorAll('[data-cmd^="cta-filter:"]')) {
+    const active=tab.dataset.cmd==='cta-filter:'+kind;
+    tab.classList.toggle('active',active);
+    tab.setAttribute('aria-pressed',String(active));
+  }
+  list.querySelector('.cta-empty').hidden=matched>0;
+}
+function chooseCta(path,position) {
+  const slot=placements(data).find(s=>s.path===path);
+  ctaState={path,slot,position,filter:'all'};
+  dialog('CTA kiezen',ctaRows(data,lang,'all',ctaState),true);
+  $('#modal [data-cta-query]').focus({preventScroll:true});
+}
+function showCtaForm() {
+  const el=$('#modal');
+  const top=el.scrollTop;
+  dialog(ctaState.editing?'CTA bewerken':'Nieuwe CTA',ctaForm(data,ctaState),true);
+  el.scrollTop=top;
+}
+function editCta(path,item,copy=false,position) {
+  const editing=!!item&&!copy;
+  const slot=placements(data).find(s=>s.path===path);
+  const uses=editing?usage(data).get(item.id):[];
+  const draft=item?structuredClone(item):{
+    id:uid(),name:'',type:slot?.buttonOnly?'link':'cta',phone:true,
+    label:['',''],question:['',''],explanation:['',''],target:'',url:''
+  };
+  if (copy) {
+    draft.question??=['',''];
+    draft.explanation??=['',''];
+    draft.phone??=true;
+    draft.name+=' (kopie)';
+    draft.id=uid();
+  }
+  ctaState={draft,path,slot,position,editing,uses,lang:item?lang:0};
+  showCtaForm();
+  $('#modal').scrollTop=0;
+}
+function finishCta(message,path,id) {
+  ctaState=null;
+  mark();
+  if (current()==='ctas' && id) {
+    filter='all';
+    $('[data-cta-query]').value='';
+  }
+  render();
+  const target=path?$('[data-slot="'+path+'"]'):id?$('#cta-'+id):null;
+  if(target) {
+    target.scrollIntoView({block:'nearest'});
+    target.querySelector('button')?.focus({preventScroll:true});
+  }
+  toast(message);
+}
+function submitCta() {
+  const {draft,editing,path,uses}=ctaState;
+  const error=ctaError(draft,uses);
+  if (error) {
+    if(ctaState.lang===1 && error.includes('Nederlandse')) {
+      ctaState.lang=0;
+      showCtaForm();
+    }
+    $('.cta-error').textContent=error;
+    return;
+  }
+  const item={...draft,name:draft.name.trim()||(draft.type==='cta'?draft.question[0]:draft.label[0]).trim()};
+  if(item.target!=='external') delete item.url;
+  if(item.type==='link') {
+    delete item.question;delete item.explanation;delete item.phone;
+  }
+  // Match the English fallback advertised by the CTA editor when creating a button.
+  for(const field of ['label','question','explanation']) {
+    if(item[field] && !item[field][1].trim()) item[field]=[item[field][0],item[field][0]];
+  }
+  const local=structuredClone(data);
+  const target=connect(local,path,item,ctaState.position);
+  if(editing) local.ctas[local.ctas.findIndex(entry=>entry.id===item.id)]=item;
+  else local.ctas.push(item);
+  return saveItem('ctas/'+item.id,'save',{local,message:editing?'CTA opgeslagen op alle gekoppelde plekken':
+    path?'CTA opgeslagen · Sla dit onderdeel op om de koppeling te bewaren':'CTA opgeslagen in de bibliotheek'}).then(ok=>{
+      if(!ok) return;
+      const element=target?$('[data-slot="'+target+'"]'):$('#cta-'+item.id);
+      element?.scrollIntoView({block:'nearest'});
+      element?.querySelector('button')?.focus({preventScroll:true});
+    });
+}
+function ctaCommand(cmd,arg,position) {
+  if (cmd==='cta-choose') return chooseCta(arg,position);
+  if (cmd==='cta-new') return editCta(arg,null,false,position);
+  if (cmd==='cta-clear') return finishCta('Losgekoppeld. De CTA blijft in de bibliotheek.',connect(data,arg,null));
+  if (cmd==='cta-filter') {
+    if ($('#modal').open) {
+      ctaState.filter=arg;
+      filterCtas($('#modal'),arg);
+    } else {
+      filter=arg;
+      filterCtas($('.canvas'),arg);
+    }
+    return;
+  }
+  if (cmd==='cta-type'||cmd==='cta-lang') {
+    if(cmd==='cta-type') ctaState.draft.type=arg;
+    else ctaState.lang=Number(arg);
+    return showCtaForm();
+  }
+  const item=data.ctas.find(c=>c.id===arg);
+  if (!item) throw Error('De CTA is niet meer beschikbaar.');
+  if (cmd==='cta-pick') return finishCta('CTA gekoppeld',connect(data,ctaState.path,item,ctaState.position));
+  if (cmd==='cta-edit'||cmd==='cta-copy') return editCta('',item,cmd==='cta-copy');
+  const uses=usage(data).get(item.id);
+  if (cmd==='cta-uses') return dialog(item.name,usesList(uses)+btn('cta-edit:'+item.id,'CTA bewerken','edit','soft'));
+  if (uses.length) return dialog('Deze CTA is nog gekoppeld',
+    hint('Vervang of verwijder de CTA eerst op de volgende plekken. Ook verborgen koppelingen tellen mee.')+usesList(uses));
+  if (cmd==='cta-delete') return confirmAction('cta-erase:'+item.id,'CTA verwijderen?',item.name,'Verwijderen');
+  if (cmd==='cta-erase') {
+    return saveItem('ctas/'+item.id,'save',{local:{...data,ctas:data.ctas.filter(c=>c.id!==item.id)},message:'CTA verwijderd'});
+  }
+}
+function updateCta(el,value) {
+  set(ctaState,el.dataset.field,value);
+  if(el.dataset.field==='draft.target') $('#modal .external').hidden=value!=='external';
+  $('#cta-example').innerHTML=previewCard(ctaState.draft,ctaState.lang);
+  $('.cta-error').textContent='';
+}
+
+
+function execute(command) {
+  if(busy) return;
+  const [cmd,arg,num,position]=command.split(':');
+  if(pending() && !['menu','lang','preview','cancel-job','unschedule','close','leave','logout','refresh','export','filter','scroll'].includes(cmd))
+    return dialog('Publicatie ingepland',hint('Annuleer eerst de planning om deze versie te bewerken.')+link('publicatie','Bekijk planning','arrow','primary'));
+  if (cmd.startsWith('cta-')) return ctaCommand(cmd,arg,num===undefined?undefined:Number(num));
+  if (cmd==='menu') {
+    const open=document.body.classList.toggle('drawer');
+    $('.workspace').inert=open;
+    $(open?'.logo-row button':'.crumbs button').focus();
+    return;
+  }
+  if (cmd==='logout') {
+    if(signOut) return;
+    if (dirty) return confirmAction('leave','Uitloggen?','Niet-opgeslagen wijzigingen gaan verloren.','Uitloggen');
+    return execute('leave');
+  }
+  if (cmd==='leave') {
+    clearInterval(sessionCheck);
+    signOut=true;
+    clearImages();
+    account('logout').then(()=>{ window.location.replace('/admin/'); })
+      .catch(()=>{signOut=false;login('Uitloggen kon niet worden bevestigd. Probeer het opnieuw.');});
+    loggedIn=false;
+    dirty=false;
+    document.body.className='';
+    history.replaceState(null,'',location.pathname+location.search);
+    document.body.replaceChildren(); return;
+  }
+  if (cmd==='close') {ctaState=null;picker=''; $('#modal').close(); return;}
+  if (cmd==='lang') {lang=Number(arg);render();return;}
+  if(cmd==='list-prev'||cmd==='list-next') {listPage=Math.max(1,listPage+(cmd==='list-next'?1:-1));searchRows();$('.search input')?.focus();return;}
+  if (cmd==='filter') {listPage=1;filter=arg;render();return;}
+  if (cmd==='preview') return preview();
+  if (cmd==='export') return exportData().catch(failure);
+  if (cmd==='template') {
+    const doc=data.docs[docIndex()];
+    if (doc.body.length!==1 || doc.body[0].text?.some(t=>t.trim())) return toast('Je hebt al inhoud. Gebruik het plusje tussen de blokken om iets toe te voegen.');
+    const text=()=>({type:'p',text:['','']});
+    const h=(nl,en)=>({type:'h2',text:[nl,en]});
+    doc.body=arg==='guide' ? [
+      text(),h('Waar begin je?','Where do you start?'),text(),
+      templateCta(data,'guide'),
+      h('Wat is de volgende stap?','What is the next step?'),text()
+    ]:[
+      h('De situatie','The situation'),text(),{type:'blockquote',text:['','']},
+      h('Zo pak je het aan','How to approach it'),text(),
+      templateCta(data,'case'),
+      h('Wat levert het op?','What is the outcome?'),text()
+    ];
+    mark();render();return;
+  }
+  if (cmd==='scroll') return $('#part-'+arg).scrollIntoView({block:'start'});
+  if(cmd==='restore') return dialog('Vorige publicatie terughalen?',
+    hint('De vorige versie wordt als concept klaargezet. Controleer het voorbeeld en de verschillen voordat je publiceert.')+
+    btn('prepare-restore','Als concept klaarzetten','','primary'));
+  if(cmd==='prepare-restore') return persist('restore');
+  if(cmd==='refresh') return persist('read');
+  if(cmd==='save') return canSave()?saveItem():undefined;
+  if(cmd==='publish-item') return saveItem(editorRoute(),'publish');
+  if(cmd==='offline') return confirmAction('confirm-offline','Offline halen?',
+    'Dit onderdeel verdwijnt direct van de website. Je tekst blijft bewaard als concept.','Offline halen');
+  if(cmd==='confirm-offline') return saveItem(editorRoute(),'offline');
+  if(cmd==='plan-item') return dialog('Publicatie inplannen',
+    `<label class="field"><span>Datum en tijd op dit apparaat</span><input type="datetime-local" id="due" required></label>`+
+    hint('Alleen dit onderdeel wordt ingepland. Tot die tijd kun je de planning bij Versies annuleren om verder te werken.')+
+    btn('schedule-item','Inplannen','publish','primary'));
+  if(cmd==='schedule-item') {
+    const time=Date.parse($('#due').value);
+    if(!(time>Date.now())) throw Error('Kies een datum en tijd in de toekomst.');
+    return saveItem(editorRoute(),'publish',{due:new Date(time).toISOString()});
+  }
+  if(cmd==='import') return persist('save');
+  if(cmd==='publish') return dialog('Versie publiceren?',hint('Hiermee zet je alle klaargezette wijzigingen online. Nieuwe pagina’s en artikelen met de status Concept blijven privé.')+
+    `<div class="inline">${btn('close','Annuleren')}${btn('confirm-publish','Publiceren','publish','primary')}</div>`);
+  if(cmd==='confirm-publish') return persist('publish',{request:crypto.randomUUID()});
+  if(cmd==='cancel-job') return confirmAction('unschedule','Planning annuleren?','De geplande inhoud komt terug als bewerkbaar concept.','Planning annuleren');
+  if(cmd==='unschedule') return persist('cancel',{id:pending().id});
+  if(cmd==='legacy') {
+    const row=legacyVersions().find(r=>r.key===arg);
+    if(!row?.work) throw Error('De lokale versie kon niet worden geopend.');
+    if(snapshot.items.some(i=>i.live?.compact)) return loadArticles(live.work.docs.filter(d=>d.compact).map(d=>d.id)).then(()=>execute(command)).catch(failure);
+    return dialog(row.title,hint('Verschillen met de publicatie in Supabase')+
+      (row.differences.map(c=>hint(c.label+' · '+c.detail)).join('')||hint('Geen verschillen gevonden.'))+
+      hint('Bij het openen vervang je de niet-opgeslagen wijzigingen op dit scherm. De versie in de browser blijft bewaard.')+
+      btn('open-legacy:'+arg,'Openen als concept','edit','primary'));
+  }
+  if(cmd==='open-legacy') {
+    const row=legacyVersions().find(r=>r.key===arg);
+    data=row.work;
+    legacyOpen=true;
+    mark();render();return;
+  }
+  if(cmd==='revert') return confirmAction('undo','Alle wijzigingen terugdraaien?','Je gaat terug naar de laatst gepubliceerde inhoud. Ook nieuw aangemaakte concepten vervallen.','Terugdraaien');
+  if(cmd==='undo') return persist('discard');
+  if(cmd==='duplicate') {
+    if(data.docs[arg].compact) {
+      const source=data.docs[arg].id;
+      return loadArticles([source]).then(()=>execute('duplicate:'+data.docs.findIndex(d=>d.id===source))).catch(failure);
+    }
+    const copy=duplicateDocument(data.docs[arg],data.docs);
+    return saveItem(routeFor(copy),'save',{local:{...data,docs:[copy,...data.docs]},
+      copyKey:copy.kind+'.'+copy.id,message:'Kopie opgeslagen als privéconcept'});
+  }
+  if(cmd==='new') {
+    const d=createDocument(arg);
+    d.contact=slotFor(null);
+    data.docs.unshift(d);
+    mark();
+    lang=0; navigate(routeFor(d)); return;
+  }
+  if (cmd==='service') return dialog('Nieuwe dienst',hint('Kies de indeling voor het dienstvenster.')+
+    btn('create:single','Enkele dienst','page')+btn('create:plans','Pakketten vergelijken','layers'));
+  if (cmd==='create') return newService(arg==='plans');
+  if (cmd==='plan') {
+    const s=data.services[arg];
+    const id=newPlan(s);
+    withLibrary(data);
+    mark();
+    navigate('diensten/'+s.id+'/'+id); return;
+  }
+  if (cmd==='deletePlan'||cmd==='erasePlan') {
+    const s=data.services[arg],plan=s.plans[num];
+    if (s.plans.length<2) return;
+    const used=references('info:'+plan.id);
+    if (used.length) return dialog('Nog in gebruik',hint('Wijzig eerst de CTA bij '+used[0].place+'.')+link('ctas','Bekijk CTA’s','pointer'));
+    if (cmd==='deletePlan') return confirmAction('erasePlan:'+arg+':'+num,'Pakket verwijderen?',plan.name[0],'Verwijderen');
+    s.plans.splice(Number(num),1);
+    if (plan.id.startsWith('item-')&&!references('contact:'+plan.id).length) delete data.topics[plan.id];
+    mark();
+    navigate('diensten/'+s.id);return;
+  }
+  if (cmd==='delete'||cmd==='deleteService') {
+    const doc=cmd==='delete';
+    const item=doc?data.docs[arg]:data.services[arg];
+    const used=references((doc?'doc:':'info:')+item.id).filter(r=>r.path.split('.').slice(0,2).join('.')!==(doc?'docs.':'services.')+arg);
+    if(!doc) for(const plan of item.plans) used.push(...references('info:'+plan.id));
+    if (used.length) return dialog('Nog in gebruik',hint('Wijzig eerst de CTA bij '+used[0].place+'.')+link('ctas','Bekijk CTA’s','pointer'));
+    const own=data.ctas.filter(c=>c.target===(doc?'doc:':'info:')+item.id);
+    const detail=own.length?' De bijbehorende CTA naar dit onderdeel wordt ook verwijderd.':'';
+    return confirmAction('erase:'+(doc?'docs':'services')+':'+arg,'Verwijderen?',(doc?nameOf(item):item.name[0])+detail,'Verwijderen');
+  }
+  if (cmd==='erase') {
+    const item=data[arg][num];
+    if(arg==='services'&&serviceTypes[item.id]) return;
+    const route=arg==='docs'?routeFor(item):'diensten/'+item.id;
+    const local=structuredClone(data);
+    local[arg].splice(Number(num),1);
+    local.ctas=local.ctas.filter(c=>c.target!==(arg==='docs'?'doc:':'info:')+item.id);
+    if(arg==='services') {
+      for(const {id} of [item,...item.plans]) {
+        if(!local.ctas.some(c=>c.target==='contact:'+id)) delete local.topics[id];
+      }
+    }
+    const goTo=route.split('/')[0];
+    const key=(arg==='docs'?item.kind:'service')+'.'+item.id;
+    if(!snapshot.items.some(row=>row.key===key)) {
+      data=local;
+      dirty=activeChanges(assemble(snapshot),data).length>0;
+      return navigate(goTo);
+    }
+    return saveItem(route,'save',{local,goTo,message:'Verwijderd'});
+  }
+  if (cmd==='choose') return mediaPicker(arg);
+  if (cmd==='view') return showMedia(arg);
+  if (cmd==='pick'||cmd==='unlist') {
+    if (cmd==='pick') set(data,picker,arg);
+    else return saveItem('media','save',{local:{...data,uploads:data.uploads.filter(name=>name!==arg)},message:'Foto uit de bibliotheek verwijderd'});
+    picker=''; mark();render();return;
+  }
+  if(cmd==='add') return addItem(arg,num,position===undefined?undefined:Number(position));
+  if(cmd==='remove') {
+    const linked=get(data,arg)[num].ctaId;
+    return confirmAction('removeNow:'+arg+':'+num,linked?'CTA uit de tekst verwijderen?':'Onderdeel verwijderen?',
+      linked?'De CTA blijft in de bibliotheek en op alle andere plekken staan.':'Dit onderdeel verdwijnt uit de huidige versie.','Verwijderen');
+  }
+  if(['up','down','copy','removeNow'].includes(cmd)) {
+    const list=get(data,arg),i=Number(num);
+    if (cmd==='removeNow') list.splice(i,1);
+    else if (cmd==='copy') {
+      const clone=structuredClone(list[i]);
+      if(clone.blockId) delete clone.blockId;
+      if(arg==='faq') clone.id=uid();
+      list.splice(i+1,0,clone);
+    }
+    else if(arg.endsWith('.body')) return reorder(i,cmd==='up'?i-1:i+2);
+    else list.splice(i+(cmd==='up'?-1:1),0,list.splice(i,1)[0]);
+    mark();render();
+  }
+}
+function problemTarget(key='') {
+  const [kind,id]=key.split('.');
+  const item=data.docs.find(d=>d.id===id);
+  if(['article','page'].includes(kind)&&item) return [nameOf(item),routeFor(item)];
+  if(kind==='service') return [data.services.find(s=>s.id===id)?.name[0]||'Dienst','diensten/'+id];
+  if(kind==='cta') return [data.ctas.find(c=>c.id===id)?.name||'CTA','ctas'];
+  if(kind==='faq') return ['Veelgestelde vragen','vragen'];
+  if(kind==='topic'||id==='contact') return ['Contactformulier','contact'];
+  if(kind==='site') return ['Contactgegevens','contact'];
+  if(kind==='category') return ['Categorieën in de kennisbank','kennisbank'];
+  const name={main:'header',services:'diensten',method:'werkwijze',training:'trainingen',
+    library:kind==='page'?'archive':'artikelen',faq:'vragen'}[id]||id;
+  if(Object.hasOwn(labels,name)) return [labels[name],name==='trainingen'?'diensten/trainingen':'paginas/'+name];
+}
+function failure(e) {
+  const message=e.message||'Dit is niet gelukt.';
+  if(loggedIn && ['cms.review_changed','cms.version_conflict'].includes(e.code))
+    return dialog('Er is een nieuwere versie',hint(message)+btn('export','Mijn werk exporteren','download','primary')+btn('close','Terug','','soft'));
+  const target=loggedIn&&e.key&&problemTarget(e.key);
+  if(target) {
+    const language={nl:'Nederlands',en:'Engels'}[e.language];
+    return dialog('Controleer de inhoud',hint(target[0]+(language?' · '+language:''))+hint(message)+
+      link(target[1],'Naar dit onderdeel','arrow','primary'));
+  }
+  if ($('#modal')?.open) dialog('Controleer de wijziging',hint(message)+btn('close','Sluiten'));
+  else toast(message,true);
+}
+document.addEventListener('submit',async event=>{
+  if (event.target.id==='cta-form') {
+    event.preventDefault();
+    try {submitCta();} catch (error) {failure(error);}
+    return;
+  }
+  if(event.target.id!=='login')return;
+  event.preventDefault();
+  const form=event.target;
+  const {email,password}=form.elements;
+  const submit=form.querySelector('button[type=submit]');
+  if(submit.disabled) return;
+  const message=form.querySelector('.login-error');
+  message.hidden=true;
+  submit.disabled=true;
+  form.setAttribute('aria-busy','true');
+  try {
+    const result=await account('login',{email:email.value,password:password.value});
+    if(result.authenticated) await enter(true);
+    else throw Error('Inloggen is niet gelukt.');
+  } catch(error) {
+    message.textContent=error.message;
+    message.hidden=false;
+    password.focus();
+  } finally {
+    submit.disabled=false;
+    form.removeAttribute('aria-busy');
+  }
+});
+document.addEventListener('click',event=>{
+  if(!loggedIn) return;
+  const plus=event.target.closest('.block-plus');
+  if (plus) return toggleInsert(plus);
+  closeInsert();
+  const button=event.target.closest('[data-cmd]');
+  if (button) {
+    try {execute(button.dataset.cmd);} catch(error){failure(error);}
+  }
+  const a=event.target.closest('a[href^="#"]');
+  if (a) {
+    if($('#modal')?.open) $('#modal').close();
+    if(document.body.classList.contains('drawer')) execute('menu');
+  }
+});
+function update(event) {
+  const el=event.target;
+  const path=el.dataset?.field;
+  if(!loggedIn||!path) return;
+  const value=el.type==='checkbox'?el.checked!==el.hasAttribute('data-invert'):el.value;
+  if (path.startsWith('draft.')) return updateCta(el,value);
+  if(get(data,path)===value)return;
+  if (/^docs\.\d+\.date$/.test(path)) data.docs[docIndex()].time='';
+  if (/^docs\.\d+\.title\.0$/.test(path)) {
+    const d=data.docs[docIndex()];
+    if(!d.slug || (d.status==='draft' && d.slug===slugify(d.title[0]))) {
+      d.slug=slugify(value);
+      $('[data-field="docs.'+docIndex()+'.slug"]').value=d.slug;
+    }
+  }
+  if (/^services\.\d+\.name\.[01]$/.test(path)) {
+    const s=data.services[serviceIndex()];
+    if(data.topics[s.id]?.[lang]===s.name[lang]) {
+      data.topics[s.id][lang]=value;
+      edited.set('topics.'+s.id,editorRoute());
+    }
+  }
+  if (/^services\.\d+\.plans\.\d+\.name\.[01]$/.test(path)) {
+    const plan=data.services[serviceIndex()].plans[path.split('.')[3]];
+    if (data.topics[plan.id]?.[lang]===plan.name[lang]) {
+      data.topics[plan.id][lang]=value;
+      edited.set('topics.'+plan.id,editorRoute());
+    }
+    if (plan.tab[lang]===plan.name[lang]) {
+      plan.tab[lang]=value;
+      $('[data-field="'+path.replace('.name.','.tab.')+'"]').value=value;
+    }
+  }
+  if(path.startsWith('sections.')) edited.set(path,editorRoute());
+  if(path.startsWith('topics.')) edited.set(path.split('.').slice(0,2).join('.'),editorRoute());
+  set(data,path,value);
+  mark();
+}
+document.addEventListener('input',event=>{
+  if (event.target.hasAttribute('data-cta-query')) {
+    const modal=event.target.closest('dialog');
+    filterCtas(modal||$('.canvas'),modal?ctaState.filter:filter);
+  } else if (event.target.matches('.search input')) {listPage=1;searchRows();} else update(event);
+});
+document.addEventListener('change',event=>{
+  if (event.target.id==='upload') uploadImage(event.target.files[0]).catch(failure);
+  else update(event);
+});
+document.addEventListener('keydown',event=>{
+  if(!loggedIn)return;
+  if(event.key==='Escape') {
+    closeInsert(true);
+    if(document.body.classList.contains('drawer')) execute('menu');
+  }
+  if((event.ctrlKey||event.metaKey)&&event.key==='s'){
+    event.preventDefault();
+    try {if ($('#cta-form')) submitCta(); else if(!$('#modal').open) execute('save');} catch(error){failure(error);}
+  }
+});
+window.addEventListener('hashchange',()=>{if(loggedIn){listPage=1;filter='all';picker='';render(true);}});
+window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=true;}});
+window.addEventListener('resize',()=>{
+  if (window.innerWidth>1000&&document.body.classList.contains('drawer')) execute('menu');
+});
+document.addEventListener('close',()=>{picker='';},true);
+window.addEventListener('pageshow',event=>{ if(event.persisted) verifySession(); });
+document.addEventListener('visibilitychange',()=>{if(loggedIn && !document.hidden) verifySession();});
+verifySession();

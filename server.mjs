@@ -1,3 +1,6 @@
+import {isCanonicalPath} from './src/cms/routes.js';
+import {adminApi,project,apikey} from './api/admin.mjs';
+import {makeWorkspace} from './cms.mjs';
 import {createServer} from 'node:http';
 import {networkInterfaces} from 'node:os';
 import {readFile,lstat} from 'node:fs/promises';
@@ -5,6 +8,8 @@ import {extname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {readArticles,renderPages} from './articles.mjs';
 
+const handleAdmin=adminApi({preview:true});
+const defaultPort=4174;
 const dev = process.argv.includes('--dev');
 const root = new URL(dev?'./src/':'./dist/', import.meta.url);
 const rules = JSON.parse(await readFile(new URL('./vercel.json',import.meta.url),'utf8')).headers;
@@ -12,17 +17,34 @@ const headers = Object.fromEntries(rules[0].headers.map(({key,value})=>[key,valu
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml'};
 const pages = new Set(dev ? ['/index.html','/style.css','/app.js'] : ['/index.html','/robots.txt']);
 const notFound = response => response.writeHead(404).end('Pagina niet gevonden.');
-export const serve = async (request, response) => {
+export const serve = async (request, response, {connected=false}={}) => {
   const page = request.url.split('?')[0];
-  const route = page === '/' ? '/index.html' : page;
+  if (page==='/api/admin') return handleAdmin(request,response);
+  const admin = ['/admin','/admin/','/admin/index.html'].includes(page);
+  const adminShell=admin || (['/','/index.html'].includes(page) && new URLSearchParams(request.url.split('?')[1]||'').has('admin'));
+  const web=connected&&!adminShell && !page.startsWith('/assets/') && !page.startsWith('/api/') &&
+    (page==='/index.html'||isCanonicalPath(page)||/^\/artikelen\/[a-z0-9-]+\.html$/.test(page));
+  const responseHeaders=adminShell||web?{...headers,
+    'Content-Security-Policy':headers['Content-Security-Policy'].replace("connect-src 'self'","connect-src 'self' "+project).replace("img-src 'self' data:","img-src 'self' data: blob:"),
+    'Referrer-Policy':'no-referrer'}:headers;
+  const route = admin ? '/admin/index.html' : web || page === '/' ? '/index.html' : page;
   if (!['GET','HEAD'].includes(request.method)) return response.writeHead(405).end();
   // Een nieuwe build vervangt dist en geeft gewijzigde bestanden een nieuwe naam.
   const asset = /^\/assets\/[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(route) && Object.hasOwn(types,extname(route));
   const article = /^\/artikelen\/[a-z0-9-]+\.html$/.test(route);
-  if (!pages.has(route) && !asset && !article) return notFound(response);
+  if (!admin && !pages.has(route) && !asset && !article) return notFound(response);
   try {
     let data;
-    if (dev && (article || route === '/index.html')) {
+    if (dev && (admin || route === '/app.js' || (asset && /\.(js|css)$/.test(route)))) {
+      const modules = new Map();
+      const {html,script} = await makeWorkspace((name,source) => {
+        modules.set('/assets/'+name,source);
+        return 'assets/'+name;
+      });
+      const source = admin ? html : route === '/app.js' ? script : modules.get(route);
+      if (!source) return notFound(response);
+      data = Buffer.from(source);
+    } else if (dev && (article || route === '/index.html')) {
       const template = await readFile(new URL('index.html',root),'utf8');
       const page = renderPages(template, await readArticles()).get(route.slice(1));
       if (!page) return notFound(response);
@@ -32,10 +54,15 @@ export const serve = async (request, response) => {
       if (!(await lstat(file)).isFile()) return notFound(response);
       data = await readFile(file);
     }
+    if(web) {
+      const marker='<meta name="vp-site" data-mode="browser" data-project="'+project+'" data-apikey="'+apikey+'">';
+      data=Buffer.from(data.toString('utf8').replace('</head>',marker+'</head>')
+        .replaceAll(/(srcset|href|src)="(assets\/|app\.js|style\.css)/g,'$1="/$2'));
+    }
     response.writeHead(200, {
       'Content-Type':types[extname(route)] || 'application/octet-stream',
       'Content-Length':data.length,
-      ...headers,
+      ...responseHeaders,
       'Cache-Control': dev ? 'no-store' : asset ? 'public, max-age=31536000, immutable' : 'no-cache'
     });
     response.end(request.method === 'HEAD' ? undefined : data);
@@ -51,8 +78,10 @@ export function lanHost(interfaces=networkInterfaces()) {
   if (addresses.length !== 1) throw Error('Geen uniek lokaal adres gevonden. Controleer je netwerkverbinding.');
   return addresses[0].address;
 }
-export async function start(port=4173,host='127.0.0.1') {
-  const server = createServer(serve);
+export async function start(port=defaultPort,host='127.0.0.1') {
+  // The public site and the dashboard use the same project even on a fallback port.
+  const options={connected:process.env.VP_SITE!=='static'};
+  const server = createServer((request,response)=>serve(request,response,options));
   await new Promise((resolve,reject) => {
     server.once('error',reject);
     server.listen(port,host,resolve);
@@ -64,7 +93,7 @@ export async function start(port=4173,host='127.0.0.1') {
 if (typeof process !== 'undefined' && process.argv[1] && fileURLToPath(import.meta.url) === fileURLToPath(pathToFileURL(process.argv[1]))) {
   try {
     const host = dev && process.argv.includes('--lan') ? lanHost() : '127.0.0.1';
-    await start(Number(process.env.PORT || 4173),host);
+    await start(Number(process.env.PORT || defaultPort),host);
   } catch (err) {
     console.error('De lokale server kon niet starten.', err.message);
     process.exitCode = 1;

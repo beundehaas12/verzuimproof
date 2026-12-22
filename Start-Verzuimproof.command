@@ -12,7 +12,7 @@ node build.mjs
 node --input-type=module <<'NODE'
 import {start} from './server.mjs';
 import {execFile} from 'node:child_process';
-const {server,url} = await start(4173).catch(error=>{
+const {server,url} = await start().catch(error=>{
   if (error.code === 'EADDRINUSE') return start(0);
   throw error;
 });

@@ -1,9 +1,27 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {serve,lanHost} from '../server.mjs';
-import {readFile, readdir, writeFile, unlink} from 'node:fs/promises';
+import {readFile, readdir, writeFile, unlink, rm} from 'node:fs/promises';
 import {createHash, randomUUID} from 'node:crypto';
-import {publicOrigin} from '../build.mjs';
+import {topics} from '../src/cms/labels.js';
+import {build,publicOrigin} from '../build.mjs';
+
+test('De Vercel-build laat zowel de homepage als oude artikeladressen door de server afhandelen',async t=>{
+  const output='.build-server-'+randomUUID();
+  t.after(()=>rm(output,{recursive:true,force:true}));
+  const env={VP_SITE:'server',VERCEL_ENV:'production',VERCEL_PROJECT_PRODUCTION_URL:'site.example.org'};
+  await build({env,output});
+  const files=await readdir(output);
+  assert.ok(!files.includes('index.html') && !files.includes('artikelen'));
+  const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
+  const name=config.functions['api/page.mjs'].includeFiles.replace(/^dist\//,'');
+  const shell=await readFile(output+'/'+name,'utf8');
+  assert.match(shell,/name="vp-site" data-mode="server"/);
+  assert.match(shell,/href="https:\/\/site\.example\.org\/"/);
+  assert.ok(config.rewrites.some(rule=>rule.source==='/' && rule.destination==='/api/page?route=/'));
+  assert.ok(config.rewrites.some(rule=>rule.source.startsWith('/artikelen/') && rule.destination.includes('pagina=:slug')));
+  assert.ok((await readdir(output+'/admin')).includes('index.html'));
+});
 
 async function request(url,method='GET'){
   const output={};
@@ -107,7 +125,8 @@ test('Oude themalinks tonen dezelfde Rust-pagina zonder themakiezer',async()=>{
   assert.doesNotMatch(html,/beeldmerk/);
   assert.doesNotMatch(html,/data-(default-)?theme|data-choice|theme-switch|theme-picker|studio|horizon/i);
   const files=await readdir(new URL('../dist/assets/',import.meta.url));
-  assert.deepEqual(files.filter(name=>name.endsWith('.js')).map(name=>name.split('.')[0]),['app']);
+  const publicScripts=[...html.matchAll(/<script[^>]+src="assets\/([^."]+)/g)].map(match=>match[1]);
+  assert.deepEqual(publicScripts,['app']);
   assert.doesNotMatch(files.join(' '),/studio|horizon|duinen|overleg|ondernemer|outfit|newsreader\./);
 });
 
@@ -234,7 +253,7 @@ test('Contact met vast onderwerp, herkomst, validatie en lokale bevestiging',asy
   assert.doesNotMatch(html,/\bdemo|<select/i);
   assert.match(form,/id="subject".*?type="hidden" name="topic".*?type="hidden" name="source".*?name="name"/s);
   for (const [,topic] of html.matchAll(/data-contact="([^"]*)"/g)) {
-    assert.ok(topic && js.includes('  '+topic+': ['),topic);
+    assert.ok(topic && Object.hasOwn(topics,topic),topic);
   }
   for (const field of ['name','email','phone','channel']) {
     assert.ok(form.includes('aria-describedby="'+field+'-error"'));

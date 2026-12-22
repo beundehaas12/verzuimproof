@@ -1,8 +1,24 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm run build",
+  "buildCommand": "VP_SITE=server npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/page.mjs": {"includeFiles":"dist/site-shell.html"}
+  },
+  "rewrites": [
+    {"source":"/sitemap.xml","destination":"/api/site?requested=sitemap"},
+    {"source":"/","destination":"/api/page?route=/"},
+    {"source":"/index.html","destination":"/api/page?route=/"},
+    {"source":"/artikelen/:slug([a-z0-9-]+).html","destination":"/api/page?route=/&pagina=:slug"},
+    {"source":"/admin","destination":"/admin/index.html"},
+    {"source":"/admin/","destination":"/admin/index.html"},
+    {"source":"/kennisbank","destination":"/api/page?route=/kennisbank/"},
+    {"source":"/kennisbank/:path+","destination":"/api/page?route=/kennisbank/:path/"},
+    {"source":"/en","destination":"/api/page?route=/en/"},
+    {"source":"/en/:path+","destination":"/api/page?route=/en/:path/"},
+    {"source":"/:slug([a-z0-9-]+)","destination":"/api/page?route=/:slug/"}
+  ],
   "headers": [
     {
       "source": "/(.*)",

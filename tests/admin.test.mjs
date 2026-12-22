@@ -1,0 +1,169 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,readdir} from 'node:fs/promises';
+import {serve} from '../server.mjs';
+import {makeWorkspace} from '../cms.mjs';
+import {readArticles,renderPages} from '../articles.mjs';
+import * as repository from '../src/cms/repository.js';
+
+const files=await readdir(new URL('../dist/assets/',import.meta.url));
+const fileFor=name=>files.find(file=>file.startsWith(name+'.')&&file.endsWith('.js'));
+const content=await import('../dist/assets/'+fileFor('content'));
+const seed=(await import('../dist/assets/'+fileFor('seed'))).default;
+async function get(path) {
+  let body;
+  await serve({url:path,method:'GET'},{
+    writeHead(status){assert.equal(status,200,path);return this;},
+    end(data){body=data.toString();}
+  });
+  return body;
+}
+
+test('Beheer werkt op alle lokale instaproutes en laadt alleen eigen modules',async()=>{
+  const shell=await get('/admin');
+  assert.equal(await get('/admin/'),shell);
+  assert.equal(await get('/admin/index.html'),shell);
+  assert.match(shell,/noindex,nofollow/);
+  assert.ok(shell.includes('/assets/'+fileFor('admin')));
+  for (const [,url] of shell.matchAll(/(?:src|href)="([^"]+)"/g)) await get(url);
+  for(const name of files.filter(file=>file.endsWith('.js'))) {
+    const source=await get('/assets/'+name);
+    for(const [,dependency] of source.matchAll(/from '\.\/([^']+\.js)'/g)) assert.ok(files.includes(dependency),dependency);
+  }
+  const main=await get('/assets/'+fileFor('app'));
+  assert.ok(main.includes('/assets/'+fileFor('admin')));
+  assert.ok(main.includes('/assets/'+fileFor('preview')));
+  const admin=await get('/assets/'+fileFor('admin'));
+  const login=admin.match(/<form id="login".*?<\/form>/s)[0];
+  assert.match(login,/type="password"/);
+  assert.match(login,/name="email" type="email".*required/);
+  assert.match(login,/autocomplete="username"/);
+  assert.match(login,/name="password".*required/);
+  assert.match(admin,/fetch\('\/api\/admin'/);
+  assert.doesNotMatch(admin,/Activeren|Activeer je account|Bevestigingsmail|vp\.session|sessionStorage|beide velden leeg|sb_secret_|sb_publishable_/);
+});
+test('Dev en productie gebruiken dezelfde pagina en artikelen als uitgangspunt',async()=>{
+  const modules=new Map();
+  const dev=await makeWorkspace((name,body)=>{modules.set(name,body);return 'assets/'+name;});
+  assert.match(dev.html,/src="\/assets\/admin.js"/);
+  assert.match(dev.script,/import\('?"?\/assets\/preview.js/);
+  assert.ok(modules.get('admin.css').includes('url(dm-sans.woff2)'));
+  assert.deepEqual(seed.articles,await readArticles());
+  assert.equal(seed.template,await readFile(new URL('../src/index.html',import.meta.url),'utf8'));
+  for(const src of Object.values(seed.assets)) await get(src);
+});
+test('Dupliceren zet het label per taal achter de volledige titel en houdt het origineel intact',()=>{
+  const source=content.createDocument('article');
+  Object.assign(source,{status:'published',slug:'verzuimtraining',
+    title:['Zo oefen je een','How to practise a sick call'],accent:['verzuimgesprek','']});
+  source.body[0].blockId='origineel';
+  source.body.push({type:'cta',blockId:'tweede',ctaId:'gedeeld'});
+  const before=structuredClone(source);
+  const copy=content.duplicateDocument(source,[source]);
+  assert.equal(content.fullTitle(copy),'Zo oefen je een verzuimgesprek (kopie)');
+  assert.equal(content.fullTitle(copy,1),'How to practise a sick call (copy)');
+  assert.equal(copy.title[0],source.title[0]);
+  assert.equal(copy.status,'draft');
+  assert.notEqual(copy.id,source.id);
+  assert.equal(copy.slug,'verzuimtraining-kopie');
+  assert.ok(copy.body.every(block=>!block.blockId));
+  assert.equal(copy.body[1].ctaId,'gedeeld');
+  copy.body[0].text[0]='Aangepast';
+  assert.deepEqual(source,before);
+  const second=content.duplicateDocument(copy,[source,copy]);
+  assert.equal(content.fullTitle(second),'Zo oefen je een verzuimgesprek (kopie 2)');
+  assert.equal(second.slug,'verzuimtraining-kopie-2');
+  const third=content.duplicateDocument(source,[source,copy,second]);
+  assert.equal(third.slug,'verzuimtraining-kopie-3');
+  assert.equal(content.fullTitle(third,1),'How to practise a sick call (copy 3)');
+});
+
+test('Een paginakopie houdt een ontbrekende vertaling leeg',()=>{
+  const page=content.createDocument('page');
+  page.title=['Onze aanpak',''];
+  const copy=content.duplicateDocument(page,[page]);
+  assert.deepEqual(copy.title,['Onze aanpak (kopie)','']);
+  assert.deepEqual(copy.accent,['','']);
+  assert.equal(copy.slug,'onze-aanpak-kopie');
+  assert.equal(copy.status,'draft');
+});
+
+test('Een nieuw artikel ondersteunt tekst, losse CTA’s, extra contactblokken en de afsluiting',()=>{
+  const d=content.createDocument('article');
+  assert.equal(d.status,'draft');
+  d.title=['Welk <advies>','Which advice'];
+  d.accent=['helpt?','helps?'];
+  d.slug=content.slugify('Welk àdvies helpt?');
+  d.summary=['Intro & test',''];
+  d.body=[
+    {type:'p',text:['Inhoud','Content']},
+    {type:'link',label:['Vraag over WIA','Ask about WIA'],target:'info:wia'},
+    {...content.contactBlock(),question:['Extra vraag','Extra question'],target:'contact:trainingen',phone:false},
+    {type:'link',label:['Verborgen','Hidden'],target:'info:plus',hidden:true}
+  ];
+  const entries=[content.asEntry(d)];
+  const pages=renderPages(seed.template,entries);
+  const html=pages.get('artikelen/welk-advies-helpt.html').html;
+  const story=html.match(/<article class="story".*?<\/article>/s)[0];
+  assert.match(story,/Welk &lt;advies&gt;/);
+  assert.match(story,/data-en="Intro &amp; test"/);
+  assert.match(story,/data-target="info:wia"/);
+  assert.match(story,/data-target="contact:trainingen"/);
+  assert.equal(story.match(/<aside /g).length,2);
+  assert.equal(story.match(/data-call/g).length,1);
+  assert.doesNotMatch(story,/Verborgen|<advies>/);
+  d.contact.hidden=true;
+  const noClosing=renderPages(seed.template,[content.asEntry(d)]).get('artikelen/'+d.slug+'.html').html;
+  assert.equal(noClosing.match(/class="story-contact"/g).length,1);
+});
+test('Een losse pagina verschijnt buiten de kennisbank',()=>{
+  const d=content.createDocument('page');
+  d.slug='onze-mensen';
+  d.title=['Onze mensen','Our team'];
+  const pages=renderPages(seed.template,[...seed.articles,content.asEntry(d)]);
+  const html=pages.get('paginas/onze-mensen.html').html;
+  assert.match(html,/data-source="Pagina · Onze mensen"/);
+  assert.doesNotMatch(html,/class="story-time"|class="read-next"/);
+  assert.doesNotMatch(pages.get('artikelen/overzicht.html').html,/onze-mensen/);
+});
+test('Validatie bewaart onvoltooide concepten en weigert ongeldige publicatie',()=>{
+  const doc=content.createDocument('article');
+  const data={phone:'085-8008533',email:'',topics:{},faq:[],services:[],docs:[doc]};
+  assert.equal(content.validate(data),undefined);
+  assert.ok(content.validate(data,doc.id));
+  doc.status='published';
+  doc.slug='overzicht';
+  assert.match(content.validate(data)[1],/webadres/);
+  doc.slug='aanpak';
+  doc.title[0]='Onze aanpak';
+  doc.summary[0]='Intro';
+  doc.body[0].text[0]='Tekst';
+  doc.sources=[['javascript:void(0)','Klik','Click']];
+  assert.match(content.validate(data)[1],/HTTPS/);
+  doc.sources=[];
+  assert.equal(content.validate(data),undefined);
+  data.docs.push(structuredClone(doc));
+  assert.match(content.validate(data)[1],/webadres/);
+  data.phone='geen telefoonnummer';
+  assert.equal(content.validate(data)[0],'contact');
+});
+test('Opslaan, voorbeeld en publicatie blijven gescheiden en beschermen tegen een verouderd tabblad',()=>{
+  const values=new Map();
+  const prev=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+    setItem:(key,val)=>values.set(key,val),getItem:key=>values.get(key),removeItem:key=>values.delete(key)
+  }});
+  try {
+    const record=repository.save({phone:'085-8008533'},undefined,['Contact']);
+    assert.equal(repository.read('live'),null);
+    repository.publish(record.revision);
+    repository.write('preview',{work:{phone:'085-1234567'}});
+    assert.equal(repository.read('live').work.phone,'085-8008533');
+    assert.equal(repository.read('preview').work.phone,'085-1234567');
+    assert.throws(()=>repository.save({},undefined,[]),/ander tabblad/);
+    assert.throws(()=>repository.publish(0),/gewijzigd/);
+  } finally {
+    if(prev)Object.defineProperty(globalThis,'localStorage',prev);
+    else delete globalThis.localStorage;
+  }
+});

@@ -1,0 +1,31 @@
+// Outline icons share the proportions and stroke of the public site.
+const paths={
+  grip:'M9 5h.02M15 5h.02M9 12h.02M15 12h.02M9 19h.02M15 19h.02',
+  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  page:'M14 2H5v20h14V7z M14 2v6h5 M9 12h6 M9 16h6',
+  book:'M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15',
+  layers:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
+  message:'M4 17a9 9 0 1 1 3 3l-5 2z M9 9a3 3 0 1 1 4 3q-1 .4-1 1.5 M12 17h.01',
+  image:'M3 3h18v18H3z M3 17l5-5 4 4 4-5 5 6 M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0',
+  phone:'M5 3h4l1 5-2 2c1 3 3 5 6 6l2-2 5 1v4q0 3-4 2C10 20 4 14 3 7Q2 3 5 3',
+  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M2 12h20 M12 2q-8 10 0 20 8-10 0-20',
+  pointer:'M8 8l13 5-6 2-2 6z M3 3l2 2 M2 10h2 M10 2v2 M15 5l2-2 M5 15l-2 2',
+  right:'M9 6l6 6-6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',up:'M6 15l6-6 6 6',
+  arrow:'M4 12h16 M14 6l6 6-6 6', go:'M5 19 19 5 M6 5h13v13',
+  eye:'M2 12Q12 -4 22 12 12 28 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  log:'M9 3H4v18h5 M10 12h11 M16 7l5 5-5 5',
+  publish:'M3 16v5h18v-5 M12 16V3 M6 9l6-6 6 6',
+  download:'M3 16v5h18v-5 M12 3v13 M6 10l6 6 6-6',
+  edit:'M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1z M14 6l4 4',
+  copy:'M9 9h12v12H9z M15 5V3H3v12h2',
+  trash:'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7',
+  check:'M4 12l5 5L20 6',close:'M5 5l14 14 M5 19 19 5',plus:'M4 12h16 M12 4v16',
+  menu:'M3 6h18 M3 12h18 M3 18h18',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2',
+  search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M16 16l6 6',
+  home:'M3 10l9-8 9 8v11h-7v-7h-4v7H3z',link:'M9 15l6-6 M10 6l2-2a6 6 0 0 1 8 8l-2 2 M14 18l-2 2a6 6 0 0 1-8-8l2-2',
+  text:'M4 6V4h16v2 M12 4v16 M8 20h8',quote:'M4 7h6v6l-5 5 M4 7v6h6 M14 7h6v6l-5 5 M14 7v6h6',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6 M12 7h.01',
+  panel:'M3 4h18v16H3z M9 4v16',save:'M3 3h14l4 4v14H3z M8 3v6h8V3 M8 21v-7h8v7'
+};
+export const icon=(name,size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;

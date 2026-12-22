@@ -1,0 +1,98 @@
+# Verzuimproof · Roadmap
+
+Deze lijst volgt de overstap van de lokale website naar Supabase. Een vinkje betekent dat de stap is uitgevoerd en gecontroleerd. De volgorde hieronder geeft ook de afhankelijkheden aan. Fase 7 staat op pauze en blokkeert de andere fasen niet.
+
+De [handmatige testchecklist](TESTCHECKLIST.md) houdt de resultaten van je eigen tests en hertests bij.
+
+## 1. Datamodel
+
+- [x] Standaardinhoud inventariseren en alle 38 CTA-plaatsingen in kaart brengen.
+- [x] Onderdelen, versies, NL en EN, routes, pakketten, CTA’s en media uitwerken.
+- [x] Eén beheerder afspreken. Geen uitnodigingen of gebruikersbeheer in het dashboard.
+
+## 2. Database
+
+- [x] Privéschema `cms` met 28 tabellen en 62 relaties in Supabase aanmaken.
+- [x] Toegangsrechten, versiecontrole, publicatie, planning en URL-verwijzingen bouwen.
+- [x] Proef met een WIA-artikel, gekoppeld pakket en twee talen terugdraaien en controleren.
+- [x] De zes basismigraties met de bestanden in de repository vergelijken.
+
+## 3. Beheerderslogin
+
+- [x] Het enige beheerdersadres afgeschermd reserveren.
+- [x] De lokale demonstratielogin vervangen door Supabase Auth.
+- [x] Sessies controleren, verlopen toegang afhandelen en uitloggen in de API en interface. Gecontroleerd met gesimuleerde Auth-antwoorden.
+- [x] Het in Supabase aangemaakte account verifiëren en de gebruikers-ID koppelen aan de enige actieve beheerdersplek.
+- [x] Registratie en activeringsmail uit het beheer verwijderen.
+- [x] Lokale login via de browser instellen en controleren dat de lokale server geen wachtwoord doorstuurt.
+- [x] Bij verversen de lokale aanmelding in hetzelfde tabblad behouden en de toegang opnieuw controleren. Met gesimuleerde aanmeldingen ook uitloggen, ingetrokken toegang en sessievernieuwing getest.
+- [x] Een databasefout onderscheiden van een verlopen sessie in de lokale preview en de serverroute.
+- [x] De eerste echte aanmelding en het openen van het dashboard met het gekoppelde account verifiëren.
+
+## 4. Inhoud overzetten
+
+- [x] Een herhaalbare conversie van de standaardinhoud maken. Dezelfde importkaart geeft dezelfde ID’s.
+- [x] De geplaatste inhoud vergelijken met de standaardexport. Alle oorspronkelijke velden komen overeen.
+- [ ] Vaststellen of er afwijkende lokale concepten en browserversies op eerdere adressen of poorten staan.
+- [x] De proefimport in Supabase uitvoeren en terugdraaien. Gecontroleerd met 91 onderdelen, 16 routes, 38 CTA-plaatsingen, 5 pakketten en metadata van 9 afbeeldingen.
+- [ ] De weergave van de geïmporteerde site met de foto’s uit de privéopslag controleren.
+- [x] De standaardinhoud als eerste uitgave in Supabase vastleggen. De 91 onderdelen zijn opnieuw uit hun relaties opgebouwd en vergeleken met de export.
+- [ ] Afwijkende lokale versies na vergelijking apart overnemen. De standaardimport raakt de browseropslag niet.
+
+## 5. Dashboard koppelen
+
+- [x] De uitgestelde databasecontrole voor opslaan in Supabase hersteld en met de rol van de aanroeper getest.
+- [x] Per onderdeel opslaan en direct online zetten. Nieuwe artikelen en pagina’s krijgen in de editor een aparte concept- en publicatieknop.
+- [x] Duplicaten van artikelen en pagina’s direct als privéconcept opslaan. De positie van ‘(kopie)’ in beide talen en het opnieuw openen na verversen zijn in een gesimuleerde beheersessie getest.
+- [x] Afzonderlijk opslaan bij gedeelde actieteksten, diensten, navigatie, formulieren en vertalingen getest. Ook het behoud van onvoltooid werk op andere schermen is gecontroleerd.
+- [x] Alleen voor de beheerder gegevens uit het privéschema ophalen.
+- [x] Behoud van een niet-opgeslagen tekst bij verlopen sessie, opnieuw inloggen en nogmaals opslaan controleren in de simulatie.
+- [x] De opslag voor pagina’s, secties, navigatie, footer, talen en formulierteksten aansluiten.
+- [x] Een echte bewerking vanuit de ingelogde browser opslaan en teruglezen. De gewijzigde Nederlandse voettekst is bevestigd in de tweede publicatie van Supabase en op de lokale website op poort 4174.
+- [x] Diensten, pakketten, vragen, kennisbank en CTA-bibliotheek koppelen.
+- [x] Versiecontrole en vergelijking met de eerder opgeslagen browserinhoud toevoegen.
+- [ ] Het overnemen van afwijkende browserversies verifiëren op het apparaat van de beheerder.
+- [x] Voorbeeld en verschillen in het dashboard testen. Publicatie en terugdraaien afzonderlijk in de database testen met een tijdelijke WIA-wijziging.
+- [ ] Een volledige publicatie, planning en herstel met een echte beheerderssessie valideren.
+
+## 6. Media en publieke website
+
+- [x] Privéopslag voor WebP, toegangsregels en koppeling met bestaande bestanden, mobiele foto en alt-teksten instellen.
+- [x] De negen meegeleverde foto’s in de privéopslag gekoppeld aan hun registraties en op aanwezigheid gecontroleerd.
+- [ ] Een nieuwe upload via de ingelogde browser controleren.
+- [x] Alleen gepubliceerde gegevens aan de website leveren.
+- [x] De lokale website en het dashboard standaard op poort 4174 openen. Ook op een automatisch gekozen poort laden beide dezelfde Supabase-publicatie. De tester bevestigde dat de gewijzigde voettekst na verversen zichtbaar blijft.
+- [x] De taak voor geplande publicaties iedere minuut laten draaien en het eerste geslaagde taakresultaat controleren. De site vraagt de actuele versie op bij het openen.
+
+## 7. Contact per e-mail · gepauzeerd
+
+- [ ] Na hervatting de mailverzending aansluiten met vast onderwerp, herkomst en contactvoorkeur. Geen opslag van inzendingen in het CMS.
+
+## 8. Gebruiksgemak
+
+- [x] De beheerschermen met teruggelezen inhoud doorlopen in een gesimuleerde browser. CTA’s, invoegen, slepen en toetsenbordbediening gecontroleerd.
+- [x] Mobiel menu, taalkeuze, modals, knoppen en toetsenbordnavigatie functioneel controleren in de simulatie.
+- [ ] De visuele uitlijning en het toetsenbord op een echte telefoon nalopen.
+
+## 9. Kwaliteit en prestaties
+
+- [x] Gasttoegang, afwijzing van een ongeldige sessie en afscherming van concepten in Supabase testen.
+- [ ] De afscherming van nieuw geüploade media met een echt Storage-object controleren.
+- [x] Kaarten en zoekopdrachten bij 500 en 10.000 artikelen meten op tijdelijke, geïndexeerde voorbeelddata. Geen meting van de hele website.
+- [x] De editor opdelen in een artikelindex, volledige teksten op aanvraag en 30 zichtbare regels per scherm. De simulatie met 10.000 artikelen ging van 84,6 naar 19,3 MB voor de gegevens over alle verzoeken samen.
+- [ ] De volledige laadtijd meten met representatieve hosting, afbeeldingen en netwerk.
+- [x] Alle zes artikelen in NL en EN in gesimuleerde mobiele en desktopweergave doorlopen, met CTA’s, dienstenvensters en terugnavigatie.
+- [x] Alle 20 migraties vergeleken met Supabase. Bestandsnamen, versienummers en SHA-256-controlesommen komen overeen.
+- [x] De waarschuwing voor gelekte wachtwoorden beoordelen. Deze organisatie gebruikt Free. [Supabase biedt de controle vanaf Pro aan](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). Er is geen abonnement gewijzigd.
+
+## 10. Adressen en livegang
+
+- [x] Oude artikeladressen en de Nederlandse en Engelse redirects in de database testen.
+- [ ] Queryroutes, taalpaden en redirects in de hostingomgeving testen.
+- [x] Metadata voor 16 paden, het genereren van de sitemap en standaard uitgeschakelde indexering lokaal controleren.
+- [ ] De daadwerkelijke serverrespons voor metadata, sitemap en indexering op het definitieve domein controleren.
+- [x] Een lokale inhoudsback-up van uitgave 1 maken met alle negen foto’s. Na teruglezen zijn er geen verschillen met de oorspronkelijke export.
+- [ ] Een volledige databaseback-up en herstelproef in een aparte omgeving uitvoeren vóór livegang.
+- [ ] Na akkoord de productieomgeving omschakelen en verifiëren.
+
+[Datamodel](docs/datamodel/README.md) · [Veldkoppelingen](docs/datamodel/veldkoppelingen.md) · [Database en controles](supabase/README.md)

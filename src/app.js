@@ -45,11 +45,13 @@ for (const slot of document.querySelectorAll('[data-call]')) {
   slot.replaceWith(callLink.cloneNode(true));
 }
 
-// De URL onthoudt de taal, ook bij delen. Zonder taalkeuze is de site Nederlands.
+// Een gedeelde link gaat voor de onthouden taal, daarna volgt de standaardtaal.
+const cookieSettings = cookieChoice(document, location.protocol, settings.preview);
 const languageToggle = $('.language-toggle');
 const languageMenu = $('#language-menu');
 const languages = [...languageMenu.querySelectorAll('button')];
 const mobileLanguages = document.querySelectorAll('.mobile-languages button');
+const defaultLanguage = settings.language || 'nl';
 const translations = [];
 for (const [source, attribute] of [['data-en', null], ['data-en-label', 'aria-label'], ['data-en-alt', 'alt'], ['data-en-content', 'content']]) {
   for (const element of document.querySelectorAll('[' + source + ']')) {
@@ -58,12 +60,23 @@ for (const [source, attribute] of [['data-en', null], ['data-en-label', 'aria-la
   }
 }
 // De taal gaat mee naar een ander document. Lokale ankers houden de huidige URL.
+const explicitDutch = defaultLanguage === 'en' || (!settings.single && cookieSettings.language() === 'en');
 for (const element of document.querySelectorAll('a[href]')) {
   const nl = element.getAttribute('href');
   if (nl.startsWith('#') || nl.includes(':')) continue;
   const url = new URL(nl, location.href);
+  if(settings.translatePath) {
+    const path=language=>settings.translatePath(url.pathname,language)+url.search+url.hash;
+    element.setAttribute('href',path('nl'));
+    translations.push({element,attribute:'href',nl:path('nl'),en:path('en')});
+    continue;
+  }
+  if (explicitDutch) {
+    url.searchParams.set('lang', 'nl');
+    element.setAttribute('href', url.href);
+  }
   url.searchParams.set('lang', 'en');
-  translations.push({element, attribute:'href', nl, en:url.href});
+  translations.push({element, attribute:'href', nl:element.getAttribute('href'), en:url.href});
 }
 function setLanguage(lang) {
   if (document.documentElement.lang === lang) return;
@@ -77,7 +90,11 @@ function setLanguage(lang) {
   }
 }
 function readLanguage() {
-  setLanguage(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'nl');
+  if (settings.single) return setLanguage(defaultLanguage);
+  const requested = new URLSearchParams(location.search).get('lang');
+  const preferred = ['nl','en'].includes(requested) ? requested :
+    settings.translatePath && location.pathname!=='/' ? (location.pathname.startsWith('/en/')?'en':'nl') : cookieSettings.language();
+  setLanguage(preferred || defaultLanguage);
 }
 function showLanguages(open, option) {
   languageToggle.setAttribute('aria-expanded', String(open));
@@ -109,10 +126,14 @@ languageMenu.addEventListener('keydown', (event) => {
 });
 function selectLanguage(lang) {
   setLanguage(lang);
+  if (!settings.single) cookieSettings.rememberLanguage(lang);
   // Een los geopend HTML-bestand kan de taal wisselen zonder de bestands-URL te wijzigen.
   if (location.protocol === 'file:') return;
   const url = new URL(location.href);
-  if (lang === 'en') url.searchParams.set('lang', 'en');
+  if(settings.translatePath) {
+    url.pathname=settings.translatePath(url.pathname,lang);
+    url.searchParams.delete('lang');
+  } else if (lang !== defaultLanguage) url.searchParams.set('lang', lang);
   else url.searchParams.delete('lang');
   history.replaceState(history.state, '', url);
 }
@@ -126,6 +147,12 @@ for (const language of mobileLanguages) {
 }
 window.addEventListener('popstate', readLanguage);
 readLanguage();
+const refreshCookies = setupCookieBanner(document, settings, cookieSettings);
+window.addEventListener('pageshow', event => {
+  if (!event.persisted || settings.preview) return;
+  readLanguage();
+  refreshCookies?.();
+});
 
 function showServices(open) {
   toggle.setAttribute('aria-expanded', String(open));
@@ -315,7 +342,7 @@ function initComparison(tabList) {
     const tabFocused = tabList.contains(document.activeElement);
     if (active >= 0) selectedPlan = active;
     render();
-    if (tabFocused && !compact.matches) $('button', panels[selectedPlan]).focus();
+    if (tabFocused && !compact.matches) $('.plan-action > *', panels[selectedPlan]).focus();
   });
   render();
   return {section, render};
@@ -323,23 +350,9 @@ function initComparison(tabList) {
 
 // Het onderwerp is zichtbaar als tekst. De herkomst blijft behouden bij een tussenstap
 // via een dienst, bijvoorbeeld van de veelgestelde vragen naar de WIA-dossiercheck.
-const topics = {
-  algemeen: ['Algemene vraag', 'General enquiry'],
-  kennismaking: ['Kennismaking', 'Introductory call'],
-  keuzehulp: ['Hulp bij het kiezen van een dienst', 'Help choosing a service'],
-  werkwijze: ['Onze werkwijze', 'How we work'],
-  trainingen: ['Training voor leidinggevenden en HR', 'Training for managers and HR'],
-  ziekmelding: ['Vraag over een ziekmelding', 'Question about a sick call'],
-  werkhervatting: ['Begeleiding bij werkhervatting', 'Return-to-work support'],
-  vragen: ['Vraag over verzuim', 'Sickness absence enquiry'],
-  crov: ['CROV-certificering', 'CROV certification'],
-  verzuim: ['Verzuimdossiercheck', 'Sickness absence file review'],
-  wia: ['WIA-dossiercheck', 'WIA file review'],
-  basis: ['Abonnement · Basis', 'Subscription · Basic'],
-  plus: ['Abonnement · Plus', 'Subscription · Plus'],
-  compleet: ['Abonnement · Compleet', 'Subscription · Complete'],
-  samenwerking: ['Casemanagement', 'Case management']
-};
+const topics = settings.topics || defaults.topics;
+const responses = settings.responses || defaults.responses;
+const errors = settings.errors || defaults.errors;
 const form = $('form', contact);
 const result = $('#contact-result');
 const submit = $('button[type=submit]', form);
@@ -370,19 +383,19 @@ function openContact(topic, source) {
 function validationMessage(input) {
   const value = input.value.trim();
   if (input.name === 'name') {
-    return value ? '' : translate('Vul je naam in.', 'Enter your name.');
+    return value ? '' : translate(...errors.name);
   }
   if (input.name === 'email') {
-    if (!value) return translate('Vul je e-mailadres in.', 'Enter your email address.');
+    if (!value) return translate(...errors.email);
     if (input.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      return translate('Vul een geldig e-mailadres in, zoals naam@bedrijf.nl.', 'Enter a valid email address, such as name@company.com.');
+      return translate(...errors.invalidEmail);
     }
   }
   if (input.name === 'phone') {
-    if (!value) return translate('Vul je telefoonnummer in.', 'Enter your phone number.');
+    if (!value) return translate(...errors.phone);
     const digits = value.replace(/\D/g, '');
     if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 7 || digits.length > 15) {
-      return translate('Vul een geldig telefoonnummer in, zoals 06 1234 5678.', 'Enter a valid phone number, such as +31 6 1234 5678.');
+      return translate(...errors.invalidPhone);
     }
   }
   return '';
@@ -449,7 +462,7 @@ form.addEventListener('submit', async (event) => {
     if (message && !firstInvalid) firstInvalid = input;
   }
   if (!form.elements.channel.value) {
-    setChannelError(translate('Kies e-mail of telefoon.', 'Select email or phone.'));
+    setChannelError(translate(...errors.channel));
     firstInvalid ??= channels[0];
   }
   if (firstInvalid) {
@@ -464,9 +477,7 @@ form.addEventListener('submit', async (event) => {
     const channel = await sendRequest(request);
     if (!contact.open || pendingRequest !== request) return;
     clearContact();
-    $('#sent-message').textContent = channel === 'phone'
-      ? translate('Bedankt! We bellen je binnenkort.', 'Thanks! We’ll call you soon.')
-      : translate('Bedankt! Je krijgt binnenkort een reactie per e-mail.', 'Thanks! We’ll reply by email soon.');
+    $('#sent-message').textContent = translate(...responses[channel]);
     showConfirmation(true);
     $('.dialog-body', contact).scrollTop = 0;
     $('#sent-title').focus({preventScroll:true});
@@ -481,3 +492,10 @@ form.addEventListener('submit', async (event) => {
 contact.addEventListener('close', () => {
   if (!contact.open) clearContact();
 });
+
+// Open a preview without firing a configurable CTA (which might be a phone link).
+if (settings.open === 'contact') openContact('algemeen', 'Voorbeeld');
+else if (settings.open) {
+  info.dataset.source='Voorbeeld';
+  showInfo(settings.open,settings.option);
+}

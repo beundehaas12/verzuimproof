@@ -1,0 +1,106 @@
+# Verzuimproof · Handmatige testchecklist
+
+[Dashboard openen](http://127.0.0.1:4174/admin/) · [Website openen](http://127.0.0.1:4174/) · [Roadmap](ROADMAP.md)
+
+**Voortgang** — 13 van 58 getest · 12 geslaagd · 1 wacht op hertest
+
+Begin met onderdelen 1 t/m 4. Daarmee controleer je de aanmelding, het opslaan, de publicatie van concepten en het hergebruik van CTA’s.
+
+**Let op** — Het lokale dashboard gebruikt de echte Supabase-database. Wijzigingen aan online inhoud zijn na opslaan direct zichtbaar. Noteer de oorspronkelijke waarden, werk waar mogelijk met een kopie en herstel de wijzigingen na je test. Gebruik geen fictief telefoonnummer op de openbare website.
+
+## Resultaten doorgeven
+
+Geef de nummers en de uitkomst door, bijvoorbeeld *“1.1 t/m 1.5 geslaagd. Bij 2.3 zie ik na verversen nog de oude footer in Safari op mijn iPhone.”* Je kunt ook de naam van een test noemen.
+
+Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het testpunt de aanduiding **Probleem** en een vermelding bij [Bevindingen](#bevindingen). Na een oplossing blijft de bevinding open tot je de hertest hebt bevestigd.
+
+## 1. Inloggen en sessies
+
+- [x] **1.1** Log in met je eigen account en controleer of het dashboard opent.
+- [x] **1.2** Ververs de pagina meerdere keren in hetzelfde tabblad. Je blijft ingelogd.
+- [x] **1.3** Open **Diensten** en ververs de pagina. Je blijft bij Diensten.
+- [x] **1.4** Log uit en ververs de pagina. Je blijft uitgelogd.
+- [x] **1.5** Probeer een verkeerd wachtwoord. Je krijgt een duidelijke foutmelding en geen toegang.
+
+## 2. Opslaan en publiceren
+
+- [x] **2.1** Log weer in. Wijzig bij **Pagina’s → Voettekst** een tekst en klik één keer op **Opslaan**. Je krijgt een bevestiging zonder extra publicatiestap.
+- [x] **2.2** Controleer of je na het opslaan ingelogd blijft.
+- [x] **2.3** Ververs de [Nederlandse website op poort 4174](http://127.0.0.1:4174/?lang=nl) in een tweede tabblad. Controleer na het laden de copyrightregel onderaan de pagina.
+- [x] **2.4** Ververs het dashboard. De gewijzigde tekst staat nog in de editor.
+- [x] **2.5** Wijzig de tekst opnieuw en sla op met `Cmd + S` of `Ctrl + S`. Controleer het resultaat op de website.
+- [x] **2.6** Wijzig de introductie zonder op te slaan. Ga naar de voettekst, wijzig die en sla alleen de voettekst op. Ververs uitsluitend de website. Alleen de voettekst is veranderd. Bij terugkeer naar de introductie staat je invoer nog in de editor.
+- [x] **2.7** Herstel de oorspronkelijke teksten en controleer de website.
+
+## 3. Kennisbank en pagina’s
+
+- [x] **3.1** Dupliceer een bestaand artikel. Wacht op **Kopie opgeslagen als privéconcept** en ververs het dashboard. De kopie blijft als **Concept** staan met ‘(kopie)’ achter de volledige titel. **Probleem** · hertest nodig.
+- [ ] **3.2** Wijzig de titel en kies een uniek webadres. Het oorspronkelijke artikel blijft intact.
+- [ ] **3.3** Klik op **Concept opslaan**.
+- [ ] **3.4** Controleer of het concept buiten de kennisbank blijft en ook via het directe webadres nog niet te lezen is.
+- [ ] **3.5** Ververs het dashboard en open het concept opnieuw. De titel en het webadres zijn bewaard.
+- [ ] **3.6** Voeg met het plusje tussen twee bestaande blokken een alinea, een tussenkop en een CTA toe.
+- [ ] **3.7** Versleep de blokken, sla het concept op en controleer de volgorde na verversen.
+- [ ] **3.8** Open **Voorbeeld** en controleer de opmaak, volgorde en knoppen.
+- [ ] **3.9** Publiceer een artikel dat online mag staan met volledige Nederlandse en Engelse inhoud. Controleer beide taalversies.
+- [ ] **3.10** Wijzig het online artikel en klik op **Opslaan**. Controleer of de wijziging meteen op de website staat.
+- [ ] **3.11** Kies **Offline halen** voor het testartikel en bevestig. Het verdwijnt van de website en blijft als concept in het dashboard staan.
+- [ ] **3.12** Herhaal met een nieuwe pagina het opslaan als concept, bekijken, publiceren, direct wijzigen en offline halen.
+
+## 4. CTA-bibliotheek
+
+- [ ] **4.1** Maak vanuit **CTA’s** een nieuwe CTA en sla die op.
+- [ ] **4.2** Maak vanuit een artikel een nieuwe CTA en voeg die in. Sla daarna het artikel of concept op om de plaatsing te bewaren.
+- [ ] **4.3** Ververs het dashboard en controleer of beide CTA’s in de centrale bibliotheek staan.
+- [ ] **4.4** Koppel dezelfde CTA op twee verschillende plekken en sla beide onderdelen op.
+- [ ] **4.5** Bewerk de gedeelde CTA in de bibliotheek. Controleer of beide plekken de aangepaste tekst tonen.
+- [ ] **4.6** Klik op de CTA. Controleer of het juiste dienstvenster of contactformulier opent en het onderwerp klopt.
+- [ ] **4.7** Probeer een gekoppelde CTA te verwijderen. Het dashboard moet dit tegenhouden en laten zien waar de CTA wordt gebruikt.
+
+## 5. Diensten
+
+- [ ] **5.1** Wijzig een dienstomschrijving en controleer de tekst op de website.
+- [ ] **5.2** Wijzig een pakketprijs en controleer of de vanafprijs het goedkoopste pakket volgt.
+- [ ] **5.3** Verander de volgorde van de diensten en controleer de volgorde op de website.
+- [ ] **5.4** Voeg een nieuwe dienst toe en sla deze op.
+- [ ] **5.5** Controleer de dienstkaart, de vermelding in het menu, het dienstvenster en de contactknop.
+- [ ] **5.6** Verberg een dienst en maak deze daarna opnieuw zichtbaar. Controleer beide situaties.
+- [ ] **5.7** Bewerk **Trainingen** en controleer of de menulink naar de juiste sectie scrolt.
+
+## 6. Overige content
+
+- [ ] **6.1** Verander alleen de schrijfwijze van het eigen telefoonnummer. Controleer de weergave en bellinks in de navigatie, het mobiele menu, de dienstvensters en het contactblok.
+- [ ] **6.2** Voeg een veelgestelde vraag toe en controleer het antwoord op de website.
+- [ ] **6.3** Wijzig de volgorde van de vragen en controleer of die na verversen behouden blijft.
+- [ ] **6.4** Upload een afbeelding, gebruik die voor een artikelkaart en controleer de afbeelding na verversen.
+- [ ] **6.5** Wijzig de volgorde van de secties op de startpagina. Controleer het resultaat.
+- [ ] **6.6** Verberg een sectie, controleer de website en maak de sectie weer zichtbaar.
+- [ ] **6.7** Bewerk een Engelse vertaling. Controleer of de Nederlandse tekst gelijk blijft.
+
+## 7. Website en mobiel
+
+- [ ] **7.1** Open en sluit het hamburgermenu. Wissel tussen Nederlands en Engels en controleer of de taalkeuze beschikbaar blijft.
+- [ ] **7.2** Ga vanuit het menu via een dienst naar het contactformulier en weer terug. Controleer de koppen, terugknoppen, sluitknoppen en ruimte onder de vaste actieknop.
+- [ ] **7.3** Veeg horizontaal door de kennisbankkaarten. De volgende kaart is deels zichtbaar en elke kaart schuift netjes op zijn plek.
+- [ ] **7.4** Open een artikel rechtstreeks via het webadres en ververs de pagina. Hetzelfde artikel blijft zichtbaar.
+- [ ] **7.5** Test het toestaan en weigeren van het onthouden van de taal. Controleer ook of je de keuze later kunt wijzigen.
+- [ ] **7.6** Open het contactformulier vanuit verschillende diensten. Vul telefoonnummer, e-mailadres en bericht in, kies een contactvoorkeur en controleer de bevestiging.
+- [ ] **7.7** Controleer of het onderwerp bij de gekozen dienst past en vaststaat. Test ontbrekende gegevens, een ongeldig e-mailadres en een ongeldig telefoonnummer.
+
+De bevestiging van het contactformulier is gesimuleerd. De daadwerkelijke e-mailverzending staat op pauze in fase 7 van de roadmap.
+
+## 8. Gebruiksgemak van het dashboard
+
+- [ ] **8.1** Is vóór het klikken duidelijk wat iedere knop doet?
+- [ ] **8.2** Herken je welke inhoud online staat en welke nog een concept is?
+- [ ] **8.3** Is na het opslaan duidelijk wat is bewaard en wat bezoekers kunnen zien?
+- [ ] **8.4** Waar moet je vaker klikken dan je verwacht?
+- [ ] **8.5** Welke inhoud zou je willen aanpassen waarvoor je geen instelling kunt vinden?
+- [ ] **8.6** Voelen de navigatie, benamingen en opmaak consistent en professioneel?
+
+## Bevindingen
+
+| Test | Wat ging er mis of kan beter? | Apparaat en browser | Status | Hertest |
+| --- | --- | --- | --- | --- |
+| 2.3 | Op poort 4173 draaide een oudere, statische versie. De gewijzigde tekst stond in Supabase en op de gekoppelde website op poort 4174. | Lokaal | Gesloten | De tester bevestigde de nieuwe voettekst op 4174. |
+| 3.1 | Dupliceren lukte, maar ‘(kopie)’ stond midden in de titel en de kopie verdween bij verversen zonder handmatige opslag. | Lokaal | Aangepast en technisch getest | Opnieuw dupliceren, wachten op de bevestiging en verversen. Controleer de volledige titel en de conceptstatus. |

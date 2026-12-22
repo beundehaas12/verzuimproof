@@ -1,0 +1,344 @@
+import test from 'node:test';
+import {readdir} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {convert,layout} from '../src/cms/convert.js';
+import {itemPlan,itemWork,retainEdits} from '../src/cms/item-save.js';
+import {assemble,changesFor,cmsError} from '../src/cms/workspace.js';
+import {pathFor,routeForURL,translatePath} from '../src/cms/routes.js';
+import {mediaRequest} from '../src/cms/media.js';
+import {siteApi} from '../api/site.mjs';
+
+const pair=s=>[s,s+' EN'];
+const slot={type:'link',ctaId:'question',hidden:false};
+function fixture() {
+  const sections={};
+  for(const [name,[,texts,zones]] of Object.entries(layout)) {
+    sections[name]={texts:texts.split(' ').map(pair),actions:zones?zones.split(' ').map(()=>slot):[],visible:true};
+  }
+  sections.hero.image='gesprek.webp';
+  sections.werkwijze.image='werkwijze.webp';
+  const content={
+    sections,order:['hero','diensten','werkwijze','trainingen','artikelen','vragen','closing'],
+    archive:Object.fromEntries(['name','description','more','read','next','back','sources'].map(k=>[k,pair(k)])),
+    phone:'085-8008533',email:'',topics:{vragen:pair('Vraag')},responses:{phone:pair('Bellen')},errors:{email:pair('Mail')},
+    single:false,language:'nl',uploads:[],
+    services:[{id:'dossier',name:pair('Dossier'),visible:true,description:pair('Controle'),section:pair('Diensten'),
+      unit:pair('per dossier, excl. btw'),points:[pair('Pluspunt')],note:pair('Uitleg'),action:slot,
+      plans:[{id:'test',name:pair('Test'),description:pair('Details'),price:'149',unit:pair('per dossier, excl. btw'),
+        points:[pair('Inbegrepen')],tab:pair('Kort'),action:slot}]}],
+    faq:[{id:'faq1',question:pair('Hoe?'),answer:pair('Zo.'),action:slot,source:['https://example.org',...pair('Bron')]}],
+    ctas:[{id:'question',type:'link',label:pair('Bespreken'),target:'contact:vragen',name:'Contact'}],
+    docs:[{id:'test',kind:'article',date:'2026-12-22',time:'T11:00:00+01:00',title:pair('Test'),accent:pair('titel'),
+      status:'published',image:'training.webp',alt:pair('Cursus'),category:pair('Trainingen'),summary:pair('Intro'),slug:'test',
+      body:[{type:'p',text:pair('Eerste tekst')},slot],contact:slot,sources:[]}]
+  };
+  const {records,files}=convert({version:2,content});
+  return {
+    items:records.map(r=>({key:r.data.stable_key,id:r.id,live:r.data,lock:3,intent:'publish'})),
+    assets:Object.entries(files).map(([name,id])=>({name,id,path:name,bucket:'bundled'}))
+  };
+}
+
+test('Beide talen, dienstprijzen, onderwerpen, bronnen en artikelblokken blijven intact',()=>{
+  const snapshot=fixture(),work=assemble(snapshot);
+  assert.deepEqual(changesFor(snapshot,work),[]);
+  assert.equal(work.sections.mobile.texts[5][1],'mobile.faq EN');
+  assert.equal(work.services[0].plans[0].price,'149');
+  assert.equal(work.docs[0].time,'T11:00:00+01:00');
+  assert.equal(work.faq[0].source[0],'https://example.org');
+  assert.equal(work.docs[0].body[1].ctaId,'question');
+  work.sections.hero.texts[2][1]='Another title';
+  const [change,...rest]=changesFor(snapshot,work);
+  assert.equal(change.lock,3);
+  assert.equal(change.data.stable_key,'section.hero');
+  assert.equal(change.data.translations[1].copy.accent,'Another title');
+  assert.equal(rest.length,0);
+});
+test('Een CTA verplaatsen wijzigt de volgorde en behoudt de blok-ID',()=>{
+  const snapshot=fixture(),work=assemble(snapshot);
+  const cta=work.docs[0].body[1];
+  work.docs[0].body.reverse();
+  work.docs[0].body.splice(1,0,{type:'p',text:pair('Tussenin')});
+  const changes=changesFor(snapshot,work);
+  assert.equal(changes.length,1);
+  const blocks=changes[0].data.blocks;
+  assert.equal(blocks[0].block_id,cta.blockId);
+  assert.equal(new Set(blocks.map(b=>b.block_id)).size,blocks.length);
+  assert.equal(blocks[0].ref_item_id,snapshot.items.find(r=>r.key==='cta.question').id);
+});
+test('Concepten, verwijderingen en wijzigingen komen niet in de publieke weergave terecht',()=>{
+  const snapshot=fixture(),work=assemble(snapshot);
+  work.docs[0].status='draft';
+  work.docs[0].title[0]='Privé';
+  const [change]=changesFor(snapshot,work);
+  assert.equal(change.intent,'keep');
+  const doc=snapshot.items.find(i=>i.id===change.id);
+  doc.intent=change.intent;
+  doc.draft=change.data;
+  assert.equal(assemble(snapshot).docs[0].title[0],'Privé');
+  assert.equal(assemble(snapshot,false).docs[0].title[0],'Test');
+  doc.intent='remove';
+  assert.equal(assemble(snapshot).docs.length,0);
+  assert.equal(assemble(snapshot,false).docs.length,1);
+});
+test('Nieuwe CTA en nieuw artikel delen hetzelfde doel in één opslagverzoek',()=>{
+  const snapshot=fixture(),work=assemble(snapshot);
+  work.ctas.push({...work.ctas[0],id:'nieuw',target:'info:test'});
+  work.docs.push({...work.docs[0],id:'nieuw',slug:'nieuw',contact:{...slot,ctaId:'nieuw'}});
+  const updates=changesFor(snapshot,work);
+  const article=updates.find(u=>u.data.kind==='article'),cta=updates.find(u=>u.data.kind==='cta');
+  assert.equal(cta.lock,0);
+  assert.equal(cta.data.actions[0].kind,'plan');
+  assert.equal(article.data.blocks.at(-1).ref_item_id,cta.id);
+});
+test('Versieconflicten, ongeldige invoer en afgeschermde backendfouten',()=>{
+  assert.match(cmsError({message:'cms.review_changed'}),/herlaad/);
+  assert.doesNotMatch(cmsError({message:'database secret'}),/secret/);
+  const snapshot=fixture(),work=assemble(snapshot);
+  work.services[0].plans[0].price='100 €';
+  assert.throws(()=>changesFor(snapshot,work),/prijs/);
+});
+test('Kennisbank en taalpaden begrijpen ook eerdere query- en HTML-links',()=>{
+  const resolve=path=>routeForURL(new URL(path,'https://example.org'));
+  assert.equal(resolve('/?pagina=wia-aanvraag&lang=en').requested,'/en/legacy/wia-aanvraag/');
+  assert.equal(resolve('/artikelen/wia-aanvraag.html').requested,'/legacy/wia-aanvraag/');
+  assert.deepEqual(resolve('/en/knowledge-base/page/3/'),{requested:'/en/knowledge-base/',number:3});
+  assert.equal(translatePath(pathFor('overzicht-2'),'en'),'/en/knowledge-base/page/2/');
+  assert.equal(translatePath('/en/knowledge-base/wia-aanvraag/','nl'),'/kennisbank/wia-aanvraag/');
+  assert.equal(pathFor('over-ons','page'),'/over-ons/');
+  assert.throws(()=>pathFor('https://example.org'));
+});
+test('De publieke proxy kan uitsluitend de openbare lezer aanroepen',async()=>{
+  let count=0;
+  const handle=siteApi(async(url,config)=>{
+    count++;
+    assert(url.endsWith('/rest/v1/rpc/vp_website'));
+    assert.equal(config.headers.authorization,undefined);
+    assert.deepEqual(JSON.parse(config.body),{requested:'/kennisbank/',number:1});
+    return Response.json({status:200});
+  });
+  const result={writeHead(status){this.status=status;},end(){}};
+  await handle({method:'GET',url:'/api/site?requested=/kennisbank/&command=publish'},result);
+  assert.equal(result.status,200);
+  await handle({method:'GET',url:'/api/site?requested=//private'},result);
+  assert.equal(result.status,400);
+  assert.equal(count,1);
+});
+test('Foto’s krijgen een vaste sleutel, zonder overschrijven en registratie na een succesvolle upload',async()=>{
+  const calls=[];
+  const id=crypto.randomUUID();
+  const client={project:'https://example.org',apikey:'publishable',token:'session',transport:async(url,options)=>{
+    calls.push({url,options});return Response.json(true);
+  }};
+  const upload={id,mode:'upload',stock:false,width:300,height:200,image:'data:image/webp;base64,'+btoa('RIFF0000WEBP')};
+  assert.deepEqual(await mediaRequest(client,upload),{uploaded:true});
+  assert(calls[0].url.endsWith('uploads/'+id+'.webp'));
+  assert.equal(calls[0].options.headers['x-upsert'],'false');
+  assert(calls[1].url.endsWith('/vp_register_image'));
+  await assert.rejects(mediaRequest(client,{...upload,id:'../foo'}));
+  await assert.rejects(mediaRequest(client,{...upload,image:'data:image/svg+xml;base64,a'}));
+  assert.equal(calls.length,2);
+});
+
+
+test('Bij een compacte artikelrij worden de originele tekstblokken niet overschreven',()=>{
+  const snapshot=fixture(),doc=snapshot.items.find(i=>i.key==='article.test');
+  doc.live.compact=true;
+  doc.live.blocks=doc.live.blocks.filter(b=>b.kind==='cta');
+  delete doc.live.block_texts;
+  const work=assemble(snapshot);
+  assert.equal(work.docs[0].compact,true);
+  work.sections.footer.texts[2][0]='Nieuw label';
+  const changes=changesFor(snapshot,work);
+  assert.deepEqual(changes.map(r=>r.data.stable_key),['menu.footer']);
+  work.docs[0].title[0]='Onbedoeld gewijzigd';
+  assert.throws(()=>changesFor(snapshot,work),/Open het artikel/);
+});
+
+test('Een ingeplande versie blijft los van de publicatie en wordt zichtbaar in het beheer',()=>{
+  const snapshot=fixture(),doc=snapshot.items.find(i=>i.key==='article.test');
+  doc.scheduled=structuredClone(doc.live);
+  doc.scheduled.translations[0].copy.title='Volgende week';
+  assert.equal(assemble(snapshot).docs[0].title[0],'Volgende week');
+  assert.equal(assemble(snapshot,false).docs[0].title[0],'Test');
+});
+
+test('Server geeft veilige metadata, robots-instructies, taalalternatieven en redirects',async()=>{
+  const {publicHTML,pageApi}=await import('../api/page.mjs');
+  const snapshot=fixture();
+  const doc=snapshot.items.find(i=>i.key==='article.test');
+  doc.live.translations[0].copy.title='A & B </title><script>1</script>';
+  const page={...snapshot,language:'nl',path:'/kennisbank/test/',status:200};
+  const shell='<html><head><title>Start</title><meta name="robots" content="noindex"></head><body><main id="inhoud"></main></body></html>';
+  const env={VP_SITE:'server',SITE_URL:'https://example.org',VP_INDEX:'1',VERCEL_ENV:'production'};
+  const html=publicHTML(shell,page,env);
+  assert.match(html,/A &amp; B &lt;\/title&gt;/);
+  assert.doesNotMatch(html,/<script>1/);
+  assert.match(html,/href="https:\/\/example.org\/en\/knowledge-base\/test\/"/);
+  assert.match(html,/index,follow/);
+  assert.match(publicHTML(shell,page,{...env,VERCEL_ENV:'preview'}),/noindex,nofollow/);
+  const serve=pageApi(async()=>Response.json({status:301,path:'/kennisbank/test/'}),async()=>shell,env);
+  const receiver={writeHead(status,headers){this.status=status;this.headers=headers;},end(){}};
+  await serve({method:'GET',url:'/api/page?route=/kennisbank/oud/'},receiver);
+  assert.equal(receiver.status,301);
+  assert.equal(receiver.headers.Location,'/kennisbank/test/');
+});
+
+test('De sitemap gebruikt uitsluitend geldige paden op het ingestelde domein',async t=>{
+  const original=process.env.SITE_URL;
+  t.after(()=>{if(original===undefined)delete process.env.SITE_URL;else process.env.SITE_URL=original;});
+  process.env.SITE_URL='https://example.org';
+  const handle=siteApi(async()=>Response.json({status:200,paths:['/','/en/','/kennisbank/test/','//extern.example','/</loc>']}));
+  const receiver={writeHead(status,headers){this.status=status;this.headers=headers;},end(body){this.body=body;}};
+  await handle({method:'GET',url:'/api/site?requested=sitemap'},receiver);
+  assert.equal(receiver.status,200);
+  assert.match(receiver.headers['Content-Type'],/xml/);
+  assert.equal(receiver.body.match(/<loc>/g).length,3);
+  assert.match(receiver.body,/https:\/\/example.org\/kennisbank\/test\//);
+  assert.doesNotMatch(receiver.body,/extern/);
+});
+
+test('Een ongewijzigde browserversie veroorzaakt geen nieuwe concepten',async()=>{
+  const {normalizeLegacy}=await import('../src/cms/workspace.js');
+  const snapshot=fixture(),original=assemble(snapshot,false);
+  for (const doc of original.docs) for (const block of doc.body) delete block.blockId;
+  for (const q of original.faq) delete q.id;
+  const local=normalizeLegacy(snapshot,original);
+  assert.equal(changesFor(snapshot,local).length,0);
+  local.sections.footer.texts[1][0]='Vragen over onze diensten';
+  assert.deepEqual(changesFor(snapshot,local).map(c=>c.data.stable_key),['menu.footer']);
+});
+
+function applyPlan(snapshot,{changes,ids}) {
+  for(const change of changes) {
+    let item=snapshot.items.find(row=>row.id===change.id);
+    if(!item) {
+      item={key:change.data.stable_key,id:change.id,lock:0};
+      snapshot.items.push(item);
+    }
+    assert.equal(item.lock,change.lock);
+    item.lock++;
+    item.draft=change.data;
+    item.intent=change.intent;
+  }
+  for(const item of snapshot.items.filter(row=>ids.includes(row.id))) {
+    if(item.intent==='publish') {item.live=item.draft;delete item.draft;}
+    else delete item.live;
+  }
+}
+
+test('Een duplicaat blijft na opnieuw ophalen privé en bewaart de volledige titel en CTA',async()=>{
+  const files=await readdir(new URL('../dist/assets/',import.meta.url));
+  const {duplicateDocument,fullTitle}=await import('../dist/assets/'+files.find(name=>name.startsWith('content.')&&name.endsWith('.js')));
+  const snapshot=fixture(),local=assemble(snapshot);
+  const original=structuredClone(assemble(snapshot,false));
+  const copy=duplicateDocument(local.docs[0],local.docs);
+  const route='kennisbank/'+copy.id;
+  local.docs.unshift(copy);
+  local.sections.header.texts[0][0]='Losse wijziging';
+  const save=itemPlan(snapshot,itemWork(snapshot,local,route),route);
+  assert.deepEqual(save.ids,[]);
+  assert.deepEqual(save.changes.map(c=>[c.data.stable_key,c.intent]),[['article.'+copy.id,'keep']]);
+  applyPlan(snapshot,save);
+  const fresh=assemble(snapshot).docs.find(doc=>doc.id===copy.id);
+  assert.equal(fresh.status,'draft');
+  assert.equal(fullTitle(fresh),'Test titel (kopie)');
+  assert.equal(fresh.body[1].ctaId,'question');
+  assert.notEqual(fresh.body[1].blockId,original.docs[0].body[1].blockId);
+  assert.deepEqual(assemble(snapshot,false),original);
+});
+
+test('Opslaan isoleert de geopende editor en bewaart ander onvoltooid werk in de tab',()=>{
+  const snapshot=fixture(),local=assemble(snapshot);
+  const hidden=snapshot.items.find(i=>i.key==='section.hero');
+  hidden.draft=structuredClone(hidden.live);
+  hidden.draft.translations[0].copy.title='Eerder bewaard';
+  local.services[0].plans[0].price='geen bedrag';
+  local.sections.header.texts[0][0]='Desktop';
+  local.sections.mobile.texts[0][0]='Mobiel';
+  local.phone='085-1234567';
+  const submitted=itemWork(snapshot,local,'paginas/mobile');
+  const plan=itemPlan(snapshot,submitted,'paginas/mobile');
+  assert.deepEqual(plan.changes.map(c=>c.data.stable_key),['menu.main']);
+  assert.deepEqual(plan.ids,plan.changes.map(c=>c.id));
+  applyPlan(snapshot,plan);
+  const site=assemble(snapshot,false);
+  assert.equal(site.sections.mobile.texts[0][0],'Mobiel');
+  assert.notEqual(site.sections.header.texts[0][0],'Desktop');
+  assert.notEqual(site.phone,local.phone);
+  assert.equal(hidden.draft.translations[0].copy.title,'Eerder bewaard');
+  const refreshed=assemble(snapshot);
+  assert.equal(retainEdits(refreshed,submitted,local),true);
+  assert.equal(refreshed.sections.header.texts[0][0],'Desktop');
+  assert.equal(refreshed.services[0].plans[0].price,'geen bedrag');
+  assert.equal(refreshed.phone,local.phone);
+});
+
+for(const [kind,area] of [['article','kennisbank'],['page','paginas']]) {
+  test((kind==='article'?'Een nieuw artikel':'Een nieuwe pagina')+' blijft privé tot expliciete publicatie en kan daarna direct worden opgeslagen',()=>{
+    const snapshot=fixture(),local=assemble(snapshot);
+    const route=area+'/new';
+    const doc={...structuredClone(local.docs[0]),id:'new',slug:'nieuw',kind,status:'draft',category:pair('Anders')};
+    doc.body.forEach(b=>delete b.blockId);
+    local.docs.unshift(doc);
+    const create=itemPlan(snapshot,itemWork(snapshot,local,route),route);
+    assert.deepEqual(create.ids,[]);
+    applyPlan(snapshot,create);
+    const draft=assemble(snapshot);
+    assert.equal(draft.docs.find(d=>d.id==='new').status,'draft');
+    draft.sections.footer.texts[4][0]='Voettekst';
+    const footer=itemPlan(snapshot,itemWork(snapshot,draft,'paginas/footer'),'paginas/footer');
+    applyPlan(snapshot,footer);
+    assert.deepEqual(assemble(snapshot,false).docs.map(d=>d.id),['test']);
+    assert.equal(assemble(snapshot,false).sections.footer.texts[4][0],'Voettekst');
+    const publish=itemPlan(snapshot,itemWork(snapshot,draft,route),route,'publish');
+    assert.equal(draft.docs.find(d=>d.id==='new').status,'draft');
+    assert.equal(publish.ids.length,2);
+    applyPlan(snapshot,publish);
+    const online=assemble(snapshot);
+    online.docs.find(d=>d.id==='new').title=pair('Nieuwe titel');
+    const save=itemPlan(snapshot,itemWork(snapshot,online,route),route);
+    assert.deepEqual(save.changes.map(c=>c.data.stable_key),[kind+'.new']);
+    assert.deepEqual(save.ids,[save.changes[0].id]);
+    applyPlan(snapshot,save);
+    assert.equal(assemble(snapshot,false).docs.find(d=>d.id==='new').title[0],'Nieuwe titel');
+    applyPlan(snapshot,itemPlan(snapshot,itemWork(snapshot,online,route),route,'offline'));
+    assert.equal(assemble(snapshot,false).docs.length,1);
+    assert.equal(assemble(snapshot).docs.find(d=>d.id==='new').status,'draft');
+  });
+}
+
+test('Een gedeelde CTA en haar plaatsing zijn afzonderlijk op te slaan',()=>{
+  const snapshot=fixture(),local=assemble(snapshot);
+  local.docs[0].body.push({...slot,ctaId:'extra'});
+  local.ctas.push({...local.ctas[0],id:'extra',label:pair('Meer')});
+  const view=itemWork(snapshot,local,'ctas/extra');
+  const plan=itemPlan(snapshot,view,'ctas/extra');
+  assert.deepEqual(plan.changes.map(c=>c.data.stable_key),['cta.extra']);
+  applyPlan(snapshot,plan);
+  const fresh=assemble(snapshot);
+  assert.equal(retainEdits(fresh,view,local),true);
+  assert.equal(fresh.docs[0].body.length,3);
+  assert.equal(assemble(snapshot,false).docs[0].body.length,2);
+  assert.deepEqual(itemPlan(snapshot,itemWork(snapshot,fresh,'kennisbank/test'),'kennisbank/test').changes.map(c=>c.data.stable_key),['article.test']);
+});
+
+test('Vertalingen, zichtbaarheid en gedeelde contactvelden respecteren de editor waar ze zijn aangepast',()=>{
+  const snapshot=fixture(),work=assemble(snapshot);
+  work.sections.hero.texts[1][0]='Kop';
+  work.sections.hero.texts[1][1]='English';
+  work.sections.hero.visible=false;
+  work.phone='085-5555555';
+  work.language='en';
+  const edited=new Map([['sections.hero.texts.1.0','paginas/hero'],['sections.hero.texts.1.1','talen'],['sections.hero.visible','paginas/home']]);
+  const lang=itemWork(snapshot,work,'talen',edited);
+  assert.deepEqual(lang.sections.hero.texts[1],['title','English']);
+  assert.equal(lang.phone,'085-8008533');
+  const hero=itemWork(snapshot,work,'paginas/hero',edited);
+  assert.deepEqual(hero.sections.hero.texts[1],['Kop','title EN']);
+  assert.equal(hero.sections.hero.visible,true);
+  const contact=itemWork(snapshot,work,'contact',edited);
+  assert.equal(contact.language,'nl');
+  assert.deepEqual(itemPlan(snapshot,contact,'contact').changes.map(c=>c.data.stable_key).sort(),['menu.main','site.main']);
+  assert.equal(itemWork(snapshot,work,'paginas/home',edited).sections.hero.visible,false);
+});

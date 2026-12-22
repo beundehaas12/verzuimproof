@@ -96,6 +96,38 @@
   </svg>
 
   <div class="ios-status-color" aria-hidden="true"></div>
+  <section id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-copy" data-source="Cookiebanner" tabindex="-1" hidden>
+    <div class="cookie-head">
+      <svg class="cookie-mark" aria-hidden="true" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="24" fill="var(--mint)"/>
+        <path d="M37.6 23.8A13.7 13.7 0 1 1 23.8 10.4a6.3 6.3 0 0 0 6.8 6.8 6.3 6.3 0 0 0 7 6.6Z" fill="#b9e6d3" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <g fill="currentColor">
+          <circle cx="19" cy="19" r="2"/><circle cx="26" cy="24" r="1.7"/>
+          <circle cx="17.5" cy="27.5" r="1.5"/><circle cx="27" cy="31" r="1.8"/>
+          <circle cx="30" cy="10" r="1.65"/><circle cx="37" cy="16" r="2.1"/>
+        </g>
+      </svg>
+      <h2 id="cookie-title" data-en="Your cookie choice">Jouw cookiekeuze</h2>
+      <button type="button" class="cookie-close" aria-label="Sluiten zonder je keuze te wijzigen" data-en-label="Close without changing your choice">
+        <svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg>
+      </button>
+    </div>
+    <p id="cookie-copy">
+      <span data-en="May we use a cookie to remember your language on your next visit? We don’t use tracking cookies.">Mogen we met een cookie je taal onthouden voor je volgende bezoek? We gebruiken geen trackingcookies.</span>
+      <button type="button" data-info="privacy" aria-haspopup="dialog" data-en="Privacy policy">Privacyverklaring</button>
+    </p>
+    <div class="cookie-actions">
+      <button type="button" class="btn" data-consent="decline">
+        <svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg>
+        <span data-en="Decline">Weigeren</span>
+      </button>
+      <button type="button" class="btn" data-consent="allow">
+        <svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg>
+        <span data-en="Allow">Toestaan</span>
+      </button>
+    </div>
+    <p class="cookie-warning" role="status" hidden data-en="Your browser couldn’t save this choice. You can close the banner and continue browsing.">Je browser kon je keuze niet opslaan. Je kunt de banner sluiten en de site blijven gebruiken.</p>
+  </section>
   <header class="masthead" data-source="Hoofdnavigatie">
     <div class="wrap head-inner">
       <a class="brand" href="#top" aria-label="Verzuimproof">Verzuim<span>proof</span></a>
@@ -130,7 +162,7 @@
           <svg class="icon" aria-hidden="true"><use href="#lucide-phone"/></svg>
           <span>085-8008533</span>
         </a>
-        <button class="btn head-btn" data-contact="algemeen" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg>Contact</button>
+        <button class="btn head-btn" data-contact="algemeen" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg><span data-en="Contact">Contact</span></button>
         <button class="hamburger" aria-controls="mobile-menu" aria-haspopup="dialog" aria-expanded="false" aria-label="Menu openen" data-en-label="Open menu"><svg class="icon" aria-hidden="true"><use href="#lucide-menu"/></svg></button>
       </div>
     </div>
@@ -189,7 +221,7 @@
           </div>
           <div class="menu-contact">
             <span data-call></span>
-            <button class="btn" data-contact="algemeen" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg>Contact</button>
+            <button class="btn" data-contact="algemeen" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#lucide-message-circle-more"/></svg><span data-en="Contact">Contact</span></button>
           </div>
         </div>
       </div>
@@ -389,7 +421,13 @@
         <button data-info="crov" aria-haspopup="dialog" data-en="CROV certification">CROV-certificering</button>
         <button data-info="privacy" aria-haspopup="dialog">Privacy</button>
       </nav>
-      <small>© 2026 Verzuimproof</small>
+      <div class="foot-meta">
+        <small>© 2026 Verzuimproof</small>
+        <button type="button" class="cookie-settings" aria-controls="cookie-banner" aria-expanded="false" hidden>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+          <span data-en="Cookie settings">Cookiekeuze</span>
+        </button>
+      </div>
     </div>
   </footer>
 
@@ -531,6 +569,10 @@
         <p data-en="Your details stay in this browser and are cleared when you submit or close the form.">Je gegevens blijven in deze browser. Zodra je het formulier verstuurt of sluit, wissen we de ingevulde gegevens.</p>
         <h3 data-en="Employee privacy">Privacy van medewerkers</h3>
         <p data-en="Please leave employee names and medical information out of any initial enquiry.">Deel bij een eerste contact geen namen of medische gegevens van medewerkers.</p>
+        <div id="cookie-details">
+          <h3 data-en="Cookies">Cookies</h3>
+          <p data-en="One cookie stores your choice for 180 days. If you agree, it also remembers your language. You can change your choice at the bottom of any page. If you decline, we remove the language from the cookie.">We bewaren je keuze 180 dagen in één cookie. Alleen met jouw toestemming onthoudt die ook je taal. Je kunt je keuze onderaan elke pagina aanpassen. Kies je voor weigeren, dan verwijderen we de taal uit de cookie.</p>
+        </div>
         <h3 data-en="Visiting the site">Bezoek aan de website</h3>
         <p data-en="We do not use advertising or analytics cookies. Our hosting provider may process technical data to serve and protect the site. UWV’s privacy policy applies when you visit its website.">We gebruiken geen advertentie- of analysecookies. De hostingdienst kan technische gegevens verwerken om de pagina te tonen en te beveiligen. Voor de website van UWV geldt de eigen privacyverklaring van UWV.</p>
       </section>

@@ -1,0 +1,42 @@
+import {readFile,readdir} from 'node:fs/promises';
+import {readArticles} from './articles.mjs';
+
+const read = file => readFile(new URL('./src/'+file,import.meta.url),'utf8');
+
+// The dev server and production build share the same small ES module graph.
+// Only the admin and locally edited previews load the content catalog.
+export async function makeWorkspace(asset,files=new Map()) {
+  const local = new Map();
+  const link = source => {
+    for (const [file,url] of local) source=source.replaceAll('./'+file,'./'+url.slice('assets/'.length));
+    return source;
+  };
+  const emit = async (file,source) => local.set(file,await asset(file,source));
+  const images = (await readdir(new URL('./src/assets/',import.meta.url))).filter(name=>name.endsWith('.webp'));
+  const seed = {
+    template:await read('index.html'), articles:await readArticles(),
+    assets:Object.fromEntries(images.map(name=>[name,'/'+(files.get('assets/'+name)||'assets/'+name)]))
+  };
+  await emit('seed.js','export default '+JSON.stringify(seed)+';\n');
+  await emit('render.js',await read('render.js'));
+  for (const file of ['labels','routes','convert','workspace','item-save','media','repository','content','blocks','ctas','preview','website','icons','fields','cta-ui','editors','preview-auth','admin']) {
+    await emit(file+'.js',link(await read('cms/'+file+'.js')));
+  }
+  const css = await read('cms/admin.css');
+  await emit('admin.css',css.replace(/url\(assets\/([^)]+)\)/g,(_,name)=>'url('+(files.get('assets/'+name)||name).split('/').pop()+')'));
+  const paths = Object.fromEntries([...local].map(([key,url])=>[key,'/'+url]));
+  const boot = (await read('cms/boot.js')).replaceAll("'/assets/admin.js'",JSON.stringify(paths['admin.js']))
+    .replaceAll("'/assets/website.js'",JSON.stringify(paths['website.js']))
+    .replaceAll("'/assets/preview.js'",JSON.stringify(paths['preview.js']))
+    .replaceAll("'/assets/admin.css'",JSON.stringify(paths['admin.css']));
+  return {
+    html:(await read('cms/admin.html')).replace('admin.css',paths['admin.css']).replace('admin.js',paths['admin.js']),
+    script:boot+'\n'+await siteScript()
+  };
+}
+
+export async function siteScript() {
+  const labels = (await read('cms/labels.js')).replaceAll('export const ','const ');
+  const cookies = (await read('cookies.js')).replaceAll('export function ','function ');
+  return `function startSite(settings) {\n  'use strict';\n  settings ??= {};\n  const defaults = (()=>{\n${labels}\nreturn {topics,responses,errors};})();\n${cookies}\n${await read('app.js')}\n}\n`;
+}

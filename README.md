@@ -18,6 +18,41 @@ Op de Mac bouwt **Start-Verzuimproof.command** de site en opent die in je browse
 
 Bij een draaiende productiepreview kun je na `npm run build` de pagina verversen. De preview vindt de nieuwe CSS- en JavaScript-bestanden automatisch. Herstart de server wel als de servercode zelf is gewijzigd.
 
+## Websitebeheer
+
+De [roadmap](ROADMAP.md) volgt de voortgang van de aansluiting op Supabase. Werk bij elke gecontroleerde oplevering het bijbehorende vinkje bij. Laat de stap open als de eindcontrole nog ontbreekt.
+
+Start met `npm run dev` en open [het dashboard](http://127.0.0.1:4174/admin/) en [de website](http://127.0.0.1:4174/) in twee tabbladen. Controleer wijzigingen door de website te verversen. Als de Mac-starter een andere poort kiest, gebruik dan voor beide tabbladen het adres uit Terminal. Voeg voor het dashboard `/admin/` toe.
+
+Log in met het e-mailadres en wachtwoord van het handmatig aangemaakte, bevestigde Supabase-account. Alleen de eerder gekoppelde gebruikers-ID heeft beheerrechten. De lokale preview bewaart de Supabase-sessie in de sessieopslag van dit tabblad. Bij verversen controleert het dashboard je toegang opnieuw. Na uitloggen of na maximaal acht uur is een nieuwe aanmelding nodig. Als je browser sessieopslag blokkeert, vervalt de lokale aanmelding bij herladen. De online versie gebruikt de serverroute met HttpOnly-cookies.
+
+**De werkversie en publicatie staan in Supabase.** Start de gekoppelde preview met `npm run build` en `PORT=4174 node server.mjs`. Oudere versies uit de browser zijn bij Versies apart te vergelijken op het adres en de poort waar ze zijn opgeslagen. Ze worden nooit vanzelf overgenomen. De [roadmap](ROADMAP.md) toont de status per fase.
+
+1. Open **Pagina’s** voor de sectievolgorde, paginagegevens, navigatie, footer en informatievensters. De inhoud van een nieuwe pagina bestaat uit losse blokken. Je kunt vanuit de footer en CTA’s naar die pagina linken.
+2. Bij **Kennisbank** maak je een artikel. Begin met een praktische gids, een praktijkvoorbeeld of je eigen indeling. Bij **Dupliceren** wordt de kopie meteen als privéconcept opgeslagen. Wacht op de bevestiging voordat je ververst. Latere wijzigingen bewaar je met **Concept opslaan**. Klik op het plusje boven of tussen de blokken om daar een alinea, tussenkop, citaat of CTA in te voegen. Sleep een blok aan de zes puntjes naar de groene lijn of verplaats het met de pijltjes. Met Escape annuleer je het slepen. Pas ook de CTA onderaan aan. Kies **Concept opslaan** om privé verder te schrijven. Met **Publiceren** zet je het artikel online.
+3. Bij **Diensten** kies je één venster of een vergelijking met pakketten. Naam, prijs, pluspunten en acties worden op de kaart en in het venster verwerkt. Trainingen heeft een eigen sectie. De oorspronkelijke diensten kun je verbergen. Zelf toegevoegde diensten kun je ook verwijderen.
+4. In **CTA’s** beheer je de bibliotheek met losse knoppen en volledige blokken. Kies **Nieuwe CTA** en vul de tekst en bestemming in. In een artikel of pagina kun je met **CTA kiezen** een bestaande CTA koppelen of met **Nieuwe CTA** direct een toevoegen aan de bibliotheek én de tekst. Dit kan ook bij de afsluiting. Klik op het aantal plekken om de gekoppelde onderdelen te openen. Na opslaan werkt de CTA op alle gekoppelde plekken door. Sla de plaatsing in de tekst apart op met het artikel of de pagina. Met **Hier tonen** regel je de zichtbaarheid per plek. Dupliceer een CTA in de bibliotheek en kies **Vervangen** als je een eigen variant nodig hebt. Verwijder eerst alle koppelingen voordat je de CTA zelf verwijdert.
+5. Met **NL** en **EN** wissel je de taal van de inhoud. Stel onder **Talen** de standaardtaal in. Vul de verplichte teksten in voor alle actieve talen. **Contact** bevat het telefoonnummer, een optioneel e-mailadres in de footer, contactonderwerpen, formulierteksten, foutmeldingen en bevestigingen.
+6. Met **Opslaan** of Cmd/Ctrl + S bewaar je alleen het geopende onderdeel. Een wijziging aan online inhoud verschijnt meteen op de site. Bij een concept bewaart de sneltoets het concept privé. **Voorbeeld** opent het werk vanuit het actieve beheertabblad. Niet-opgeslagen tekst op andere schermen blijft in dit tabblad beschikbaar tot je het vernieuwt of sluit.
+7. In de editor van een artikel of pagina kun je met **Publicatie inplannen** een tijdstip kiezen. Bij **Versies** kun je de planning annuleren om verder te werken. Met **Offline halen** zet je online inhoud na bevestiging terug naar een privéconcept. **Alle wijzigingen terugdraaien** verwijdert na bevestiging ook de opgeslagen concepten. Vanaf de tweede publicatie kun je een eerdere uitgave herstellen als er geen openstaande wijzigingen meer zijn.
+8. **JSON exporteren** bewaart de inhoud en de uploads op je computer. De meegeleverde foto’s staan in `src/assets`. Een export bevat geen aanmeldgegevens of sessies.
+
+### Cookiekeuze
+
+Onder **Pagina’s → Cookiebanner** bewerk je de teksten in beide talen. Met **Voorbeeld** kun je de banner ook na een eerdere keuze bekijken. Dit voorbeeld en het losse HTML-bestand bewaren de testkeuze alleen op de geopende pagina.
+
+Op de tweetalige website verschijnt de banner bij het eerste bezoek. Sluiten laat de keuze open. De site schrijft pas na een keuze de cookie `vp_choice_v1` voor 180 dagen. Bij weigeren bevat die alleen `declined`. Na toestemming bevat die `nl` of `en` en werkt de taalknop de voorkeur bij. Via **Cookiekeuze** in de voettekst kun je de toestemming intrekken. Een expliciete taal in de URL heeft voorrang. De keuze geldt alleen voor de taalvoorkeur. Er zijn geen analyse- of advertentiescripts gekoppeld.
+
+### Aansluiten op een backend
+
+- **cms.mjs** bouwt de beheermodules voor de ontwikkelserver en de productiebuild. De publieke site laadt de editor alleen op de beheerroute. **src/cms/boot.js** start de normale site of de lokale weergave.
+- **src/cms/content.js** maakt de begininhoud uit het bestaande HTML-sjabloon en de artikelbestanden. **src/cms/labels.js** bevat de gedeelde contactonderwerpen en meldingen. **src/cms/editors.js** en **src/cms/fields.js** genereren de formulieren. **src/cms/admin.js** regelt de werkwijze en navigatie.
+- **src/cms/convert.js** vertaalt het dashboard naar afzonderlijke databaseonderdelen. **src/cms/workspace.js** leest ze terug en bepaalt de wijzigingen. De oudere browsergegevens zijn beschikbaar via **src/cms/repository.js**.
+- **src/cms/ctas.js** zet bestaande knoppen en contactblokken bij het openen om naar afzonderlijke bibliotheekitems. De JSON-export gebruikt versie 2 met definities in `content.ctas`. Een plaatsing bewaart alleen `ctaId`, `type` en `hidden`. De koppelingen worden bij weergave ingevuld door `resolveCtas`. Bewaar de verwijzingen in de backend en controleer bij verwijderen ook de koppelingen in concepten.
+- De JSON-export heeft velden `version`, `content` en `media`. Vertalingen zijn paren in volgorde Nederlands en Engels. CTA’s verwijzen naar stabiele dienst-, pakket- en document-ID’s. De vaste secties gebruiken de veldvolgorde van de selectors in `bindings`. Geef die velden bij structurele sjabloonwijzigingen vaste sleutels of migreer bestaande waarden.
+- **src/cms/preview.js** en **src/render.js** verzorgen de website en voorbeelden. Het voorbeeld gebruikt een tijdelijk kanaal met het geopende beheertabblad. **src/cms/website.js** laadt uitsluitend een gepubliceerde versie.
+- **api/admin.mjs** verzorgt de online beheersessie en **api/page.mjs** de metadata en paginaroutes. **api/site.mjs** levert de openbare gegevens, foto's en sitemap. Zie [Supabase](supabase/README.md) voor de controles en de resterende stappen. Het contactformulier simuleert nog steeds verzending.
+
 ## Op je telefoon via wifi
 
 Verbind je telefoon en je Mac met hetzelfde vertrouwde netwerk. Dubbelklik op **Start-Verzuimproof-Wifi.command** of voer in de projectmap `npm run dev -- --lan` uit. Open op je telefoon het volledige adres dat Terminal toont, inclusief `http://` en het poortnummer. De server kiest een privéadres van de Mac. Als er geen of meerdere privéadressen zijn, meldt de server dat en start hij niet.
@@ -34,7 +69,7 @@ De broncode staat in **src**. De gegenereerde map **dist** bevat alleen de webbe
 | `npm test` | Bouwt opnieuw en controleert bestanden, cacheverwijzingen, de lichte huisstijl en lokaal servergedrag. |
 | `npm run dev` | Serveert src voor ontwikkeling op deze computer. |
 | `npm run dev -- --lan` | Serveert src op het privéadres van de computer. |
-| `npm run preview` | Serveert de productiebuild op [het lokale adres](http://127.0.0.1:4173/). |
+| `npm run preview` | Serveert de productiebuild met gepubliceerde inhoud uit Supabase op [het lokale adres](http://127.0.0.1:4174/). Gebruik `VP_SITE=static npm run preview` voor een losse voorvertoning van de meegeleverde inhoud. |
 | `npm run bundle` | Maakt Verzuimproof-Rust.html met alle beelden, scripts, lettertypen en stijlen. |
 
 ## Kennisbank
@@ -47,7 +82,7 @@ Kopieer een bestand uit **src/artikelen** en geef het een unieke naam met kleine
 - Zet de foto als WebP in **src/assets** en vul de bestandsnaam in bij `image`. Gebruik bij voorkeur een liggende foto van 1140 × 760 pixels met het onderwerp in het midden.
 - Vul voor `alt`, `category`, `title` en `summary` eerst de Nederlandse en daarna de Engelse tekst in. Zet in beide titels eventueel één `\n` vóór het deel dat in de paginakop cursief mag staan. Op de kaart en in het browsertabblad komt daar een spatie. In `body` begint elk blok met `p` voor een alinea, `h2` voor een tussenkop of `blockquote` voor een uitgelicht voorbeeld. Daarna volgen beide teksten in dezelfde volgorde.
 - Voeg voor een dienst een blok toe zoals `["service", "wia", "Bekijk de WIA-check", "See the WIA review"]`. De opties `verzuim`, `wia`, `abonnementen` en `samenwerking` openen een dienstvenster. Met `trainingen` scrol je naar de trainingssectie op de homepage. De beide navigatiemenu’s linken ook direct naar die sectie.
-- Leg in `contact` het vaste onderwerp uit de lijst in **src/app.js** vast bij `topic`. De velden `question`, `explanation` en `label` bevatten de twee taalversies. Optionele bronlinks in `sources` bevatten het HTTPS-adres en de twee linkteksten.
+- Leg in `contact` het vaste onderwerp uit de lijst in **src/cms/labels.js** vast bij `topic`. De velden `question`, `explanation` en `label` bevatten de twee taalversies. Optionele bronlinks in `sources` bevatten het HTTPS-adres en de twee linkteksten.
 - Controleer de pagina via `npm run dev`. De build maakt de kaart, leestijd, pagina en navigatie aan. Bij meer dan drie artikelen verschijnt **Bekijk de kennisbank** onder de drie nieuwste kaarten. Het overzicht toont negen artikelen per pagina.
 
 ## Aanpassen
@@ -63,8 +98,8 @@ Kopieer een bestand uit **src/artikelen** en geef het een unieke naam met kleine
 - **src/assets** bevat de foto’s, de lettertypen en hun licenties. [Beeldmateriaal.md](Beeldmateriaal.md) licht de fictieve fotografie toe.
 - [Poortwachter.md](Poortwachter.md) bevat de achtergrondinformatie en bronnen voor de Dossier Check en CROV.
 
-## Eventueel later op Vercel
+## Publiceren op Vercel
 
-Gebruik de projectmap met package.json en vercel.json als hoofdmap. De configuratie kiest `npm run build` en publiceert uitsluitend dist. De optionele omgevingsvariabele SITE_URL bepaalt de canonieke URL en de deelafbeelding. Er is geen domein verzonnen.
+Gebruik de projectmap met package.json en vercel.json als hoofdmap. De build maakt dist en de serverfuncties staan in api. De Vercel-build gebruikt `VP_SITE=server`. De serverfunctie haalt gepubliceerde inhoud op uit Supabase. Het basisadres voor de sitemap en canonieke links komt uit `SITE_URL` of het door Vercel ingestelde productiedomein.
 
-De demonstratie blijft buiten de zoekindex via noindex. Controleer vóór een commerciële lancering de prijzen en pakketten, sluit het formulier aan op een eigen ontvangstadres en werk de privacytekst bij. Controleer de ontvangst en bevestiging voor beide talen en contactkanalen. Pas daarna de instelling voor indexering in build.mjs aan.
+Indexering blijft standaard uitgeschakeld. Pas na controle van inhoud, prijzen, contactmail en privacy kan `VP_INDEX=1` worden gezet voor de productieomgeving. De e-mailkoppeling staat op pauze.
