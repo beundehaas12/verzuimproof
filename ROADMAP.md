@@ -88,11 +88,13 @@ De [handmatige testchecklist](TESTCHECKLIST.md) houdt de resultaten van je eigen
 ## 10. Adressen en livegang
 
 - [x] Oude artikeladressen en de Nederlandse en Engelse redirects in de database testen.
-- [ ] Queryroutes, taalpaden en redirects in de hostingomgeving testen.
+- [x] Queryroutes, taalpaden, oude artikeladressen en redirects op Vercel testen. Alle 16 paden in de sitemap zijn bereikbaar. Ook adressen zonder afsluitende slash zijn gecontroleerd.
 - [x] Metadata voor 16 paden, het genereren van de sitemap en standaard uitgeschakelde indexering lokaal controleren.
-- [ ] De daadwerkelijke serverrespons voor metadata, sitemap en indexering op het definitieve domein controleren.
+- [x] De metadata, sitemap en `noindex` op [verzuimproof.vercel.app](https://verzuimproof.vercel.app/) controleren.
+- [ ] De controle herhalen op het definitieve domein en indexering pas na akkoord inschakelen.
 - [x] Een lokale inhoudsback-up van uitgave 1 maken met alle negen foto’s. Na teruglezen zijn er geen verschillen met de oorspronkelijke export.
-- [ ] Een volledige databaseback-up en herstelproef in een aparte omgeving uitvoeren vóór livegang.
-- [ ] Na akkoord de productieomgeving omschakelen en verifiëren.
+- [ ] Een volledige databaseback-up en herstelproef in een aparte omgeving uitvoeren. Bij de livegang op Vercel staat dit nog open.
+- [x] Na akkoord via de openbare GitHub-branch `main` naar Vercel uitrollen. De website leest uit Supabase. Het [inlogscherm](https://verzuimproof.vercel.app/admin/) en de sessiecontrole voor een uitgelogde bezoeker zijn gecontroleerd.
+- [ ] Inloggen en een privéconcept dupliceren met het beheerdersaccount op de live site.
 
 [Datamodel](docs/datamodel/README.md) · [Veldkoppelingen](docs/datamodel/veldkoppelingen.md) · [Database en controles](supabase/README.md)

@@ -1,4 +1,4 @@
-import {pathFor} from './routes.js';
+import {pathFor,resolveTemplateLink} from './routes.js';
 import {resolveCtas} from './ctas.js';
 import {template,groups,assets,bindings,initial,asEntry,serviceTypes,value,actionTarget,validSource} from './content.js';
 import {imageUrl,rememberImage} from './repository.js';
@@ -231,15 +231,13 @@ function applyPaths(doc,data,pages,slug,preview,published) {
   for (const a of all(doc,'a[href]')) {
     const href=a.getAttribute('href');
     if (/^(https?:|tel:|mailto:)/.test(href)) continue;
-    const url=new URL(href,'https://local.invalid/'+(slug?'artikelen/a.html':''));
-    const id=url.hash.slice(1);
+    const {page,hash}=resolveTemplateLink(href,slug);
+    const id=hash.slice(1);
     if (id && data.sections[id]?.visible===false) a.hidden=true;
     if (href.startsWith('#') && (!slug || !data.order.includes(id))) continue;
-    let page=url.searchParams.get('pagina');
-    if (url.pathname.startsWith('/artikelen/')) page=url.pathname.split('/').pop().slice(0,-5);
     if(published) {
       const match=data.docs.find(d=>d.slug===page);
-      a.setAttribute('href',pathFor(page,match?.kind)+url.hash);
+      a.setAttribute('href',pathFor(page,match?.kind)+hash);
       continue;
     }
     if (page && !pages.has('artikelen/'+page+'.html') && !pages.has('paginas/'+page+'.html')) {
@@ -248,7 +246,7 @@ function applyPaths(doc,data,pages,slug,preview,published) {
     const params=new URLSearchParams();
     if (preview) params.set('voorbeeld',preview);
     if (page) params.set('pagina',page);
-    a.setAttribute('href','/'+(params.size?'?'+params:'')+url.hash);
+    a.setAttribute('href','/'+(params.size?'?'+params:'')+hash);
   }
 }
 
@@ -276,6 +274,8 @@ export function mount(params,record) {
   applyDocument(doc,data,docs,page?slug:null);
   applyPaths(doc,data,pages,page?slug:null,preview,!!record?.publication);
   for (const selector of ['title','meta[name=description]']) document.querySelector(selector).replaceWith(doc.querySelector(selector));
+  // The freshly mounted template starts in Dutch, even on an English server route.
+  document.documentElement.lang=doc.documentElement.lang;
   document.body.replaceWith(doc.body);
   const open=params.get('venster');
   const messages=group=>Object.fromEntries(Object.entries(group).map(([id,text])=>[id,value(text)]));

@@ -93,7 +93,7 @@ function readLanguage() {
   if (settings.single) return setLanguage(defaultLanguage);
   const requested = new URLSearchParams(location.search).get('lang');
   const preferred = ['nl','en'].includes(requested) ? requested :
-    settings.translatePath && location.pathname!=='/' ? (location.pathname.startsWith('/en/')?'en':'nl') : cookieSettings.language();
+    settings.translatePath && location.pathname!=='/' ? (/^\/en(?:\/|$)/.test(location.pathname)?'en':'nl') : cookieSettings.language();
   setLanguage(preferred || defaultLanguage);
 }
 function showLanguages(open, option) {

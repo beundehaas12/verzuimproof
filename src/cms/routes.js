@@ -2,7 +2,7 @@
 export function routeForURL(url) {
   const match=url.pathname.match(/^\/artikelen\/([a-z0-9-]+)\.html$/);
   let page=url.searchParams.get('pagina')||match?.[1];
-  const en=url.searchParams.get('lang')==='en'||url.pathname.startsWith('/en/');
+  const en=url.searchParams.get('lang')==='en'||/^\/en(?:\/|$)/.test(url.pathname);
   const root=en?'/en/':'/',library=en?'/en/knowledge-base/':'/kennisbank/';
   if(page && /^[a-z0-9-]+$/.test(page)) {
     const overview=page.match(/^overzicht(?:-(\d+))?$/);
@@ -17,8 +17,16 @@ export function routeForURL(url) {
   return {requested:path,number:1};
 }
 export function translatePath(path,language) {
+  if(!path.endsWith('/')) path+='/';
   const nl=path.replace(/^\/en\/knowledge-base\//,'/kennisbank/').replace(/^\/en\//,'/').replace(/^\/kennisbank\/page\/(\d+)\/$/,'/kennisbank/pagina/$1/');
   return language==='en'?('/en'+nl).replace(/^\/en\/kennisbank\//,'/en/knowledge-base/').replace(/^\/en\/knowledge-base\/pagina\/(\d+)\/$/,'/en/knowledge-base/page/$1/'):nl;
+}
+// Section CTAs are added after the article template has been rendered.
+// Only an actual HTML filename identifies another article.
+export function resolveTemplateLink(href,detail) {
+  const url=new URL(href,detail?'https://local.invalid/artikelen/':'https://local.invalid/');
+  const file=url.pathname.match(/^\/artikelen\/([a-z0-9-]+)\.html$/);
+  return {page:file?.[1]||url.searchParams.get('pagina'),hash:url.hash};
 }
 export function pathFor(slug,kind) {
   if(!slug) return '/';

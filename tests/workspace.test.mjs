@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {convert,layout} from '../src/cms/convert.js';
 import {itemPlan,itemWork,retainEdits} from '../src/cms/item-save.js';
 import {assemble,changesFor,cmsError} from '../src/cms/workspace.js';
-import {pathFor,routeForURL,translatePath} from '../src/cms/routes.js';
+import {pathFor,resolveTemplateLink,routeForURL,translatePath} from '../src/cms/routes.js';
 import {mediaRequest} from '../src/cms/media.js';
 import {siteApi} from '../api/site.mjs';
 
@@ -105,8 +105,20 @@ test('Kennisbank en taalpaden begrijpen ook eerdere query- en HTML-links',()=>{
   assert.deepEqual(resolve('/en/knowledge-base/page/3/'),{requested:'/en/knowledge-base/',number:3});
   assert.equal(translatePath(pathFor('overzicht-2'),'en'),'/en/knowledge-base/page/2/');
   assert.equal(translatePath('/en/knowledge-base/wia-aanvraag/','nl'),'/kennisbank/wia-aanvraag/');
+  assert.equal(translatePath('/en','nl'),'/');
+  assert.equal(translatePath('/kennisbank','en'),'/en/knowledge-base/');
+  assert.deepEqual(resolve('/en'),{requested:'/en/',number:1});
   assert.equal(pathFor('over-ons','page'),'/over-ons/');
   assert.throws(()=>pathFor('https://example.org'));
+});
+test('Een CTA naar Trainingen binnen een artikel verwijst in beide talen naar de startpagina',()=>{
+  for(const href of ['#trainingen','../index.html#trainingen']) {
+    const {page,hash}=resolveTemplateLink(href,true);
+    assert.equal(pathFor(page)+hash,'/#trainingen');
+    assert.equal(translatePath(pathFor(page),'en')+hash,'/en/#trainingen');
+  }
+  assert.equal(resolveTemplateLink('wia-aanvraag.html',true).page,'wia-aanvraag');
+  assert.equal(resolveTemplateLink('/?pagina=over-ons',true).page,'over-ons');
 });
 test('De publieke proxy kan uitsluitend de openbare lezer aanroepen',async()=>{
   let count=0;
