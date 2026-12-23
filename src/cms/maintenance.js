@@ -28,16 +28,12 @@ export function maintenancePage(url,site) {
           <p class="intro">${en?'We’re updating our website.':'We werken aan onze website.'}
             ${phone?(en?'Have a question about sickness absence? Give us a call.':'Heb je een vraag over verzuim? Je kunt ons gewoon bellen.'):
               (en?'Please try again later.':'Probeer het later nog eens.')}</p>
-          <div class="actions">
-            ${phone?`<a class="btn" href="tel:${site.tel}">
+          ${phone?`<div class="actions">
+            <a class="btn" href="tel:${site.tel}">
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h4l1 5-2 2c1 3 3 5 6 6l2-2 5 1v4q0 3-4 2C10 20 4 14 3 7Q2 3 5 3Z"/></svg>
               ${en?'Call':'Bel'} ${site.phone}
-            </a>`:''}
-            <a class="btn${phone?' outline':''}" href="">
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 5v6h-6m6 0a8 8 0 1 0-2 7"/></svg>
-              ${en?'Try again':'Opnieuw proberen'}
             </a>
-          </div>
+          </div>`:''}
         </div>
         ${illustration(503)}
       </div>

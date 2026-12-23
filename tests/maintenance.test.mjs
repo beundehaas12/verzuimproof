@@ -41,6 +41,7 @@ test('Onderhoud vervangt alle gepubliceerde routes door een zelfstandige melding
     assert.equal(result.headers.Vary,'Cookie');
     assert.match(result.body,path.startsWith('/en/')?/<html lang="en">/:/<html lang="nl">/);
     assert.match(result.body,/href="tel:\+31858008533"/);
+    assert.doesNotMatch(result.body,/href=""|Opnieuw proberen|Try again/);
     assert.match(result.body,/href="\/assets\/style\.[\da-f]+\.css"/);
     assert.doesNotMatch(result.body,/<script|vp-publication|Grip op verzuim/);
   }
