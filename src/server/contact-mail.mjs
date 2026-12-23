@@ -5,6 +5,18 @@ export function mailConfigured(env={}) {
     && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(env.VP_CONTACT_KEY||''));
 }
 
+// Plain text keeps the original enquiry readable when quoted in a reply.
+function enquiryText(subject,contact) {
+  const call=contact.channel==='phone';
+  const first=call?contact.phone:contact.email;
+  const second=call?contact.email:contact.phone;
+  return [
+    contact.message || (call?'Terugbelverzoek':'Contactverzoek per e-mail'),
+    [contact.name,first+' (voorkeur)',second].join('\n'),
+    [subject,'Via '+contact.source+' · '+contact.language.toUpperCase()].join('\n')
+  ].join('\n\n');
+}
+
 // The mailbox authenticates the sender. Only the private CMS setting may select
 // the recipient. The visitor's address belongs in Reply-To, never in From or To.
 export async function deliver(env,route,contact,createTransport) {
@@ -20,13 +32,7 @@ export async function deliver(env,route,contact,createTransport) {
   };
   if(contact) {
     message.replyTo={address:contact.email};
-    message.text=[
-      subject,'',
-      'Naam: '+contact.name,'E-mailadres: '+contact.email,'Telefoonnummer: '+contact.phone,
-      'Contactvoorkeur: '+(contact.channel==='phone'?'Telefoon':'E-mail'),
-      'Herkomst: '+contact.source,'Taal: '+contact.language.toUpperCase(),
-      '','Bericht',contact.message||'Geen bericht ingevuld.'
-    ].join('\n');
+    message.text=enquiryText(subject,contact);
   }
   const transport=(createTransport || (await import('nodemailer')).createTransport)({
     host:'smtp.strato.de',port:465,secure:true,tls:{minVersion:'TLSv1.2'},

@@ -53,8 +53,32 @@ test('Contact haalt alleen de gepubliceerde route op en gebruikt het adres van d
   assert.equal(message.html,undefined);
   assert.equal(message.subject,'Verzuimproof · '+route.subject);
   for(const field of ['name','email','phone','source','message']) assert.ok(message.text.includes(valid[field]));
-  assert.match(message.text,/Contactvoorkeur: Telefoon/);
-  assert.match(message.text,/Taal: EN/);
+  assert.equal(message.text,[
+    'Graag advies.','Bedankt!','',
+    'Renée','+31 (0) 85 123 4567 (voorkeur)','someone@example.org','',
+    'Dossiercheck · WIA','Via Artikel · WIA · EN'
+  ].join('\n'));
+});
+
+test('De aanvraag begint met het bericht, gevolgd door het voorkeursadres en de herkomst',async()=>{
+  const {handle,messages}=fixture();
+  await request(handle,{...valid,channel:'email',language:'nl',source:'Diensten',message:'Beste team,\n\nKunnen jullie dit dossier controleren?'});
+  const {message}=messages[0];
+  assert.equal(message.text,[
+    'Beste team,','','Kunnen jullie dit dossier controleren?','',
+    'Renée','someone@example.org (voorkeur)','+31 (0) 85 123 4567','',
+    'Dossiercheck · WIA','Via Diensten · NL'
+  ].join('\n'));
+  assert.equal(message.replyTo.address,valid.email);
+  assert.equal(message.html,undefined);
+});
+
+test('Zonder bericht staat het soort contactverzoek bovenaan',async()=>{
+  for(const [channel,heading] of [['phone','Terugbelverzoek'],['email','Contactverzoek per e-mail']]) {
+    const {handle,messages}=fixture();
+    await request(handle,{...valid,channel,message:'  '});
+    assert.ok(messages[0].message.text.startsWith(heading+'\n\n'+valid.name+'\n'));
+  }
 });
 
 test('De echte mailbibliotheek maakt één leesbare tekstmail, ook met accenten en regeleinden',async()=>{

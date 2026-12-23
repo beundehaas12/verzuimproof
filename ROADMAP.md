@@ -88,8 +88,9 @@ Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHE
 
 - [x] Een privéontvanger in beheer scheiden van het openbare adres en de nieuwsbrief.
 - [x] Verzending via STRATO bouwen met vast onderwerp, herkomst, contactvoorkeur en antwoordadres. De afhandeling van fouten en de mailinhoud zijn lokaal getest zonder echte e-mail.
-- [ ] Koppelsleutel en STRATO-mailbox in Vercel instellen en opnieuw uitrollen.
-- [ ] Ontvangst van testmail en echte aanvraag controleren, inclusief Beantwoorden.
+- [x] Koppelsleutel en STRATO-mailbox in Vercel instellen en opnieuw uitrollen. Ontvangst van de testmail bevestigd.
+- [x] Een echte aanvraag voor Dossiercheck · Verzuim ontvangen met onderwerp, herkomst, contactvoorkeur en bericht.
+- [ ] In de mailbox controleren of Beantwoorden het adres van de aanvrager invult.
 - [ ] Een werkend openbaar contactadres controleren voor de site uit onderhoud gaat.
 
 ## 8. Gebruiksgemak
