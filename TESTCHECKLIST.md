@@ -2,7 +2,7 @@
 
 [Dashboard openen](http://127.0.0.1:4174/admin/) · [Website openen](http://127.0.0.1:4174/) · [Roadmap](ROADMAP.md)
 
-**Voortgang** — 47 van 58 geslaagd · 11 open
+**Voortgang** — 47 van 58 geslaagd · 11 open, waarvan 1 hertest
 
 Onderdelen 1 t/m 5 zijn afgerond. Open staan **6.4 t/m 6.7**, **7.7** en **8.1 t/m 8.6**.
 
@@ -72,7 +72,7 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 - [x] **6.1** Verander alleen de schrijfwijze van het eigen telefoonnummer. Controleer de weergave en bellinks in de navigatie, het mobiele menu, de dienstvensters en het contactblok.
 - [x] **6.2** Voeg een veelgestelde vraag toe en controleer het antwoord op de website.
 - [x] **6.3** Sleep een vraag aan de zes puntjes naar een andere plek. Klik op **Opslaan** en controleer de volgorde na verversen van het dashboard en de website.
-- [ ] **6.4** Upload een afbeelding, gebruik die voor een artikelkaart en controleer de afbeelding na verversen.
+- [ ] **6.4** **Probleem · hertest** — Upload een JPG, PNG of WebP van maximaal 12 MB. Kies de foto voor een artikelkaart, sla het concept op en controleer de foto na verversen.
 - [ ] **6.5** Wijzig de volgorde van de secties op de startpagina. Controleer het resultaat.
 - [ ] **6.6** Verberg een sectie, controleer de website en maak de sectie weer zichtbaar.
 - [ ] **6.7** Bewerk een Engelse vertaling. Controleer of de Nederlandse tekst gelijk blijft.
@@ -108,3 +108,4 @@ De bevestiging van het contactformulier is gesimuleerd. De daadwerkelijke e-mail
 | 3.12 | Bij een bestaande categorie blokkeerde een afwijkende Engelse boventitel het opslaan. | Onbekend | Gesloten | De tester bevestigde op 23 december 2026 dat het opslaan, bekijken, publiceren, wijzigen en offline halen van de pagina is gelukt. |
 | 5.5 | Bij een nieuwe dienst stond het telefoonnummer boven de pakketten. | Desktop | Gesloten | De tester bevestigde op 23 december 2026 dat het telefoonnummer bij nieuwe diensten onder de pakketten staat. |
 | 6.3 | Bij het verplaatsen met de pijltjes bleef de oude plek open en verscheen een ander antwoord. | Onbekend | Gesloten | De tester bevestigde op 23 december 2026 dat het verslepen en opslaan van de vragen werkt. |
+| 6.4 | Het uploaden van een foto gaf een algemene melding zonder uitleg over het bestand of de oorzaak. | Onbekend | Hertest nodig | De bestandslimiet en formaten staan bij de knop. De extra WebP-omzetting en foutmeldingen zijn lokaal getest. De oorspronkelijke foto is nog niet opnieuw geprobeerd. |

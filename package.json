@@ -11,5 +11,10 @@
     "test": "node build.mjs && node --test tests/*.test.mjs",
     "bundle": "node build.mjs && node standalone.mjs"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@stacksjs/ts-webp": "0.1.7"
+  }
 }

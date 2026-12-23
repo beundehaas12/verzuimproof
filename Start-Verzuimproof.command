@@ -8,6 +8,9 @@ elif [[ ! -f server.mjs && -f "$HOME/Projects/Verzuimproof/verzuimproof/server.m
   cd "$HOME/Projects/Verzuimproof/verzuimproof"
 fi
 echo 'Verzuimproof · productieversie · stoppen met Ctrl+C'
+if [[ ! -f node_modules/@stacksjs/ts-webp/dist/index.js ]]; then
+  npm install --ignore-scripts --no-fund --no-audit
+fi
 node build.mjs
 node --input-type=module <<'NODE'
 import {start} from './server.mjs';

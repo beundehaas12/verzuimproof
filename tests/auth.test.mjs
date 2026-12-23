@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {previewAuth} from '../src/cms/preview-auth.js';
 import {adminApi,project} from '../api/admin.mjs';
+import {readFile} from 'node:fs/promises';
+import {maxStored,webpPrefix} from '../src/cms/media.js';
 
 const creds={email:'admin@example.invalid',password:'test-password-only'};
 const tokens={access_token:'access-value',refresh_token:'refresh-value',expires_in:3600};
@@ -28,6 +30,26 @@ function fixture(responses=[],local=true) {
   }
   return {send,calls};
 }
+
+test('De upload onderscheidt limiet, opslag en registratie zonder interne foutdetails',async()=>{
+  const file=await readFile(new URL('../src/assets/gesprek-sm.webp',import.meta.url));
+  const request={action:'media',mode:'upload',stock:false,id:crypto.randomUUID(),width:10,height:12,image:webpPrefix+file.toString('base64')};
+  const headers={cookie:'vp-access=access-value'};
+  const error=[400,{message:'test-password-only'}];
+  for(const [changes,answers,pattern] of [
+    [{image:'data:image/svg+xml;base64,YQ=='},[],/WebP/],
+    [{image:'data:image/png;base64,YQ=='},[],/WebP/],
+    [{image:webpPrefix+Buffer.alloc(maxStored+1).toString('base64')},[],/2 MB/],
+    [{},[error],/opgeslagen/],
+    [{},[[200,{}],error],/mediabibliotheek/]
+  ]) {
+    const {send,calls}=fixture([[200,true],...answers]);
+    const res=await send({...request,...changes},headers);
+    assert.equal(res.status,400);
+    assert.match(res.data.message,pattern);
+    assert.equal(calls.length,1+answers.length);
+  }
+});
 
 test('Geen toegang met de lokale demovlag, lege invoer of een ander domein',async()=>{
   const {send,calls}=fixture();

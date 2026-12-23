@@ -4,9 +4,10 @@ import {assets,groups,initial,fullTitle,slugify,uid,createDocument,duplicateDocu
 import {itemWork,itemPlan,retainEdits} from './item-save.js';
 import {assemble,changesFor,cmsError,normalizeLegacy} from './workspace.js';
 import {imageData} from './media.js';
+import {prepareImage,uploadTypes} from './prepare.js';
 import {read,imageUrl,rememberImage,clearImages} from './repository.js';
 import {icon} from './icons.js';
-import {esc,logo,src,btn,tool,link,panel,hint,pill,cols,date,get,set,languageSwitch} from './fields.js';
+import {esc,logo,src,photoSource,btn,tool,link,panel,hint,pill,cols,date,get,set,languageSwitch} from './fields.js';
 import {editors,categoryPicker,categoryForm} from './editors.js';
 import {categoryChoice,categoryOptions} from './categories.js';
 import {placements,usage,routeFor,withLibrary,resolveCtas,slotFor,connect,ctaError,templateCta,subjectChange} from './ctas.js';
@@ -22,6 +23,8 @@ const nav={
 const labels={home:'Startpagina',archive:'Kennisbankoverzicht',...Object.fromEntries(Object.entries(groups).map(([id,[label]])=>[id,label]))};
 const status={draft:'Concept',published:'Online'};
 let localAccount, sessionCheck, checking=false, signOut=false;
+const sessionInterval=240000;
+let lastVerified=0,lastActivity=0;
 let loggedIn=false,lang=0,filter='all',picker='',timer,live,data;
 let dirty=false,legacyOpen=false;
 
@@ -71,11 +74,22 @@ const searchBox=`<label class="search">${icon('search',17)}<input type="search" 
 const editLanguage=()=>languageSwitch('lang',lang,'Taal van de inhoud');
 const blockLanguages=createBlockLanguages();
 const blockLanguage=block=>blockLanguages.get(block,lang);
-const upload=`<label class="button primary">${icon('publish',17)}Afbeelding uploaden<input class="sr" type="file" accept="image/webp,image/png,image/jpeg" id="upload"></label>`;
+const upload=`<div class="upload-control">
+  <label class="button primary">${icon('publish',17)}<span>Afbeelding uploaden</span>
+    <input class="sr" type="file" accept="${uploadTypes.join(',')}" aria-describedby="upload-help" id="upload">
+  </label>
+  <small id="upload-help">JPG, PNG of WebP · maximaal 12 MB</small>
+  <p role="alert" class="upload-error"></p>
+</div>`;
 const newDoc=kind=>btn('new:'+kind,kind==='article'?'Nieuw artikel':'Nieuwe pagina','plus','primary');
 const publicLink=`<a href="/" class="button plain" target="_blank" rel="noopener" title="Bekijk website">Website ${icon('go',16)}</a>`;
 
 async function account(action,values={}) {
+  const result=await sendAccount(action,values);
+  if(result.authenticated) lastVerified=Date.now();
+  return result;
+}
+async function sendAccount(action,values) {
   if(localAccount) return localAccount(action,values);
   const response=await fetch('/api/admin',{
     method:'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(24000),
@@ -91,6 +105,7 @@ async function account(action,values={}) {
   return result;
 }
 function login(notice='') {
+  clearImages();
   document.body.className='';
   document.title='Inloggen · Verzuimproof';
   document.body.innerHTML=`<main class="login">
@@ -188,12 +203,51 @@ function showArticle(id) {
     if(loggedIn && selected()===id) render();
   }).catch(failure).finally(()=>{if(loadingArticle===id)loadingArticle=null;});
 }
-async function loadPhotos(next) {
-  for(const a of next.assets) {
-    if(!a.path.startsWith('uploads/') || a.archived || imageUrl(a.name,assets)) continue;
-    const response=await account('media',{mode:'read',stock:false,id:a.id});
+// Serialize reads so duplicate thumbnails reuse the same result and a token
+// refresh cannot race another image request. Skip rows that have scrolled away.
+let photoQueue=Promise.resolve();
+const nearbyPhotos=new WeakSet();
+function loadPhoto(name,el) {
+  const read=photoQueue.then(async()=>{
+    if(!loggedIn || (el && (!el.isConnected || (photoObserver && !nearbyPhotos.has(el))))) return;
+    const cached=imageUrl(name,assets);
+    if(cached) return cached;
+    const file=snapshot.assets.find(a=>!a.archived && a.name===name && a.path.startsWith('uploads/'));
+    if(!file) return;
+    const response=await account('media',{mode:'read',stock:false,id:file.id});
+    if(!loggedIn) return;
     if(!response.image) throw Error('Je sessie is verlopen. Log opnieuw in.');
-    rememberImage(a.name,response.image);
+    rememberImage(name,response.image);
+    return response.image;
+  });
+  photoQueue=read.catch(()=>{});
+  return read;
+}
+async function displayPhoto(el) {
+  try {
+    const url=await loadPhoto(el.dataset.photo,el);
+    if(url && el.isConnected) {
+      el.src=url;
+      photoObserver?.unobserve(el);
+    }
+  } catch {
+    if(el.isConnected) el.alt='Foto niet geladen';
+  }
+}
+const photoObserver=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries) {
+    if(!isIntersecting) nearbyPhotos.delete(target);
+    else {
+      nearbyPhotos.add(target);
+      displayPhoto(target);
+    }
+  }
+},{rootMargin:'160px'});
+function watchPhotos() {
+  photoObserver?.disconnect();
+  for(const el of $$('img[data-photo]:not([src])')) {
+    if(photoObserver) photoObserver.observe(el);
+    else displayPhoto(el);
   }
 }
 async function syncStock(files) {
@@ -208,7 +262,6 @@ async function syncStock(files) {
   }
 }
 async function applySnapshot(next) {
-  await loadPhotos(next);
   const published=assemble(next,false),work=assemble(next);
   live={work:published,revision:next.published};
   snapshot=next;
@@ -221,7 +274,9 @@ async function enter(resume=false) {
   clearInterval(sessionCheck);
   if(!resume || !dirty || !data) await applySnapshot(await request('read'));
   loggedIn=true;
-  sessionCheck=setInterval(verifySession,240000);
+  sessionCheck=setInterval(()=>{
+    if(!document.hidden && lastActivity>lastVerified && Date.now()-lastVerified>=sessionInterval) verifySession();
+  },sessionInterval);
   render();
   syncStock(snapshot.assets).catch(()=>toast('De meegeleverde foto’s werken lokaal. Bij de volgende aanmelding proberen we de kopie in Supabase opnieuw te maken.',true));
 }
@@ -388,7 +443,7 @@ function docStatus(d) {
 function docRow(d,short=false) {
   const i=data.docs.indexOf(d);
   return `<div class="doc-row" data-search="${esc(nameOf(d)+' '+d.category.join(' ')+' '+d.slug)}" data-status="${d.status}">
-    <a class="doc-main" href="#${routeFor(d)}">${d.kind==='article'?`<img src="${src(d.image)}" alt="">`:icon('page')}
+    <a class="doc-main" href="#${routeFor(d)}">${d.kind==='article'?`<img ${photoSource(d.image)} alt="">`:icon('page')}
     <div><b>${esc(nameOf(d))}</b><small>${d.kind==='article'?esc([d.category[0],d.date?date(d.date):''].filter(Boolean).join('  ·  ')):esc('/'+d.slug)}</small></div></a>
     ${docStatus(d)}${short?'':tool('duplicate:'+i,'Dupliceren','copy')}
     <a class="tool" href="#${routeFor(d)}" title="Bewerken" aria-label="Bewerk ${esc(nameOf(d))}">${icon('edit',17)}</a></div>`;
@@ -438,10 +493,13 @@ function services() {
 }
 function gallery(selecting=false) {
   const images=[...data.uploads,...Object.keys(assets).filter(name=>name!=='gesprek-sm.webp')];
-  return `<div class="gallery">${images.map(name=>{
-    const label=name.startsWith('item-')?'Upload '+(data.uploads.indexOf(name)+1):name.split('.')[0];
-    const used=JSON.stringify([data.docs,data.sections]).split('"'+name+'"').length-1;
-    return `<button class="photo" data-cmd="${selecting?'pick':'view'}:${name}"><img src="${src(name)}" alt="${esc(label)}"><span>${esc(label)}<small>${used?used+'× gebruikt':'Vrij'}</small></span></button>`;
+  const counts=new Map();
+  for(const {image} of [...data.docs,...Object.values(data.sections)])
+    if(image) counts.set(image,(counts.get(image)||0)+1);
+  return `<div class="gallery">${images.map((name,i)=>{
+    const label=name.startsWith('item-')?'Upload '+(i+1):name.split('.')[0];
+    const used=counts.get(name);
+    return `<button class="photo" data-cmd="${selecting?'pick':'view'}:${name}"><img ${photoSource(name)} alt="${esc(label)}"><span>${esc(label)}<small>${used?used+'× gebruikt':'Vrij'}</small></span></button>`;
   }).join('')}</div>`;
 }
 function publication() {
@@ -520,6 +578,7 @@ function render(reset=false) {
   if(current()==='ctas') filterCtas($('.canvas'),filter);
   else searchRows();
   window.scrollTo(0,top);
+  watchPhotos();
 }
 function toast(message,error=false) {
   clearTimeout(timer);
@@ -536,6 +595,7 @@ function dialog(title,body,wide=false) {
   el.setAttribute('aria-labelledby','modal-title');
   el.innerHTML=`<div class="panel-head"><h2 id="modal-title">${esc(title)}</h2>${tool('close','Sluiten','close')}</div><div class="panel-body">${body}</div>`;
   if (!el.open) el.showModal();
+  watchPhotos();
 }
 function confirmAction(cmd,title,text,label) {
   dialog(title,hint(text)+`<div class="inline">${btn('close','Annuleren')}${btn(cmd,label,'','danger solid')}</div>`);
@@ -562,6 +622,7 @@ function searchRows(){
       <span>Pagina ${listPage} van ${pages}</span>${btn('list-next','Volgende','right','soft',listPage===pages?'disabled':'')}</div>`;
     holder.innerHTML=(rows.slice((listPage-1)*size,listPage*size).map(d=>docRow(d)).join('')||
       '<p class="empty">Geen resultaten gevonden.</p>')+controls;
+    watchPhotos();
     return;
   }
   let n=0;
@@ -579,31 +640,49 @@ function showMedia(name) {
   const usage=[];
   for(const [id,s] of Object.entries(data.sections)) if(s.image===name) usage.push(link('paginas/'+id,esc(labels[id]),'page'));
   for(const d of data.docs) if(d.image===name) usage.push(link(routeFor(d),esc(nameOf(d)),'book'));
-  dialog('Afbeelding',`<img class="large-photo" src="${src(name)}" alt="">`+hint(usage.length?'Gebruikt in':'Nog niet in gebruik')+usage.join('')+
+  dialog('Afbeelding',`<img class="large-photo" ${photoSource(name)} alt="">`+hint(usage.length?'Gebruikt in':'Nog niet in gebruik')+usage.join('')+
     (!usage.length&&data.uploads.includes(name)?btn('unlist:'+name,'Uit bibliotheek verwijderen','trash','plain danger'):''));
 }
-async function uploadImage(file) {
-  if (!file || !['image/webp','image/png','image/jpeg'].includes(file.type)) throw Error('Kies een PNG-, JPG- of WebP-afbeelding.');
-  if (file.size>12*1024*1024) throw Error('Kies een afbeelding kleiner dan 12 MB.');
-  const img=await createImageBitmap(file);
-  const canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(img.width,img.height));
-  canvas.width=Math.round(img.width*scale); canvas.height=Math.round(img.height*scale);
-  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-  img.close();
-  const id=crypto.randomUUID(),name='item-'+id+'.webp';
-  const image=canvas.toDataURL('image/webp',0.84);
-  const response=await account('media',{mode:'upload',stock:false,id,image,width:canvas.width,height:canvas.height});
-  if(!response.uploaded || !loggedIn) throw Error('De foto is niet opgeslagen. Log opnieuw in.');
-  rememberImage(name,image);
-  snapshot.assets.unshift({name,id,bucket:'vp-images',path:'uploads/'+id+'.webp'});
-  live.work.uploads.unshift(name);
-  data.uploads.unshift(name);
-  if (picker) {set(data,picker,name);mark();}
-  picker='';
-  render(); toast('Afbeelding toegevoegd');
+async function uploadImage(input) {
+  const file=input.files[0];
+  input.value='';
+  if(!file || busy || pending()) return;
+  const control=input.closest('.upload-control');
+  const label=control.querySelector('span'),error=control.querySelector('.upload-error');
+  const target=picker;
+  busy=true;
+  input.disabled=true;
+  error.textContent='';
+  label.textContent='Foto verwerken…';
+  try {
+    const photo=await prepareImage(file);
+    const id=crypto.randomUUID(),name='item-'+id+'.webp';
+    label.textContent='Uploaden…';
+    const response=await account('media',{mode:'upload',stock:false,id,...photo});
+    if(!response.uploaded || !loggedIn) throw Error('De foto is niet opgeslagen. Log opnieuw in.');
+    rememberImage(name,photo.image);
+    snapshot.assets.unshift({name,id,bucket:'vp-images',path:'uploads/'+id+'.webp'});
+    live.work.uploads.unshift(name);
+    data.uploads.unshift(name);
+    if(target && picker===target && input.isConnected && $('#modal').open) {
+      set(data,target,name);
+      mark();
+      picker='';
+    }
+    if(input.isConnected) render();
+    toast('Afbeelding toegevoegd');
+  } catch(e) {
+    if(input.isConnected) error.textContent=e.message;
+    else if(loggedIn) toast(e.message,true);
+  } finally {
+    input.disabled=false;
+    label.textContent='Afbeelding uploaden';
+    busy=false;
+  }
 }
 async function exportData(){
   await loadArticles(data.docs.filter(d=>d.compact).map(d=>d.id));
+  for(const name of data.uploads) if(!await loadPhoto(name)) throw Error('Een foto ontbreekt in de export. Probeer het opnieuw.');
   const media=Object.fromEntries(data.uploads.map(name=>[name,imageUrl(name,assets)]));
   const blob=new Blob([JSON.stringify({version:2,content:data,media},null,2)],{type:'application/json'});
   const el=document.createElement('a');
@@ -764,10 +843,17 @@ function preview() {
   const key=crypto.randomUUID();
   const channel=new BroadcastChannel('vp-preview-'+key);
   channel.onmessage=async event=>{
-    if(event.data?.type!=='ready'||!loggedIn)return;
+    if(!loggedIn) return;
+    if(event.data?.type==='photo' && data.uploads.includes(event.data.name)) {
+      const {name}=event.data;
+      const image=await loadPhoto(name).catch(()=>null);
+      if(loggedIn) channel.postMessage({type:'image',name,image});
+      return;
+    }
+    if(event.data?.type!=='ready') return;
     const target=data.docs.find(d=>d.slug===event.data.slug && d.compact);
     if(target) try {await loadArticles([target.id]);} catch(e) {failure(e);return;}
-    if(loggedIn) channel.postMessage({work:data,selected:doc?.id,media:Object.fromEntries(data.uploads.map(n=>[n,imageUrl(n,assets)]))});
+    if(loggedIn) channel.postMessage({work:data,selected:doc?.id});
   };
   setTimeout(()=>channel.close(),30*60*1000);
   const url=new URL('/',location.href);
@@ -1366,7 +1452,7 @@ document.addEventListener('change',event=>{
     if(pair) selectCategory(pair);
     return;
   }
-  if (event.target.id==='upload') uploadImage(event.target.files[0]).catch(failure);
+  if (event.target.id==='upload') uploadImage(event.target);
   else update(event);
 });
 document.addEventListener('keydown',event=>{
@@ -1386,6 +1472,9 @@ window.addEventListener('resize',()=>{
   if (window.innerWidth>1000&&document.body.classList.contains('drawer')) execute('menu');
 });
 document.addEventListener('close',()=>{picker='';},true);
+for(const event of ['pointerdown','keydown','scroll']) document.addEventListener(event,()=>{lastActivity=Date.now();},{passive:true});
 window.addEventListener('pageshow',event=>{ if(event.persisted) verifySession(); });
-document.addEventListener('visibilitychange',()=>{if(loggedIn && !document.hidden) verifySession();});
+document.addEventListener('visibilitychange',()=>{
+  if(loggedIn && !document.hidden && Date.now()-lastVerified>=sessionInterval) verifySession();
+});
 verifySession();

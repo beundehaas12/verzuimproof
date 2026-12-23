@@ -227,7 +227,11 @@ function applyPaths(doc,data,pages,slug,preview,published) {
   for (const img of all(doc,'img,source')) {
     const attr=img.matches('source')?'srcset':'src';
     const name=img.getAttribute(attr).split('/').pop();
-    img.setAttribute(attr,imageUrl(name,assets));
+    const url=imageUrl(name,assets);
+    if(preview && !url && data.uploads.includes(name)) {
+      img.removeAttribute(attr);
+      img.dataset.previewPhoto=name;
+    } else img.setAttribute(attr,url);
   }
   for (const a of all(doc,'a[href]')) {
     const href=a.getAttribute('href');
@@ -251,13 +255,28 @@ function applyPaths(doc,data,pages,slug,preview,published) {
   }
 }
 
+function previewPhotos(key) {
+  const images=all(document,'img[data-preview-photo]');
+  if(!images.length) return;
+  const pending=new Set(images.map(el=>el.dataset.previewPhoto));
+  const channel=new BroadcastChannel('vp-preview-'+key);
+  const timer=setTimeout(()=>channel.close(),30000);
+  channel.onmessage=({data})=>{
+    if(data?.type!=='image'||!pending.delete(data.name)) return;
+    if(data.image) for(const img of images)
+      if(img.dataset.previewPhoto===data.name) img.src=data.image;
+    if(!pending.size) {clearTimeout(timer);channel.close();}
+  };
+  for(const name of pending) channel.postMessage({type:'photo',name});
+}
+
 export async function receivePreview(key) {
   if(!/^[a-f0-9-]{36}$/.test(key)) throw Error('Ongeldig voorbeeld.');
   const channel=new BroadcastChannel('vp-preview-'+key);
   try {
     return await new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(Error('Dit voorbeeld is verlopen. Open een nieuw voorbeeld vanuit het beheer.')),4000);
-      channel.onmessage=({data})=>{clearTimeout(timer);resolve(data);};
+      channel.onmessage=({data})=>{if(data?.work){clearTimeout(timer);resolve(data);}};
       channel.postMessage({type:'ready',slug:new URLSearchParams(location.search).get('pagina')});
     });
   } finally {channel.close();}
@@ -278,6 +297,7 @@ export function mount(params,record) {
   // The freshly mounted template starts in Dutch, even on an English server route.
   document.documentElement.lang=doc.documentElement.lang;
   document.body.replaceWith(doc.body);
+  if(preview) previewPhotos(preview);
   const open=params.get('venster');
   const messages=group=>Object.fromEntries(Object.entries(group).map(([id,text])=>[id,value(text)]));
   return {topics:messages(data.topics),responses:messages(data.responses),errors:messages(data.errors),

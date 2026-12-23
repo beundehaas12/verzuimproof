@@ -1,4 +1,4 @@
-import {mediaRequest} from '../src/cms/media.js';
+import {mediaRequest,MediaError} from '../src/cms/media.js';
 // Only the project's publishable API key. Privileged credentials are never needed here.
 export const project = 'https://nosdxjvxfibcbcsjchms.supabase.co';
 export const apikey = 'sb_publishable_7bnzzp457iRP24CanvqwLQ_ZxRSwz3i';
@@ -75,6 +75,9 @@ export function adminApi({transport=fetch,preview=false}={}) {
       res.end(JSON.stringify(body));
     };
     const locked={authenticated:false};
+    const mediaFailure=(err,session)=>err instanceof MediaError
+      ? send(400,{message:err.message},session)
+      : send(503,{message:'De mediaservice is tijdelijk niet bereikbaar. Probeer het opnieuw.'},session);
     let op;
     try {
       if(req.method!=='POST') return send(405,{message:'Gebruik POST.'});
@@ -116,7 +119,7 @@ export function adminApi({transport=fetch,preview=false}={}) {
           try {
             const result=await mediaRequest({project,apikey,token:access,transport},data);
             return send(200,{authenticated:true,...result},session);
-          } catch {return send(400,{message:'Afbeelding verwerken mislukt. Controleer het bestand en probeer het opnieuw.'},session);}
+          } catch(err) {return mediaFailure(err,session);}
         }
         const result=await post('/rest/v1/rpc/vp_cms',{command:data.command,payload:data.payload},access);
         if(result.status===401 || result.data?.message==='cms.access_denied') return send(200,locked,null);

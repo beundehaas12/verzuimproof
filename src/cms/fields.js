@@ -5,6 +5,10 @@ import {imageUrl} from './repository.js';
 export const esc = text => String(text??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export const logo = '<span class="brand">Verzuim<span>proof</span></span>';
 export const src = name=>esc(imageUrl(name,assets));
+export function photoSource(name) {
+  const url=src(name);
+  return url?`src="${url}" loading="lazy"`:`data-photo="${esc(name)}"`;
+}
 export const btn=(cmd,label,symbol='',style='soft',args='')=>`<button type="button" class="button ${style}" data-cmd="${cmd}" ${args}>${symbol?icon(symbol,17):''}${label}</button>`;
 export const tool=(cmd,title,symbol,disabled=false)=>`<button type="button" class="tool" data-cmd="${cmd}" aria-label="${esc(title)}" title="${esc(title)}" ${disabled?'disabled':''}>${icon(symbol,17)}</button>`;
 export const link=(href,label,symbol='',style='soft')=>`<a href="#${href}" class="button ${style}">${symbol?icon(symbol,17):''}${label}</a>`;
@@ -62,7 +66,7 @@ export function fields(data,lang) {
   }
   function imageField(path) {
     const name=get(data,path);
-    return `<div class="picture"><img src="${src(name)}" alt="">${btn('choose:'+path,'Afbeelding kiezen','image')}</div>`;
+    return `<div class="picture"><img ${photoSource(name)} alt="">${btn('choose:'+path,'Afbeelding kiezen','image')}</div>`;
   }
   return {field,bi,toggle,select,action,tools,points,imageField};
 }

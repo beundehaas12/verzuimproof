@@ -61,7 +61,8 @@ De [handmatige testchecklist](TESTCHECKLIST.md) houdt de resultaten van je eigen
 
 - [x] Privéopslag voor WebP, toegangsregels en koppeling met bestaande bestanden, mobiele foto en alt-teksten instellen.
 - [x] De negen meegeleverde foto’s in de privéopslag gekoppeld aan hun registraties en op aanwezigheid gecontroleerd.
-- [ ] Een nieuwe upload via de ingelogde browser controleren.
+- [x] JPG, PNG en WebP in de browser verkleinen en als WebP versturen. De extra encoder, transparante PNG’s, limieten en foutmeldingen zijn lokaal getest.
+- [ ] Een nieuwe upload via de ingelogde browser controleren en de artikelkaart na verversen bekijken (hertest 6.4).
 - [x] Alleen gepubliceerde gegevens aan de website leveren.
 - [x] De lokale website en het dashboard standaard op poort 4174 openen. Ook op een automatisch gekozen poort laden beide dezelfde Supabase-publicatie. De tester bevestigde dat de gewijzigde voettekst na verversen zichtbaar blijft.
 - [x] De taak voor geplande publicaties iedere minuut laten draaien en het eerste geslaagde taakresultaat controleren. De site vraagt de actuele versie op bij het openen.
@@ -82,6 +83,7 @@ De [handmatige testchecklist](TESTCHECKLIST.md) houdt de resultaten van je eigen
 
 ## 9. Kwaliteit en prestaties
 
+- [x] Ongebruikte sessiecontroles overslaan en eigen foto’s op aanvraag laden. De lokale simulatie met 15 uploads gaf geen fotoverzoeken bij het inloggen en geen periodieke sessieverzoeken in een uur zonder activiteit.
 - [x] Gasttoegang, afwijzing van een ongeldige sessie en afscherming van concepten in Supabase testen.
 - [ ] De afscherming van nieuw geüploade media met een echt Storage-object controleren.
 - [x] Kaarten en zoekopdrachten bij 500 en 10.000 artikelen meten op tijdelijke, geïndexeerde voorbeelddata. Geen meting van de hele website.

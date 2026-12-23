@@ -14,6 +14,8 @@ De functie `sendRequest` simuleert een geslaagde verzending. Er gaat geen e-mail
 
 ## De site bekijken
 
+Voer bij een nieuwe installatie eerst `npm ci` uit in de projectmap. De Mac-starters installeren het pakket voor beeldverwerking automatisch als het ontbreekt.
+
 Op de Mac bouwt **Start-Verzuimproof.command** de site en opent die in je browser. Deze versie is alleen op de Mac bereikbaar. Je kunt na een build ook **dist/index.html** rechtstreeks openen.
 
 Bij een draaiende productiepreview kun je na `npm run build` de pagina verversen. De preview vindt de nieuwe CSS- en JavaScript-bestanden automatisch. Herstart de server wel als de servercode zelf is gewijzigd.
@@ -36,6 +38,15 @@ Log in met het e-mailadres en wachtwoord van het handmatig aangemaakte, bevestig
 6. Met **Opslaan** of Cmd/Ctrl + S bewaar je alleen het geopende onderdeel. Een wijziging aan online inhoud verschijnt meteen op de site. Bij een concept bewaart de sneltoets het concept privé. **Voorbeeld** opent het werk vanuit het actieve beheertabblad. Niet-opgeslagen tekst op andere schermen blijft in dit tabblad beschikbaar tot je het vernieuwt of sluit.
 7. In de editor van een artikel of pagina kun je met **Publicatie inplannen** een tijdstip kiezen. Bij **Versies** kun je de planning annuleren om verder te werken. Met **Offline halen** zet je online inhoud na bevestiging terug naar een privéconcept. **Alle wijzigingen terugdraaien** verwijdert na bevestiging ook de opgeslagen concepten. Vanaf de tweede publicatie kun je een eerdere uitgave herstellen als er geen openstaande wijzigingen meer zijn.
 8. **JSON exporteren** bewaart de inhoud en de uploads op je computer. De meegeleverde foto’s staan in `src/assets`. Een export bevat geen aanmeldgegevens of sessies.
+9. Kies in **Media** of bij een artikelkaart **Afbeelding uploaden**. JPG, JPEG, PNG en WebP mogen maximaal 12 MB per bestand zijn. Exporteer een HEIC-foto eerst als JPEG. De browser maakt een WebP van maximaal 1800 pixels op de langste zijde en maximaal 2 MB. Sla na het kiezen ook het artikel of de sectie op om de foto daar te gebruiken.
+
+### Verbruik van Supabase en Vercel
+
+De browser probeert eerst de ingebouwde WebP-encoder en laadt alleen bij een probleem de extra encoder in het dashboard. Het origineel blijft op het apparaat. Het dashboard haalt eigen uploads pas op als ze in beeld komen, als een voorbeeld ze nodig heeft of bij een volledige export. Het hergebruikt de opgehaalde foto’s in hetzelfde tabblad tot afmelden of verversen.
+
+De periodieke sessiecontrole slaat verborgen en ongebruikte tabbladen over. Bij terugkeer na vier minuten zonder bevestigde sessie volgt opnieuw een controle. Beheeracties blijven afzonderlijk beveiligd.
+
+Elke nieuwe publieke paginalaad gebruikt de bestaande Vercel-functie en één aanroep van `vp_website`. De browser gebruikt de meegeleverde publicatie. Voor eigen foto’s zijn afzonderlijke verzoeken nodig. Controleer bij groei het aantal functieaanroepen en het dataverkeer in Vercel en het uitgaande verkeer van Database en Storage in Supabase. Vergelijk gelijkwaardige periodes per 1000 paginaweergaven en houd beheertests apart.
 
 ### Cookiekeuze
 
@@ -61,7 +72,7 @@ Iedereen die dit adres op het lokale netwerk kan bereiken, kan de website bekijk
 
 ## Project
 
-De broncode staat in **src**. De gegenereerde map **dist** bevat alleen de webbestanden. Het project gebruikt Node.js 22 of nieuwer, zonder extra npm-pakketten. De Node-scripts zijn getest met Node.js 24.
+De broncode staat in **src**. De gegenereerde map **dist** bevat alleen de webbestanden. Het project gebruikt Node.js 22 of nieuwer en `@stacksjs/ts-webp` voor browsers zonder WebP-encoder. De Node-scripts zijn getest met Node.js 24.
 
 | Opdracht | Resultaat |
 | --- | --- |
