@@ -204,7 +204,7 @@ export function editors(data,lang,blockLanguage=()=>lang) {
     const status=!recipient?'Geen ontvanger':configured?'Ingesteld':'Verzending uit';
     const mail=panel('Contactaanvragen',
       field('recipient','Ontvanger van alle contactformulieren','email','maxlength="254" autocomplete="off" required')+
-      hint('Dit adres blijft privé. Nieuwsbriefinschrijvingen staan apart onder Nieuwsbrief.')+
+      hint('Alleen voor de bezorging van aanvragen. Je kiest hieronder apart welk adres bezoekers zien. Inschrijvingen staan onder Nieuwsbrief.')+
       `<div class="mail-route">
         <div>${icon('mail',20)}<div><small>Opgeslagen ontvanger</small><strong>${esc(recipient||'Nog geen adres')}</strong></div></div>
         ${ready?btn('test-mail','Testmail sturen','mail','soft',data.recipient===recipient?'':'disabled')+

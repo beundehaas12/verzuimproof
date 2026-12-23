@@ -87,7 +87,7 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 
 ### Contactmail na het koppelen van STRATO
 
-- [ ] **7.8** Controleer in Contact of de opgeslagen ontvanger na verversen klopt en alleen het openbare adres in de footer staat.
+- [x] **7.8** Controleer in Contact of de opgeslagen ontvanger na verversen klopt en alleen het openbare adres in de footer staat. In productie gecontroleerd met een leeg openbaar veld.
 - [ ] **7.9** Klik op Testmail sturen en controleer de ontvangst in de juiste mailbox.
 - [ ] **7.10** Dien op de website vanuit een dienst een aanvraag met eigen testgegevens in. Controleer onderwerp, herkomst, voorkeur en bericht. Klik op Beantwoorden en controleer het antwoordadres zonder te verzenden.
 - [ ] **7.11** Controleer dat een aanvraag vanuit het editorvoorbeeld geen echte mail verstuurt.

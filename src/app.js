@@ -377,6 +377,7 @@ if (unavailable) {
     notice.append(' ',link);
   }
   $('.contact-subject',form).after(notice);
+  if(!settings.email) $('.call-alternative > span:first-child',form).hidden=true;
   for(const el of form.querySelectorAll('.field,.contact-details,fieldset,button[type=submit]')) el.hidden=true;
 }
 
@@ -396,10 +397,10 @@ function openContact(topic, source) {
   form.elements.topic.value = topic;
   form.elements.source.value = source;
   if(unavailable) {
-    $('#contact-title span:last-child').textContent=translate(settings.email?'Mail of bel ons':'Bel ons','Get in touch');
+    $('#contact-title span:last-child').textContent=translate(settings.email?'Mail of bel ons':'Bel ons',settings.email?'Get in touch':'Call us');
     $('.contact-notice span',form).textContent=settings.email
       ? translate('Het formulier is tijdelijk niet beschikbaar. Mail ons op','The form is temporarily unavailable. Email us at')
-      : translate('Het formulier is tijdelijk niet beschikbaar. Bel ons gerust.','The form is temporarily unavailable. Please call us.');
+      : translate('Het formulier is tijdelijk niet beschikbaar. We helpen je graag telefonisch.','The form is temporarily unavailable. We’re happy to help by phone.');
   }
   const fallback=$('.contact-notice a',form);
   if(fallback) fallback.href='mailto:'+settings.email+'?subject='+encodeURIComponent(topics[topic][0]+' · '+source);
