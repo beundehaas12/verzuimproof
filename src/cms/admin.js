@@ -1,4 +1,5 @@
 import {previewAuth} from './preview-auth.js';
+import {newsletterPanel,mountSubscribers} from './subscribers.js';
 import {routeForURL} from './routes.js';
 import {createBlockLanguages,enableBlockDrag,insertAt,moveBlock} from './blocks.js';
 import {assets,groups,initial,fullTitle,slugify,uid,createDocument,duplicateDocument,publicationGaps,validate,serviceTypes,planSubject} from './content.js';
@@ -20,7 +21,7 @@ const $$=sel=>[...document.querySelectorAll(sel)];
 const nav={
   overzicht:['Overzicht','grid'],paginas:['Pagina’s','page'],kennisbank:['Kennisbank','book'],
   diensten:['Diensten','layers'],vragen:['Veelgestelde vragen','message'],ctas:['CTA’s','pointer'],media:['Media','image'],
-  contact:['Contact','phone'],talen:['Talen','globe'],onderhoud:['Onderhoud','clock'],publicatie:['Versies','publish']
+  contact:['Contact','phone'],nieuwsbrief:['Nieuwsbrief','mail'],talen:['Talen','globe'],onderhoud:['Onderhoud','clock'],publicatie:['Versies','publish']
 };
 const labels={home:'Startpagina',archive:'Kennisbankoverzicht',...Object.fromEntries(Object.entries(groups).map(([id,[label]])=>[id,label]))};
 const status={draft:'Concept',published:'Online'};
@@ -175,6 +176,7 @@ async function request(command,payload={}) {
     const error=Error(cmsError({message:code}));
     throw Object.assign(error,{code,key,language});
   }
+  if(command==='newsletter'||command==='newsletter_remove') return result.workspace;
   if(command==='maintenance') {
     const state=result.workspace?.maintenance;
     if(typeof state?.enabled!=='boolean'||!Number.isSafeInteger(state.revision))
@@ -428,7 +430,7 @@ function sidebar() {
     <aside class="sidebar" id="sidebar"><div class="logo-row"><a href="#overzicht">${logo}</a>${tool('menu','Menu sluiten','close')}</div>
       <nav aria-label="Beheer">${section(['overzicht'])}
       <h3>Inhoud</h3>${section(['paginas','kennisbank','diensten','vragen','ctas','media'])}
-      <h3>Website</h3>${section(['contact','talen','onderhoud','publicatie'])}</nav>
+      <h3>Website</h3>${section(['contact','nieuwsbrief','talen','onderhoud','publicatie'])}</nav>
       <div class="account"><span class="avatar">B</span><div><b>Beheerder</b><small>Supabase</small></div>
         ${tool('logout','Uitloggen','log')}</div>
     </aside>`;
@@ -450,7 +452,8 @@ function topbar() {
     btn('save','Opslaan','save','primary save',maintenanceActive()?'':'title="Wijzigingen zijn direct zichtbaar op de website"');
   return `<header class="bar">${breadcrumb}<div class="bar-actions">
     ${save?`<span class="save-state" role="status">${changed?'Niet opgeslagen':draft?'Privé':publishedState()}</span>`:''}
-    ${['overzicht','publicatie','onderhoud'].includes(current())?publicLink:btn('preview','Voorbeeld','eye','plain preview')}
+    ${current()==='nieuwsbrief'?`<a href="/#nieuwsbrief" target="_blank" rel="noopener" class="button plain">Bekijk formulier ${icon('go',16)}</a>`:
+      ['overzicht','publicatie','onderhoud'].includes(current())?publicLink:btn('preview','Voorbeeld','eye','plain preview')}
     ${save?controls:''}</div></header>`;
 }
 function heading(name,description='',controls='') {
@@ -611,6 +614,7 @@ function content() {
   const header=(name,desc='',extra='')=>heading(name,desc,extra+editLanguage());
   if (section==='overzicht') return overview();
   if (section==='onderhoud') return maintenanceSettings();
+  if (section==='nieuwsbrief') return newsletterPanel(heading);
   if (section==='publicatie') return publication();
   if (section==='media') return heading('Media','Kies een foto voor een artikel of een paginasectie.',upload)+
     (queuedPhotos().length?panel('Verwijdering nog niet bevestigd',hint('De geselecteerde bestanden zijn uit de bibliotheek gehaald. Controleer of ze ook uit de opslag zijn verwijderd.')+btn('retry-delete','Verwijderen afronden','trash','soft')):'')+gallery();
@@ -661,7 +665,8 @@ function render(reset=false) {
   }
   if(open.size) $$('details').forEach((el,i)=>{if(open.has(foldKey(el,i))) el.open=true;});
   if(search && $('.search input')) $('.search input').value=search;
-  if(current()==='ctas') filterCtas($('.canvas'),filter);
+  if(current()==='nieuwsbrief') mountSubscribers($('.subscribers'),{request,dialog,toast});
+  else if(current()==='ctas') filterCtas($('.canvas'),filter);
   else searchRows();
   window.scrollTo(0,top);
   watchPhotos();
@@ -1589,7 +1594,7 @@ document.addEventListener('input',event=>{
   if (event.target.hasAttribute('data-cta-query')) {
     const modal=event.target.closest('dialog');
     filterCtas(modal||$('.canvas'),modal?ctaState.filter:filter);
-  } else if (event.target.matches('.search input')) {listPage=1;searchRows();} else update(event);
+  } else if (event.target.matches('.search input') && current()!=='nieuwsbrief') {listPage=1;searchRows();} else update(event);
 });
 document.addEventListener('change',event=>{
   if(loggedIn && event.target.id==='category' && !pending()) {

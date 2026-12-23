@@ -1,0 +1,86 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {newsletterApi} from '../api/newsletter.mjs';
+import {subscriberCsv} from '../src/cms/subscriber-csv.js';
+import {serve} from '../server.mjs';
+
+const valid={firstName:'  Zoë-Anne ',email:' Test+nieuws@EXAMPLE.org ',language:'nl'};
+const origin='https://www.verzuimproof.nl';
+const request=(handle,body,headers={},method='POST')=>{
+  const result={writeHead(status,headers){this.status=status;this.headers=headers;},end(text){this.data=JSON.parse(text);}};
+  return handle({method,headers:{host:'www.verzuimproof.nl',origin,'content-type':'application/json',...headers},
+    body,socket:{remoteAddress:'127.0.0.1'}},result).then(()=>result);
+};
+
+test('Formulier met verplichte voornaam en e-mail boven de footer op de website en artikelen',async()=>{
+  for(const path of ['index.html','artikelen/verzuimtraining.html','artikelen/overzicht.html']) {
+    const html=await readFile(new URL('../dist/'+path,import.meta.url),'utf8');
+    assert.match(html,/<\/main>\s*<section class="newsletter"[\s\S]+?<\/section>\s*<footer/);
+    const forms=[...html.matchAll(/<form id="newsletter-form"[^>]*>([\s\S]+?)<\/form>/g)];
+    assert.equal(forms.length,1);
+    for(const name of ['firstName','email']) assert.match(forms[0][1],new RegExp('name="'+name+'"[^>]*required'));
+  }
+  const res=await request((req,r)=>serve({...req,url:'/api/newsletter'},r),{...valid,firstName:''});
+  assert.equal(res.status,400);
+});
+
+test('Inschrijven geeft alleen de status terug en gebruikt de openbare functie zonder sessie',async()=>{
+  const calls=[];
+  const handle=newsletterApi(async(url,init)=>{
+    assert.match(url,/\/rpc\/vp_newsletter_signup$/);
+    assert.equal(init.headers.authorization,undefined);
+    calls.push(JSON.parse(init.body));
+    return Response.json(calls.length===1);
+  });
+  const result=await request(handle,valid,{cookie:'secret=test'});
+  assert.equal(result.status,200);
+  assert.equal(result.headers['Cache-Control'],'no-store');
+  assert.deepEqual(result.data,{status:'subscribed'});
+  assert.deepEqual(calls[0],{given_name:'Zoë-Anne',address:'test+nieuws@example.org',locale:'nl'});
+  const duplicate=await request(handle,{...valid,language:'en',firstName:'Agnes'});
+  assert.deepEqual(duplicate.data,{status:'duplicate'});
+});
+
+test('Ongeldige invoer, bots en cross-origin verzoeken komen niet bij Supabase',async()=>{
+  let calls=0;
+  const handle=newsletterApi(async()=>{calls++;return Response.json(true);});
+  for(const patch of [{firstName:' '},{firstName:'=HYPERLINK()'},{firstName:null},{email:'@example.com'},
+    {email:'test..test@test.nl'},{email:'t@localhost'},{language:'fr'},{website:'spam'}]) {
+    assert.equal((await request(handle,{...valid,...patch})).status,400);
+  }
+  assert.equal((await request(handle,valid,{origin:'https://example.net'})).status,403);
+  assert.equal((await request(handle,valid,{},'GET')).status,405);
+  assert.equal(calls,0);
+});
+
+test('Geen schijnsucces bij storingen, geen gegevens in fouten en begrenzing bij herhaald indienen',async()=>{
+  const handle=newsletterApi(async()=>Response.json({message:valid.email},{status:500}));
+  for(let n=0;n<10;n++) {
+    const result=await request(handle,valid);
+    assert.equal(result.status,503);
+    assert.deepEqual(result.data,{status:'unavailable'});
+  }
+  assert.equal((await request(handle,valid)).status,429);
+});
+
+test('CSV exporteert de hele selectie, behoudt accenten en beschermt tegen formule-invoer',async()=>{
+  const row={email:'zoe+test@example.org',first_name:'Zoë, "Anne"',language:'nl',subscribed_at:'2026-12-23T12:00:00Z'};
+  const load=async payload=>{
+    assert.equal(payload.language,'nl');
+    assert.equal(payload.export,true);
+    if(payload.before===null) return {total:2,rows:[{...row,id:7}],more:true};
+    assert.equal(payload.before,7);
+    return {rows:[{...row,id:4,first_name:'=2+2',email:'other@example.org'}],more:false};
+  };
+  for(const [format,header] of Object.entries({mailchimp:'Email Address,First Name',brevo:'EMAIL,FIRSTNAME',general:'email,first_name,language,subscribed_at'})) {
+    const [names,one,two,end]= (await subscriberCsv(load,{language:'nl'},format,2)).split('\r\n');
+    assert.equal(names,header);
+    assert.ok(one.startsWith('"zoe+test@example.org","Zoë, ""Anne"""'));
+    assert.equal(one.includes(row.subscribed_at),format==='general');
+    assert.ok(two.includes('"\'=2+2"'));
+    assert.equal(end,'');
+  }
+  await assert.rejects(subscriberCsv(load,{language:'nl'},'general',3),/gewijzigd/);
+  await assert.rejects(subscriberCsv(async()=>({total:2,more:false,rows:[]}),{},'general',2),/gewijzigd/);
+});

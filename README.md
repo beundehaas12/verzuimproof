@@ -12,6 +12,20 @@ Het contactformulier toont bovenaan een vast onderwerp. Bij verzending bevat het
 
 De functie `sendRequest` simuleert een geslaagde verzending. Er gaat geen e-mail uit en er is geen database aangesloten. De gegevens worden na de bevestiging of bij sluiten gewist. Het formulier toont fouten per veld. Bij een verzendfout blijft de invoer beschikbaar voor een nieuwe poging.
 
+## Nieuwsbrief
+
+Op de gewone website staat het inschrijfformulier boven de footer. Voornaam en e-mailadres zijn verplicht. In de editorpreview worden geen inschrijvingen opgeslagen. De draaiende website gebruikt ook lokaal de gekoppelde Supabase-database.
+
+Open **Website → Nieuwsbrief** in het beheer. Zoek op naam of e-mailadres, filter op taal en kies **CSV exporteren**. Zonder filters krijg je alle inschrijvingen. Een export bevat alle pagina’s van de selectie en gebruikt UTF-8 met komma’s als scheidingsteken.
+
+| Keuze | Kolommen |
+|---|---|
+| Mailchimp | `Email Address`, `First Name` |
+| Brevo | `EMAIL`, `FIRSTNAME` |
+| Algemene CSV | `email`, `first_name`, `language`, `subscribed_at` |
+
+Controleer bij import de veldkoppeling voor e-mailadres en voornaam. De website verstuurt geen nieuwsbrieven of bevestigingsmails. Verwerk afmeldingen in beide lijsten. Uitschrijven in het dashboard verwijdert het adres uit Supabase en toekomstige exports. Bewaar afmeldingen in de verzenddienst bij volgende imports.
+
 ## De site bekijken
 
 Voer bij een nieuwe installatie eerst `npm ci` uit in de projectmap. De Mac-starters installeren het pakket voor beeldverwerking automatisch als het ontbreekt.

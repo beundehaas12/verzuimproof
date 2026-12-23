@@ -69,6 +69,7 @@ export function bindings(doc,id) {
   const nodes = selector => all(doc,groups[id][1]).flatMap(root=>all(root,selector));
   const buttons = nodes('.btn[data-contact],.text-btn,.ask,.credential,.actions a,.reading-link,.quick-link');
   const texts = nodes('[data-en],[data-en-content],[data-en-alt],.foot-links button:not([data-en]),.foot-inner small')
+    .filter(el=>!el.closest('[data-newsletter-privacy]'))
     .filter(el=>id==='cookies'||!el.closest(groups.cookies[1]))
     .filter(el=>!buttons.some(button=>button.contains(el) && (!button.matches('.quick-link') || el.matches('strong'))) && !el.closest('[data-info]:is(.menu-services button,.nav-popup button)') &&
       !el.closest('.menu-services > a[href$="#trainingen"],.nav-popup > a[href$="#trainingen"]'))

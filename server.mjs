@@ -2,6 +2,7 @@ import {isCanonicalPath} from './src/cms/routes.js';
 import {missingPage,missingHTML} from './src/cms/missing.js';
 import {lookupPublication,snapshotHTML} from './api/page.mjs';
 import {adminApi,project,apikey} from './api/admin.mjs';
+import newsletter from './api/newsletter.mjs';
 import {makeWorkspace} from './cms.mjs';
 import {createServer} from 'node:http';
 import {networkInterfaces} from 'node:os';
@@ -28,6 +29,7 @@ export const serve = async (request, response, {connected=false,transport=fetch}
     response.end(request.method==='HEAD'?undefined:html);
   };
   if (page==='/api/admin') return handleAdmin(request,response);
+  if (page==='/api/newsletter') return newsletter(request,response);
   const admin = ['/admin','/admin/','/admin/index.html'].includes(page);
   const adminShell=admin || (['/','/index.html'].includes(page) && url.searchParams.has('admin'));
   const path=page==='/index.html'?'/':page.replace(/\/?$/,'/');

@@ -1,5 +1,7 @@
 // Outline icons share the proportions and stroke of the public site.
 const paths={
+  mail:'M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z M2 6l10 7 10-7',
+  refresh:'M20 5v6h-6m6 0a8 8 0 1 0-2 7',
   grip:'M9 5h.02M15 5h.02M9 12h.02M15 12h.02M9 19h.02M15 19h.02',
   grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   page:'M14 2H5v20h14V7z M14 2v6h5 M9 12h6 M9 16h6',
