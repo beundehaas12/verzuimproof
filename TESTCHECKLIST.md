@@ -2,9 +2,7 @@
 
 [Dashboard openen](http://127.0.0.1:4174/admin/) · [Website openen](http://127.0.0.1:4174/) · [Roadmap](ROADMAP.md)
 
-**Voortgang** — 57 van 58 geslaagd · 1 gedeeltelijk getest
-
-Alleen bij **6.4** staat de controle van de artikelkaart na verversen nog open.
+**Afgerond op 23 december 2026** — 58 van 58 handmatige tests geslaagd. Alle bevindingen zijn gesloten.
 
 **Let op** — Het lokale dashboard gebruikt de echte Supabase-database. Wijzigingen aan online inhoud zijn na opslaan direct zichtbaar. Noteer de oorspronkelijke waarden, werk waar mogelijk met een kopie en herstel de wijzigingen na je test. Gebruik geen fictief telefoonnummer op de openbare website.
 
@@ -72,7 +70,7 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 - [x] **6.1** Verander alleen de schrijfwijze van het eigen telefoonnummer. Controleer de weergave en bellinks in de navigatie, het mobiele menu, de dienstvensters en het contactblok.
 - [x] **6.2** Voeg een veelgestelde vraag toe en controleer het antwoord op de website.
 - [x] **6.3** Sleep een vraag aan de zes puntjes naar een andere plek. Klik op **Opslaan** en controleer de volgorde na verversen van het dashboard en de website.
-- [ ] **6.4** **Upload geslaagd** — Kies een geüploade foto voor een artikelkaart, sla het concept op en controleer de foto na verversen.
+- [x] **6.4** Upload een foto, koppel die aan een artikelkaart en controleer na opslaan en verversen of de foto zichtbaar blijft. Zet de oorspronkelijke foto terug en verwijder de testupload.
 - [x] **6.5** Wijzig de volgorde van de secties op de startpagina. Controleer het resultaat. De volgorde is bevestigd. Je kunt de secties nu aan de zes puntjes verslepen.
 - [x] **6.6** Verberg een sectie, controleer de website en maak de sectie weer zichtbaar.
 - [x] **6.7** Bewerk een Engelse vertaling. Controleer of de Nederlandse tekst gelijk blijft.
@@ -108,4 +106,4 @@ De bevestiging van het contactformulier is gesimuleerd. De daadwerkelijke e-mail
 | 3.12 | Bij een bestaande categorie blokkeerde een afwijkende Engelse boventitel het opslaan. | Onbekend | Gesloten | De tester bevestigde op 23 december 2026 dat het opslaan, bekijken, publiceren, wijzigen en offline halen van de pagina is gelukt. |
 | 5.5 | Bij een nieuwe dienst stond het telefoonnummer boven de pakketten. | Desktop | Gesloten | De tester bevestigde op 23 december 2026 dat het telefoonnummer bij nieuwe diensten onder de pakketten staat. |
 | 6.3 | Bij het verplaatsen met de pijltjes bleef de oude plek open en verscheen een ander antwoord. | Onbekend | Gesloten | De tester bevestigde op 23 december 2026 dat het verslepen en opslaan van de vragen werkt. |
-| 6.4 | Het uploaden van een PNG gaf een fout bij het omzetten naar WebP. | Live | Upload opgelost | De tester bevestigde op 23 december 2026 dat uploaden werkt. De controle van de artikelkaart na verversen staat nog open. |
+| 6.4 | Het uploaden van een PNG gaf een fout bij het omzetten naar WebP. | Live | Gesloten | Op 23 december 2026 bleef de nieuwe foto na verversen op de artikelkaart staan. De tester zette de oorspronkelijke foto terug. De testupload is daarna uit Supabase Storage verwijderd. |

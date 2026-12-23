@@ -2,7 +2,7 @@
 
 Deze lijst volgt de overstap van de lokale website naar Supabase. Een vinkje betekent dat de stap is uitgevoerd en gecontroleerd. De volgorde hieronder geeft ook de afhankelijkheden aan. Fase 7 staat op pauze en blokkeert de andere fasen niet.
 
-De [handmatige testchecklist](TESTCHECKLIST.md) houdt de resultaten van je eigen tests en hertests bij.
+Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHECKLIST.md) geslaagd.
 
 ## 1. Datamodel
 
@@ -65,7 +65,7 @@ De [handmatige testchecklist](TESTCHECKLIST.md) houdt de resultaten van je eigen
 - [x] Een nieuwe upload via de ingelogde browser controleren. De tester bevestigde op 23 december dat het uploaden werkt. Drie nieuwe bestanden zijn in Supabase opgeslagen en geregistreerd.
 - [x] Secties op de startpagina met dezelfde sleepbediening als de vragen verplaatsen. De witruimte volgt de zichtbare volgorde.
 - [x] Na bevestiging ongebruikte uploads via de Storage-API verwijderen, met controle van verwijzingen en hervatten na een onderbreking.
-- [ ] De foto op een opgeslagen artikelkaart na verversen controleren (6.4).
+- [x] De foto op een opgeslagen artikelkaart bleef na verversen zichtbaar (6.4). Na het terugzetten van de oorspronkelijke foto is de testupload uit Supabase Storage verwijderd.
 - [x] Alleen gepubliceerde gegevens aan de website leveren.
 - [x] De lokale website en het dashboard standaard op poort 4174 openen. Ook op een automatisch gekozen poort laden beide dezelfde Supabase-publicatie. De tester bevestigde dat de gewijzigde voettekst na verversen zichtbaar blijft.
 - [x] De taak voor geplande publicaties iedere minuut laten draaien en het eerste geslaagde taakresultaat controleren. De site vraagt de actuele versie op bij het openen.
