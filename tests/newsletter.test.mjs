@@ -20,7 +20,11 @@ test('Formulier met alleen verplicht e-mailadres boven de footer op de website e
     const forms=[...html.matchAll(/<form id="newsletter-form"[^>]*>([\s\S]+?)<\/form>/g)];
     assert.equal(forms.length,1);
     assert.match(forms[0][1],/name="email"[^>]*required/);
-    assert.doesNotMatch(forms[0][1],/voornaam|firstName|First name/);
+    assert.doesNotMatch(forms[0][1],/voornaam|firstName|First name|Afmelden kan altijd|Unsubscribe anytime|data-info="privacy"/);
+    assert.match(html,/<footer\b[^>]*>[\s\S]*?data-info="privacy"[\s\S]*?<\/footer>/);
+    const privacy=html.match(/<section id="privacy"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+    assert.match(privacy,/data-en="Newsletter">Nieuwsbrief<\/h3>/);
+    assert.doesNotMatch(privacy,/supabase/i);
   }
   const res=await request((req,r)=>serve({...req,url:'/api/newsletter'},r),{...valid,email:''});
   assert.equal(res.status,400);
