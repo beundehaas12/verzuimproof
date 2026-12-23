@@ -2,9 +2,9 @@
 
 [Dashboard openen](http://127.0.0.1:4174/admin/) · [Website openen](http://127.0.0.1:4174/) · [Roadmap](ROADMAP.md)
 
-**Voortgang** — 22 van 58 getest · 20 geslaagd · 2 wachten op hertest
+**Voortgang** — 31 van 58 geslaagd · 27 open, waarvan 1 hertest
 
-Begin met onderdelen 1 t/m 4. Daarmee controleer je de aanmelding, het opslaan, de publicatie van concepten en het hergebruik van CTA’s.
+Onderdelen 1 t/m 4 zijn afgerond. Ga verder met **5.1** bij [Diensten](#5-diensten).
 
 **Let op** — Het lokale dashboard gebruikt de echte Supabase-database. Wijzigingen aan online inhoud zijn na opslaan direct zichtbaar. Noteer de oorspronkelijke waarden, werk waar mogelijk met een kopie en herstel de wijzigingen na je test. Gebruik geen fictief telefoonnummer op de openbare website.
 
@@ -42,20 +42,20 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 - [x] **3.6** Voeg met het plusje tussen twee bestaande blokken een alinea, een tussenkop en een CTA toe.
 - [x] **3.7** Versleep de blokken, sla het concept op en controleer de volgorde na verversen.
 - [x] **3.8** Open **Voorbeeld** en controleer de opmaak, volgorde en knoppen.
-- [x] **3.9** Publiceer een artikel dat online mag staan met volledige Nederlandse en Engelse inhoud. Controleer beide taalversies. **Probleem** · hertest nodig.
-- [ ] **3.10** Wijzig het online artikel en klik op **Opslaan**. Controleer of de wijziging meteen op de website staat.
-- [ ] **3.11** Kies **Offline halen** voor het testartikel en bevestig. Het verdwijnt van de website en blijft als concept in het dashboard staan.
-- [x] **3.12** Herhaal met een nieuwe pagina het opslaan als concept, bekijken, publiceren, direct wijzigen en offline halen. **Probleem** · hertest nodig.
+- [x] **3.9** Publiceer een artikel dat online mag staan met volledige Nederlandse en Engelse inhoud. Controleer beide taalversies.
+- [x] **3.10** Wijzig het online artikel en klik op **Opslaan**. Controleer of de wijziging meteen op de website staat.
+- [x] **3.11** Kies **Offline halen** voor het testartikel en bevestig. Het verdwijnt van de website en blijft als concept in het dashboard staan.
+- [x] **3.12** Herhaal met een nieuwe pagina het opslaan als concept, bekijken, publiceren, direct wijzigen en offline halen.
 
 ## 4. CTA-bibliotheek
 
-- [ ] **4.1** Maak vanuit **CTA’s** een nieuwe CTA en sla die op.
-- [ ] **4.2** Maak vanuit een artikel een nieuwe CTA en voeg die in. Sla daarna het artikel of concept op om de plaatsing te bewaren.
-- [ ] **4.3** Ververs het dashboard en controleer of beide CTA’s in de centrale bibliotheek staan.
-- [ ] **4.4** Koppel dezelfde CTA op twee verschillende plekken en sla beide onderdelen op.
-- [ ] **4.5** Bewerk de gedeelde CTA in de bibliotheek. Controleer of beide plekken de aangepaste tekst tonen.
-- [ ] **4.6** Klik op de CTA. Controleer of het juiste dienstvenster of contactformulier opent en het onderwerp klopt.
-- [ ] **4.7** Probeer een gekoppelde CTA te verwijderen. Het dashboard moet dit tegenhouden en laten zien waar de CTA wordt gebruikt.
+- [x] **4.1** Maak vanuit **CTA’s** een nieuwe CTA en sla die op.
+- [x] **4.2** Maak vanuit een artikel een nieuwe CTA en voeg die in. Sla daarna het artikel of concept op om de plaatsing te bewaren.
+- [x] **4.3** Ververs het dashboard en controleer of beide CTA’s in de centrale bibliotheek staan.
+- [x] **4.4** Koppel dezelfde CTA op twee verschillende plekken en sla beide onderdelen op.
+- [x] **4.5** Bewerk de gedeelde CTA in de bibliotheek. Controleer of beide plekken de aangepaste tekst tonen.
+- [x] **4.6** Klik op de CTA. Controleer of het juiste dienstvenster of contactformulier opent en het onderwerp klopt.
+- [x] **4.7** Probeer een gekoppelde CTA te verwijderen. Het dashboard moet dit tegenhouden en laten zien waar de CTA wordt gebruikt.
 
 ## 5. Diensten
 
@@ -63,7 +63,7 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 - [ ] **5.2** Wijzig een pakketprijs en controleer of de vanafprijs het goedkoopste pakket volgt.
 - [ ] **5.3** Verander de volgorde van de diensten en controleer de volgorde op de website.
 - [ ] **5.4** Voeg een nieuwe dienst toe en sla deze op.
-- [ ] **5.5** Controleer de dienstkaart, de vermelding in het menu, het dienstvenster en de contactknop.
+- [ ] **5.5** Controleer de dienstkaart, de vermelding in het menu, het dienstvenster en de contactknop. **Probleem** · hertest van de beloptie nodig.
 - [ ] **5.6** Verberg een dienst en maak deze daarna opnieuw zichtbaar. Controleer beide situaties.
 - [ ] **5.7** Bewerk **Trainingen** en controleer of de menulink naar de juiste sectie scrolt.
 
@@ -104,5 +104,6 @@ De bevestiging van het contactformulier is gesimuleerd. De daadwerkelijke e-mail
 | --- | --- | --- | --- | --- |
 | 2.3 | Op poort 4173 draaide een oudere, statische versie. De gewijzigde tekst stond in Supabase en op de gekoppelde website op poort 4174. | Lokaal | Gesloten | De tester bevestigde de nieuwe voettekst op 4174. |
 | 3.1 | Dupliceren lukte, maar ‘(kopie)’ stond midden in de titel en de kopie verdween bij verversen zonder handmatige opslag. | Lokaal | Gesloten | De hertest op 23 december 2026 bevestigde dat de kopie na verversen als concept bewaard blijft en dat ‘(kopie)’ achter de volledige titel staat. |
-| 3.9 | De melding over blokken en CTA’s liet niet zien welke vertalingen ontbraken. De knop verwees naar de al geopende editor. | Onbekend | Aangepast en technisch getest | Kies **Publiceren** met een ontbrekende vertaling. Controleer of de melding het juiste veld opent, vul de teksten aan en publiceer zodra het artikel online mag. Controleer beide talen. |
-| 3.12 | Bij een bestaande categorie blokkeerde een afwijkende Engelse boventitel het opslaan. | Onbekend | Aangepast en technisch getest | Kies bij **Boventitel** de optie **Ziekmelding**. Controleer de Engelse naam en sla het concept op. Probeer ook **Nieuwe categorie** met een bestaande naam. Controleer na verversen de keuze en doorloop de rest van 3.12. |
+| 3.9 | De melding over blokken en CTA’s liet niet zien welke vertalingen ontbraken. De knop verwees naar de al geopende editor. | Onbekend | Gesloten | De tester bevestigde op 23 december 2026 dat het publiceren van het artikel en de controle van beide taalversies zijn geslaagd. |
+| 3.12 | Bij een bestaande categorie blokkeerde een afwijkende Engelse boventitel het opslaan. | Onbekend | Gesloten | De tester bevestigde op 23 december 2026 dat het opslaan, bekijken, publiceren, wijzigen en offline halen van de pagina is gelukt. |
+| 5.5 | Bij een nieuwe dienst stond het telefoonnummer boven de pakketten. | Desktop | Aangepast en technisch getest | Open de dienst opnieuw. Controleer of ‘Even overleggen?’ met het nummer onder de pakketten staat. Wissel op mobiel van pakket en controleer de volgorde opnieuw. |

@@ -50,7 +50,8 @@ function applyServices(doc,data) {
         get('#info .dialog-body').before(tabs);
       }
       get('#info .close').before(heading);
-      get('#info .dialog-body').append(section);
+      // Keep the shared phone link after every service, including custom ones.
+      get('#info .call-alternative').before(section);
     }
     links.forEach((el,i)=>{
       el.dataset.info=id;

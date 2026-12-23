@@ -222,6 +222,9 @@ test('De vaste keuze boven het scrollgebied koppelt elke tab aan de juiste prijs
   const [,dialog]=html.match(/<dialog id="info"[^>]*>(.*?)<\/dialog>/s);
   const [controls,content]=dialog.split('<div class="dialog-body">');
   assert.doesNotMatch(content,/role="tablist"/);
+  // Extra diensten worden vóór deze gedeelde beloptie ingevoegd.
+  assert.equal(content.match(/class="call-alternative"/g)?.length,1);
+  assert.match(content,/<\/section>\s*<p class="call-alternative" hidden>[\s\S]*?<span data-call><\/span>\s*<\/p>\s*<\/div>\s*$/);
   for (const [section, plans] of Object.entries({
     dossier: {verzuim:249, wia:449},
     abonnementen: {basis:149, plus:249, compleet:349}
