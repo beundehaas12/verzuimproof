@@ -7,6 +7,9 @@ import {categoryKey,categoryOptions} from './categories.js';
 const original=new DOMParser().parseFromString(template,'text/html');
 export const blockTypes={p:['Alinea','text'],h2:['Tussenkop','text'],blockquote:['Citaat','quote'],link:['CTA-knop','link'],cta:['CTA-blok','pointer']};
 export const archiveLabels={name:'Titel van het overzicht',description:'Metabeschrijving',more:'Knop naar overzicht',read:'Knop op artikelkaarten',next:'Volgend artikel',back:'Terug naar startpagina',sources:'Bronvermelding'};
+function dragGrip(index,length,label) {
+  return `<button type="button" class="block-grip" data-index="${index}" aria-label="${label} ${index+1} verplaatsen" aria-keyshortcuts="ArrowUp ArrowDown" title="Versleep of gebruik de pijltjestoetsen" ${length<2?'disabled':''}>${icon('grip',22)}</button>`;
+}
 export function categoryPicker(data,doc,lang) {
   const article=doc.kind==='article';
   const options=categoryOptions(data);
@@ -87,12 +90,17 @@ export function editors(data,lang,blockLanguage=()=>lang) {
       panel('Kennisbank',hint('Het overzicht toont negen artikelen per pagina. Bij meer artikelen verschijnen automatisch extra pagina’s.')+link('kennisbank','Beheer artikelen','book')));
   }
   function faq() {
-    return `<div class="readable stack">${data.faq.map((item,i)=>{
+    const gap='<div class="block-gap" aria-hidden="true"></div>';
+    const rows=data.faq.map((item,i)=>{
       const path='faq.'+i;
-      return fold((i+1)+'. '+(item.question[lang]||item.question[0]||'Nieuwe vraag'),
+      const question=fold((i+1)+'. '+(item.question[lang]||item.question[0]||'Nieuwe vraag'),
         tools('faq',i,data.faq.length,true)+bi(path+'.question','Vraag')+bi(path+'.answer','Antwoord','long')+
         action(path+'.action')+row(field(path+'.source.0','Bronlink (optioneel)','url'),field(path+'.source.'+(lang+1),'Linktekst')),false);
-    }).join('')}${btn('add:faq:faq','Vraag toevoegen','plus','soft')}</div>`;
+      return `<div class="faq-row" data-sort-item data-faq-id="${esc(item.id)}">
+        ${dragGrip(i,data.faq.length,'Vraag')}${question}</div>`;
+    });
+    return `<div class="readable"><div class="faq-list" data-sort-list>${gap}${rows.join(gap)}${gap}</div>
+      ${btn('add:faq:faq','Vraag toevoegen','plus','soft')}</div>`;
   }
   function serviceEditor(index,tab) {
     const s=data.services[index],p='services.'+index;
@@ -157,11 +165,11 @@ export function editors(data,lang,blockLanguage=()=>lang) {
       const base=p+'.body.'+i;
       const [name]=blockTypes[block.type];
       const languages=languageSwitch('block-lang:'+i,blockLanguage(block),'Taal van blok '+(i+1)+' · '+name);
-      const grip=`<button type="button" class="block-grip" data-index="${i}" aria-label="Blok ${i+1} verplaatsen" aria-keyshortcuts="ArrowUp ArrowDown" title="Versleep dit blok of gebruik de pijltjestoetsen" ${doc.body.length<2?'disabled':''}>${icon('grip',22)}</button>`;
-      return gap(i)+`<section class="block" id="block-${i}"><div class="block-head"><div class="block-label">${grip}<h3>${name}</h3></div>
+      const grip=dragGrip(i,doc.body.length,'Blok');
+      return gap(i)+`<section class="block" data-sort-item id="block-${i}"><div class="block-head"><div class="block-label">${grip}<h3>${name}</h3></div>
         ${languages}${tools(p+'.body',i,doc.body.length,true)}</div>${blockField(base,block)}</section>`;
     }).join('');
-    const body=`<div class="block-list">${blocks}<div class="block-gap end-gap"></div></div>
+    const body=`<div class="block-list" data-sort-list>${blocks}<div class="block-gap end-gap"></div></div>
       <div class="block-add">${addButtons()}</div>`;
     const refs=doc.sources.map((_,i)=>`<div class="line">${row(field(p+'.sources.'+i+'.0','HTTPS-link','url'),field(p+'.sources.'+i+'.'+(lang+1),'Linktekst'))}${tools(p+'.sources',i,doc.sources.length)}</div>`).join('');
     const sourceEditor=panel('Bronnen',refs+btn('add:'+p+'.sources:source','Bron toevoegen','plus','plain'));

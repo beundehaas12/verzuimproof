@@ -477,6 +477,16 @@ dialog .panel-head{position:sticky;top:0;background:white;z-index:1}
   .block-list .tools{margin-left:auto}
 }
 
+.faq-list{margin-top:-14px}
+.faq-row{position:relative}
+.faq-row .block-grip{position:absolute;top:8px;left:8px;height:44px;width:44px}
+.faq-row .fold summary{padding:18px 18px 18px 58px;flex-wrap:nowrap;line-height:1.5}
+.faq-row .fold summary svg{align-self:flex-start;margin-top:calc(.75em - 8.5px)}
+.faq-row .fold summary span:first-child{flex-basis:0}
+.faq-list .block-gap{height:16px;gap:0;margin:0}
+.faq-list .block-gap:not(.drop-here)::before,.faq-list .block-gap::after{display:none}
+.faq-row.drag-source .stack{display:none}
+
 .login-error,.login-notice{border-radius:12px;padding:13px 16px;font-size:.95rem;line-height:1.55}
 .login-error{background:#fff3ef;color:var(--danger)}
 .login-notice{background:var(--mint);color:var(--deep)}

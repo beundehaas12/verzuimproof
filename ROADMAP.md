@@ -72,6 +72,7 @@ De [handmatige testchecklist](TESTCHECKLIST.md) houdt de resultaten van je eigen
 
 ## 8. Gebruiksgemak
 
+- [x] Veelgestelde vragen verslepen aan de zes puntjes of met pijltjestoetsen verplaatsen. De vraag blijft open en behoudt beide taalversies, bron en CTA.
 - [x] Categorieën bij artikelen en boventitels bij pagina’s uit één lijst kiezen. Nieuwe namen in beide talen toevoegen en bestaande vertalingen hergebruiken.
 - [x] In artikelen en pagina’s per blok tussen NL en EN wisselen. Op desktop en in een scherm van 390 px gecontroleerd dat het blok bij het wisselen op dezelfde plek blijft.
 - [x] De beheerschermen met teruggelezen inhoud doorlopen in een gesimuleerde browser. CTA’s, invoegen, slepen en toetsenbordbediening gecontroleerd.

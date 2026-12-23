@@ -3,6 +3,7 @@ import {readdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {convert,layout} from '../src/cms/convert.js';
 import {categoryChoice,categoryKey,categoryOptions} from '../src/cms/categories.js';
+import {moveBlock} from '../src/cms/blocks.js';
 import {itemPlan,itemWork,retainEdits} from '../src/cms/item-save.js';
 import {assemble,changesFor,cmsError} from '../src/cms/workspace.js';
 import {pathFor,resolveTemplateLink,routeForURL,translatePath} from '../src/cms/routes.js';
@@ -239,6 +240,26 @@ function applyPlan(snapshot,{changes,ids}) {
     else delete item.live;
   }
 }
+
+test('Vragen verslepen bewaart de volgorde met beide talen, antwoorden, bronnen en CTA’s',()=>{
+  const snapshot=fixture(),work=assemble(snapshot);
+  const save=local=>itemPlan(snapshot,itemWork(snapshot,local,'vragen'),'vragen');
+  work.faq.push({id:'faq2',question:pair('Wanneer?'),answer:pair('Vandaag.'),
+    source:['https://example.org/tijd',...pair('Planning')],action:{...slot,hidden:true}});
+  applyPlan(snapshot,save(work));
+  const edited=assemble(snapshot);
+  const [first,second]=structuredClone(edited.faq);
+  assert.equal(moveBlock(edited.faq,1,0),0);
+  const reordered=save(edited);
+  assert.deepEqual(reordered.changes.map(c=>c.data.stable_key),['section.faq']);
+  applyPlan(snapshot,reordered);
+  assert.deepEqual(assemble(snapshot).faq,[second,first]);
+  assert.deepEqual(assemble(snapshot,false).faq,[second,first]);
+  const refreshed=assemble(snapshot);
+  assert.equal(moveBlock(refreshed.faq,0,2),1);
+  applyPlan(snapshot,save(refreshed));
+  assert.deepEqual(assemble(snapshot,false).faq,[first,second]);
+});
 
 test('Een duplicaat blijft na opnieuw ophalen privé en bewaart de volledige titel en CTA',async()=>{
   const files=await readdir(new URL('../dist/assets/',import.meta.url));

@@ -495,13 +495,16 @@ function content() {
   if (section==='talen') return heading('Talen','Stel de standaardtaal in en controleer de vertalingen.')+ui.languages();
   if (section==='ctas') return header('CTA-bibliotheek','Maak knoppen en blokken die je op meerdere plekken kunt gebruiken.',
     btn('cta-new','Nieuwe CTA','plus','primary'))+ctaRows(data,lang,filter);
-  if (section==='vragen') return header('Veelgestelde vragen','Bepaal de volgorde, antwoorden en bijbehorende CTA’s.')+ui.faq();
+  if (section==='vragen') return header('Veelgestelde vragen','Sleep een vraag aan de zes puntjes om de volgorde te wijzigen.')+ui.faq();
   return heading('Onderdeel niet gevonden')+link(section,'Terug','left');
 }
 function render(reset=false) {
   cancelDrag();
   ctaState=null;
-  const open=reset?[]:$$('details[open]').map(el=>$$('details').indexOf(el));
+  // An expanded question follows its ID when rows move, are copied or removed.
+  const foldKey=(el,i)=>el.parentElement.dataset.faqId??i;
+  const open=new Set();
+  if(!reset) $$('details').forEach((el,i)=>{if(el.open) open.add(foldKey(el,i));});
   const top=reset?0:window.scrollY;
   const search=reset?'':$('.canvas .search input')?.value;
   document.title=title()+' · Verzuimproof';
@@ -509,10 +512,10 @@ function render(reset=false) {
   document.body.innerHTML=sidebar()+`<div class="workspace">${topbar()}<main class="canvas">${content()}</main></div>
     <dialog id="modal"></dialog><div class="toast" role="status" hidden></div>`;
   if(pending()) {
-    for(const input of $$('[data-field],#upload,#category')) input.disabled=true;
+    for(const input of $$('[data-field],#upload,#category,.block-grip')) input.disabled=true;
     if(current()!=='publicatie') $('.canvas').insertAdjacentHTML('afterbegin',link('publicatie','Publicatie ingepland · Bekijk planning','publish','soft'));
   }
-  open.forEach(i=>{if ($$('details')[i]) $$('details')[i].open=true;});
+  if(open.size) $$('details').forEach((el,i)=>{if(open.has(foldKey(el,i))) el.open=true;});
   if(search && $('.search input')) $('.search input').value=search;
   if(current()==='ctas') filterCtas($('.canvas'),filter);
   else searchRows();
@@ -857,15 +860,17 @@ function switchBlockLanguage(index,language) {
   if(shift) window.scrollBy(0,shift);
 }
 function reorder(from,gap) {
-  const list=data.docs[docIndex()].body;
+  if(busy||pending()) return;
+  const faq=current()==='vragen';
+  const list=faq?data.faq:data.docs[docIndex()].body;
   const to=moveBlock(list,from,gap);
   if (to<0) return;
   mark();
   render();
-  const grip=$('#block-'+to+' .block-grip');
+  const grip=$('.block-grip[data-index="'+to+'"]');
   grip.scrollIntoView({block:'nearest'});
   grip.focus({preventScroll:true});
-  toast('Blok verplaatst naar plek '+(to+1)+' van '+list.length);
+  toast((faq?'Vraag':'Blok')+' verplaatst naar plek '+(to+1)+' van '+list.length);
 }
 const cancelDrag=enableBlockDrag(reorder);
 
@@ -1216,7 +1221,7 @@ function execute(command) {
       if(arg==='faq') clone.id=uid();
       list.splice(i+1,0,clone);
     }
-    else if(arg.endsWith('.body')) return reorder(i,cmd==='up'?i-1:i+2);
+    else if(arg==='faq'||arg.endsWith('.body')) return reorder(i,cmd==='up'?i-1:i+2);
     else list.splice(i+(cmd==='up'?-1:1),0,list.splice(i,1)[0]);
     mark();render();
   }
@@ -1328,6 +1333,11 @@ function update(event) {
   if(path.startsWith('sections.')) edited.set(path,editorRoute());
   if(path.startsWith('topics.')) edited.set(path.split('.').slice(0,2).join('.'),editorRoute());
   set(data,path,value);
+  if(/^faq\.\d+\.question\.[01]$/.test(path)) {
+    const i=Number(path.split('.')[1]);
+    const question=data.faq[i].question;
+    el.closest('details').querySelector('summary span').textContent=(i+1)+'. '+(question[lang]||question[0]||'Nieuwe vraag');
+  }
   mark();
 }
 document.addEventListener('input',event=>{

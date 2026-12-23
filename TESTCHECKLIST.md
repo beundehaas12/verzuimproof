@@ -2,9 +2,9 @@
 
 [Dashboard openen](http://127.0.0.1:4174/admin/) · [Website openen](http://127.0.0.1:4174/) · [Roadmap](ROADMAP.md)
 
-**Voortgang** — 31 van 58 geslaagd · 27 open, waarvan 1 hertest
+**Voortgang** — 38 van 58 geslaagd · 20 open, waarvan 1 hertest
 
-Onderdelen 1 t/m 4 zijn afgerond. Ga verder met **5.1** bij [Diensten](#5-diensten).
+Onderdelen 1 t/m 5 zijn afgerond. Ga verder met **6.1** bij [Overige content](#6-overige-content).
 
 **Let op** — Het lokale dashboard gebruikt de echte Supabase-database. Wijzigingen aan online inhoud zijn na opslaan direct zichtbaar. Noteer de oorspronkelijke waarden, werk waar mogelijk met een kopie en herstel de wijzigingen na je test. Gebruik geen fictief telefoonnummer op de openbare website.
 
@@ -59,19 +59,19 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 
 ## 5. Diensten
 
-- [ ] **5.1** Wijzig een dienstomschrijving en controleer de tekst op de website.
-- [ ] **5.2** Wijzig een pakketprijs en controleer of de vanafprijs het goedkoopste pakket volgt.
-- [ ] **5.3** Verander de volgorde van de diensten en controleer de volgorde op de website.
-- [ ] **5.4** Voeg een nieuwe dienst toe en sla deze op.
-- [ ] **5.5** Controleer de dienstkaart, de vermelding in het menu, het dienstvenster en de contactknop. **Probleem** · hertest van de beloptie nodig.
-- [ ] **5.6** Verberg een dienst en maak deze daarna opnieuw zichtbaar. Controleer beide situaties.
-- [ ] **5.7** Bewerk **Trainingen** en controleer of de menulink naar de juiste sectie scrolt.
+- [x] **5.1** Wijzig een dienstomschrijving en controleer de tekst op de website.
+- [x] **5.2** Wijzig een pakketprijs en controleer of de vanafprijs het goedkoopste pakket volgt.
+- [x] **5.3** Verander de volgorde van de diensten en controleer de volgorde op de website.
+- [x] **5.4** Voeg een nieuwe dienst toe en sla deze op.
+- [x] **5.5** Controleer de dienstkaart, de vermelding in het menu, het dienstvenster en de contactknop.
+- [x] **5.6** Verberg een dienst en maak deze daarna opnieuw zichtbaar. Controleer beide situaties.
+- [x] **5.7** Bewerk **Trainingen** en controleer of de menulink naar de juiste sectie scrolt.
 
 ## 6. Overige content
 
 - [ ] **6.1** Verander alleen de schrijfwijze van het eigen telefoonnummer. Controleer de weergave en bellinks in de navigatie, het mobiele menu, de dienstvensters en het contactblok.
 - [ ] **6.2** Voeg een veelgestelde vraag toe en controleer het antwoord op de website.
-- [ ] **6.3** Wijzig de volgorde van de vragen en controleer of die na verversen behouden blijft.
+- [ ] **6.3** Sleep een vraag aan de zes puntjes naar een andere plek. Klik op **Opslaan** en controleer de volgorde na verversen van het dashboard en de website. **Probleem** · hertest nodig.
 - [ ] **6.4** Upload een afbeelding, gebruik die voor een artikelkaart en controleer de afbeelding na verversen.
 - [ ] **6.5** Wijzig de volgorde van de secties op de startpagina. Controleer het resultaat.
 - [ ] **6.6** Verberg een sectie, controleer de website en maak de sectie weer zichtbaar.
@@ -106,4 +106,5 @@ De bevestiging van het contactformulier is gesimuleerd. De daadwerkelijke e-mail
 | 3.1 | Dupliceren lukte, maar ‘(kopie)’ stond midden in de titel en de kopie verdween bij verversen zonder handmatige opslag. | Lokaal | Gesloten | De hertest op 23 december 2026 bevestigde dat de kopie na verversen als concept bewaard blijft en dat ‘(kopie)’ achter de volledige titel staat. |
 | 3.9 | De melding over blokken en CTA’s liet niet zien welke vertalingen ontbraken. De knop verwees naar de al geopende editor. | Onbekend | Gesloten | De tester bevestigde op 23 december 2026 dat het publiceren van het artikel en de controle van beide taalversies zijn geslaagd. |
 | 3.12 | Bij een bestaande categorie blokkeerde een afwijkende Engelse boventitel het opslaan. | Onbekend | Gesloten | De tester bevestigde op 23 december 2026 dat het opslaan, bekijken, publiceren, wijzigen en offline halen van de pagina is gelukt. |
-| 5.5 | Bij een nieuwe dienst stond het telefoonnummer boven de pakketten. | Desktop | Aangepast en technisch getest | Open de dienst opnieuw. Controleer of ‘Even overleggen?’ met het nummer onder de pakketten staat. Wissel op mobiel van pakket en controleer de volgorde opnieuw. |
+| 5.5 | Bij een nieuwe dienst stond het telefoonnummer boven de pakketten. | Desktop | Gesloten | De tester bevestigde op 23 december 2026 dat het telefoonnummer bij nieuwe diensten onder de pakketten staat. |
+| 6.3 | Bij het verplaatsen met de pijltjes bleef de oude plek open en verscheen een ander antwoord. | Onbekend | Aangepast en technisch getest | Versleep een ingeklapte vraag. Klap haar open en verplaats haar met een pijltje. Controleer of dezelfde vraag open blijft en de bijbehorende CTA meeverhuist. |

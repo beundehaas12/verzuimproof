@@ -91,11 +91,11 @@ export function enableBlockDrag(move) {
 
   document.addEventListener('pointerdown',event=>{
     const handle=event.target.closest('.block-grip');
-    if (!handle || drag || event.button!==0 || !event.isPrimary) return;
-    const container=handle.closest('.block-list');
-    const blocks=[...container.querySelectorAll('.block')];
+    if (!handle || handle.disabled || drag || event.button!==0 || !event.isPrimary) return;
+    const container=handle.closest('[data-sort-list]');
+    const blocks=[...container.querySelectorAll('[data-sort-item]')];
     if (blocks.length<2) return;
-    const block=handle.closest('.block');
+    const block=handle.closest('[data-sort-item]');
     handle.setPointerCapture(event.pointerId);
     drag={handle,container,block,blocks,from:blocks.indexOf(block),
       gaps:[...container.querySelectorAll('.block-gap')],gap:-1,
@@ -108,10 +108,10 @@ export function enableBlockDrag(move) {
       const ghost=document.createElement('div');
       ghost.className='block-ghost';
       ghost.setAttribute('aria-hidden','true');
-      const name=drag.block.querySelector('h3').textContent;
+      const summary=drag.block.querySelector('summary');
       const text=drag.block.querySelector('textarea,input[type=text]')?.value ||
         drag.block.querySelector('.cta-meta b')?.textContent;
-      ghost.textContent=name+(text?' · '+text:'');
+      ghost.textContent=summary?summary.textContent:drag.block.querySelector('h3').textContent+(text?' · '+text:'');
       document.body.append(ghost);
       document.body.classList.add('moving-block');
       drag.block.classList.add('drag-source');
@@ -141,7 +141,7 @@ export function enableBlockDrag(move) {
       return;
     }
     const handle=event.target.closest?.('.block-grip');
-    if (!handle||!['ArrowUp','ArrowDown'].includes(event.key)) return;
+    if (!handle||handle.disabled||!['ArrowUp','ArrowDown'].includes(event.key)) return;
     event.preventDefault();
     const from=Number(handle.dataset.index);
     move(from,event.key==='ArrowUp'?from-1:from+2);
