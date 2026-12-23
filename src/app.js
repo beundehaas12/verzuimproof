@@ -372,6 +372,7 @@ const topics = settings.topics || defaults.topics;
 const responses = settings.responses || defaults.responses;
 const errors = settings.errors || defaults.errors;
 const form = $('form', contact);
+const formPanel = form.closest('.dialog-body');
 const result = $('#contact-result');
 const submit = $('button[type=submit]', form);
 const formError = $('.form-error', form);
@@ -397,18 +398,37 @@ if (unavailable) {
   for(const el of form.querySelectorAll('.field,.contact-details,fieldset,button[type=submit]')) el.hidden=true;
 }
 
-function showConfirmation(sent) {
-  form.hidden = sent;
-  result.hidden = !sent;
-  setDialogHeading(contact, sent ? 'sent-title' : 'contact-title');
-  if (sent) {
-    previousDialogs.length = 0;
-    updateBackButton(contact);
+function showConfirmation(channel) {
+  const message = $('#sent-message');
+  const copy = settings.delivery==='send' && !settings.preview ? translate(...(responses[channel] || defaults.responses[channel])) :
+    translate('Voorbeeld van de bevestiging. Er is geen e-mail verstuurd.','Preview of the confirmation. No email was sent.');
+  // Een korte aanhef zoals ‘Bedankt!’ krijgt een eigen regel. De hele tekst blijft bewerkbaar.
+  const greeting = copy.match(/^([^!\n.]{1,32}!)(?:\s+|$)/u);
+  message.textContent = copy;
+  if (greeting) {
+    const emphasis = document.createElement('em');
+    emphasis.textContent = greeting[1];
+    message.replaceChildren(emphasis, copy.slice(greeting[1].length));
   }
+  $('#sent-subject-label').textContent = $('#subject-label').textContent;
+  $('#sent-subject').textContent = $('#subject').textContent;
+  $('#sent-channel-label').textContent = translate('Contactvoorkeur','Contact preference');
+  const choice = channels.find(input=>input.value===channel).closest('label');
+  $('#sent-channel').replaceChildren($('.icon',choice).cloneNode(true),$('span',choice).textContent);
+  $('#sent-close').textContent = $('.close',contact).getAttribute('aria-label');
+  // Behoud de afmetingen en de terugknop van de oorspronkelijke aanvraag.
+  formPanel.setAttribute('inert','');
+  setDialogHeading(contact,'sent-title');
+  result.hidden = false;
+  result.scrollTop = 0;
+  $('#sent-title').focus({preventScroll:true});
 }
+$('#sent-close').addEventListener('click',()=>contact.close());
 
 function openContact(topic, source) {
-  showConfirmation(false);
+  result.hidden = true;
+  formPanel.removeAttribute('inert');
+  setDialogHeading(contact,'contact-title');
   $('#subject').textContent = translate(...topics[topic]);
   form.elements.topic.value = topic;
   form.elements.source.value = source;
@@ -527,11 +547,7 @@ form.addEventListener('submit', async (event) => {
     const channel = await sendRequest(request);
     if (!contact.open || pendingRequest !== request) return;
     clearContact();
-    $('#sent-message').textContent = settings.delivery==='send' && !settings.preview ? translate(...responses[channel]) :
-      translate('Voorbeeld van de bevestiging. Er is geen e-mail verstuurd.','Preview of the confirmation. No email was sent.');
-    showConfirmation(true);
-    $('.dialog-body', contact).scrollTop = 0;
-    $('#sent-title').focus({preventScroll:true});
+    showConfirmation(channel);
   } catch {
     if (!contact.open || pendingRequest !== request) return;
     pendingRequest = null;

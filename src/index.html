@@ -436,7 +436,7 @@
           <p class="field-error" id="newsletter-email-error" hidden data-en="Enter a valid email address.">Vul een geldig e-mailadres in.</p>
         </div>
         <div role="status" hidden tabindex="-1">
-          <svg class="icon" aria-hidden="true"><use href="#lucide-check"/></svg>
+          <span class="success-icon" aria-hidden="true"><svg class="icon"><use href="#lucide-check"/></svg></span>
           <div>
             <strong data-notice="subscribed" hidden data-en="Thanks for subscribing!">Bedankt voor je inschrijving!</strong>
             <strong data-notice="duplicate" hidden data-en="This email address is already subscribed.">Dit e-mailadres is al ingeschreven.</strong>
@@ -629,6 +629,7 @@
               <p class="unsubscribe-note" data-en="We take your address off the list immediately and keep it separately only until we finish processing your request.">We halen je adres direct van de lijst en bewaren het apart tot je afmelding is verwerkt.</p>
             </div>
             <div role="status" hidden tabindex="-1">
+              <span class="success-icon" aria-hidden="true"><svg class="icon"><use href="#lucide-check"/></svg></span>
               <strong data-notice="unsubscribed" hidden data-en="This email address is no longer on our mailing list.">Dit e-mailadres staat niet meer op onze verzendlijst.</strong>
             </div>
             <p class="field-error" role="alert" hidden>
@@ -729,9 +730,24 @@
           <span data-call></span>
         </p>
       </form>
-      <div id="contact-result" hidden>
-        <span class="success-icon" aria-hidden="true"><svg class="icon"><use href="#lucide-check"/></svg></span>
-        <p id="sent-message"></p>
+    </div>
+    <div class="dialog-body" id="contact-result" hidden>
+      <div class="receipt">
+        <div class="receipt-message">
+          <span class="success-icon" aria-hidden="true"><svg class="icon"><use href="#lucide-check"/></svg></span>
+          <p id="sent-message"></p>
+        </div>
+        <dl class="receipt-details">
+          <div>
+            <dt id="sent-subject-label"></dt>
+            <dd id="sent-subject"></dd>
+          </div>
+          <div>
+            <dt id="sent-channel-label"></dt>
+            <dd id="sent-channel"></dd>
+          </div>
+        </dl>
+        <button class="btn" type="button" id="sent-close"></button>
       </div>
     </div>
   </dialog>

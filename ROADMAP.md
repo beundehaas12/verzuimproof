@@ -15,6 +15,7 @@ Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHE
 
 ## Nieuwsbrief
 
+- [x] Inschrijven en afmelden bevestigen op de plek van het formulier, met hetzelfde vinkje als bij contact.
 - [x] Nederlandstalig en Engelstalig inschrijfformulier met alleen een e-mailadres boven de footer.
 - [x] Afzonderlijke Supabase-tabel met unieke e-mailadressen. Dubbele inschrijvingen en toegangsrechten gecontroleerd in een teruggedraaide transactie.
 - [x] Beheerlijst met zoekfunctie, taalfilter, paginering en uitschrijven. De browserproef gebruikte fictieve contacten.
@@ -101,6 +102,7 @@ Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHE
 - [x] Een echte aanvraag voor Dossiercheck · Verzuim ontvangen met onderwerp, herkomst, contactvoorkeur en bericht.
 - [x] Alle 15 actieve onderwerpen in het Nederlands en Engels met beide contactvoorkeuren getest op mobiel en desktop. De lokale test controleerde ook foutmeldingen, opnieuw proberen, dubbelklikken en het editorvoorbeeld.
 - [x] STRATO heeft twee live testaanvragen geaccepteerd. De Engelse trainingsaanvraag vroeg om telefonisch contact en de Nederlandse WIA-aanvraag om een reactie per e-mail.
+- [x] Bevestiging met onderwerp en contactvoorkeur in hetzelfde venster. Op desktop en mobiel getest met een lokale mailserver, inclusief teruggaan naar het gekozen pakket en opnieuw proberen na een fout.
 - [ ] In de mailbox controleren of Beantwoorden het adres van de aanvrager invult.
 - [ ] Een werkend openbaar contactadres controleren voor de site uit onderhoud gaat.
 

@@ -361,9 +361,11 @@ test('Contact met vast onderwerp, herkomst, validatie en verzending via de eigen
   assert.match(form,/role="alert"/);
   assert.match(html,/<dialog id="contact" aria-labelledby="contact-title"/);
   assert.match(html,/<h2 id="sent-title"[^>]*aria-describedby="sent-message"[^>]*hidden>/);
-  const [,confirmation]=html.match(/<div id="contact-result" hidden>(.*?)<\/div>/s);
+  const [,confirmation]=html.match(/<div class="dialog-body" id="contact-result" hidden>(.*?)<\/dialog>/s);
   assert.match(confirmation,/id="sent-message"/);
-  assert.doesNotMatch(confirmation,/<button|<h2/);
+  assert.match(confirmation,/id="sent-subject".*id="sent-channel".*type="button" id="sent-close"/s);
+  assert.doesNotMatch(confirmation,/<dialog|<form|<input|<h2/);
+  assert.equal((html.match(/class="success-icon"/g)||[]).length,3);
   assert.doesNotMatch(html+js,/data-plan=|bookingUrl|planner|type="(?:time|date)"/i);
   assert.match(js,/form\.addEventListener\('submit', async \(event\) => \{\s*event\.preventDefault\(\)/);
   assert.match(js,/settings\.delivery==='send' && !settings\.preview[\s\S]+fetch\('\/api\/contact'/);

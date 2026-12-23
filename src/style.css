@@ -428,14 +428,15 @@ details p{font-size:1rem;margin-top:.3rem;max-width:94%}
 .newsletter-entry .btn{flex:none;padding:.75rem 1.55rem;font-size:1rem;min-height:3rem}
 .newsletter-entry .btn:hover{transform:none;box-shadow:none}
 .newsletter-trap{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.newsletter [role=status]{display:flex;align-items:center;gap:1rem;outline:0}
-.newsletter [role=status] .icon{width:3rem;height:3rem;border-radius:50%;background:var(--mint);color:var(--teal);padding:.75rem}
+:is(#newsletter-form,#unsubscribe-form) [role=status]{
+  display:flex;align-items:center;gap:1rem;outline:0;min-height:3.75rem;
+}
 .newsletter strong{display:block;font-size:1.16rem;letter-spacing:-.02em}
 .newsletter [data-another]{margin-top:.45rem;font-size:.94rem;color:var(--teal);text-decoration:underline;text-underline-offset:.2em;font-weight:570}
 .unsubscribe-link{display:block;color:var(--teal);text-decoration:underline;text-underline-offset:.2em;font-weight:570;min-height:44px}
 #unsubscribe-form{margin-top:.25rem}
 #unsubscribe-form .btn{width:auto}
-#unsubscribe-form [role=status]{color:var(--teal);outline:0}
+#unsubscribe-form [role=status]{color:var(--ink);line-height:1.45}
 .unsubscribe-note{margin-top:.65rem;color:var(--muted);font-size:.875rem;line-height:1.5}
 @media(max-width:900px){
   .newsletter-inner{grid-template-columns:minmax(0,1fr);gap:1.35rem;padding-block:2.25rem}
@@ -647,7 +648,7 @@ dialog p+.btn{margin-top:1.6rem}
   }
 }
 @media(max-width:600px){
-  :is(#info,#contact[aria-labelledby="contact-title"]){
+  :is(#info,#contact){
     --inset:clamp(1rem,5vw,1.5rem);
     inset:auto 0 0;margin:0;width:100%;max-height:none;
     height:calc(100vh - var(--masthead-height));
@@ -657,7 +658,7 @@ dialog p+.btn{margin-top:1.6rem}
   :is(#info,#contact)::backdrop{-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
   /* Safari neemt de achtergrondkleur over achter de werkbalk. Laat de
      donkere bovenrand net achter de afgeronde hoeken doorlopen. */
-  :is(#info,#contact[aria-labelledby="contact-title"])::backdrop{
+  :is(#info,#contact)::backdrop{
     background-color:var(--paper,#fff);background-clip:padding-box;
     border-top:calc(var(--masthead-height,70px) + 2rem) solid var(--dim);
   }
@@ -666,8 +667,8 @@ dialog p+.btn{margin-top:1.6rem}
   .dialog-head h2{font-size:clamp(1.23rem,5.6vw,1.5rem);row-gap:.25rem}
   .dialog-back{font-size:.81rem}
   .dialog-section{font-size:.7rem}
-  :is(#info,#contact[aria-labelledby="contact-title"]) .dialog-body{flex-grow:1}
-  :is(#info:not(.wide),#contact[aria-labelledby="contact-title"]) .dialog-body{
+  #info .dialog-body{flex-grow:1}
+  :is(#info:not(.wide),#contact) .dialog-body{
     padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px));
   }
   .dialog-body .btn{width:100%}
@@ -680,6 +681,10 @@ dialog p+.btn{margin-top:1.6rem}
 }
 
 /* Contact */
+#contact[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+/* Eén plek voor beide stappen. Het lege formulier bepaalt ook na verzenden de vensterhoogte. */
+#contact .dialog-body{grid-area:2/1}
+#contact .dialog-body[inert]{visibility:hidden}
 #contact form{display:grid;grid-template-columns:minmax(0,1fr);gap:1.15rem}
 .contact-subject{
   display:grid;gap:.3rem;padding:.9rem 1.1rem;
@@ -746,19 +751,50 @@ dialog p+.btn{margin-top:1.6rem}
   .contact-details{grid-template-columns:minmax(0,1fr)}
 }
 
-/* De bevestiging blijft ook op een telefoon een compact venster. */
-#contact[aria-labelledby="sent-title"]{
-  width:min(27.5rem,calc(100% - 2rem));height:fit-content;
-  max-height:calc(100dvh - 2rem);padding:0;border-radius:1.4rem;
-}
-#sent-title{outline:none}
-#contact-result{display:flex;align-items:flex-start;gap:.65rem}
+/* Bevestigingen bij contact en nieuwsbrief */
 .success-icon{
-  flex:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;
+  flex:none;display:grid;place-items:center;width:2.75rem;aspect-ratio:1;
   background:var(--mint);color:var(--teal);border-radius:50%;
 }
-.success-icon .icon{width:1rem;height:1rem;stroke-width:2.25}
-#sent-message{line-height:1.5}
+.success-icon .icon{width:51%;height:51%;stroke-width:2.3}
+#sent-title{outline:none}
+.receipt{min-height:100%;display:flex;flex-direction:column;gap:clamp(1rem,3vh,1.65rem)}
+.receipt-message{
+  flex:1;display:grid;justify-items:center;align-content:center;
+  text-align:center;gap:1.8rem;padding-block:clamp(1.75rem,4vh,3rem);
+}
+.receipt .success-icon{
+  width:clamp(3.75rem,8vh,4.75rem);background:var(--teal);color:white;
+  box-shadow:0 0 0 .65rem var(--mint);
+}
+#sent-message{font-size:1.1rem;line-height:1.55;text-wrap:balance;max-width:28em}
+#sent-message em{
+  display:block;margin-bottom:.5rem;color:var(--teal);font:italic 430 clamp(2.6rem,5vw,3.3rem)/1.1 Newsreader,Georgia,serif;
+  letter-spacing:-.03em;
+}
+.receipt-details{display:grid;gap:1rem;margin:0;padding:1.3rem;border:1px solid var(--border);border-radius:.95rem}
+.receipt-details>div{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;flex-wrap:wrap}
+.receipt-details dt{font-size:.92rem;color:var(--muted)}
+.receipt-details dd{margin:0;font-weight:625;letter-spacing:-.015em;overflow-wrap:anywhere}
+#sent-channel .icon{width:1.12em;height:1.12em;color:var(--teal);margin-right:.45rem;vertical-align:-.22em}
+#contact #sent-close{margin:0}
+@media(max-width:480px){
+  .receipt-details{padding:1rem 1.1rem}
+  .receipt-details>div{flex-direction:column}
+  #sent-message{font-size:1rem}
+}
+@media(max-height:660px){
+  .receipt{gap:.875rem}
+  .receipt-message{padding-block:.65rem;gap:1.25rem}
+  .receipt .success-icon{width:3rem;box-shadow:0 0 0 .45rem var(--mint)}
+  #sent-message em{font-size:2.25rem;margin-bottom:.3rem}
+  .receipt-details{gap:.65rem;padding:.75rem 1rem}
+  .receipt-details>div{row-gap:.1rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .success-icon{animation:confirm .32s ease-out}
+  @keyframes confirm{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+}
 
 /* Schermvullende navigatie. De bovenbalk blijft staan bij weinig schermhoogte. */
 #mobile-menu{
