@@ -1,10 +1,10 @@
 import {destinations} from './content.js';
-import {typeName,usage,canPlace} from './ctas.js';
+import {typeName,usage,canPlace,selectedSubject} from './ctas.js';
 import {fields,esc,btn,tool,link,hint,get} from './fields.js';
 import {icon} from './icons.js';
 
-function destinationNames(data) {
-  return new Map(Object.entries(destinations(data)).flatMap(([group,options])=>options.map(
+function destinationNames(data,lang) {
+  return new Map(Object.entries(destinations(data,lang)).flatMap(([group,options])=>options.map(
     ([key,name])=>[key,(group==='Contactformulier'?'Contact · ':'')+name]
   )));
 }
@@ -24,7 +24,7 @@ export function previewCard(item,lang) {
 }
 
 export function slotEditor(data,lang) {
-  const {toggle}=fields(data,lang),index=usage(data),names=destinationNames(data);
+  const {toggle}=fields(data,lang),index=usage(data),names=[destinationNames(data,0),destinationNames(data,1)];
   return (path,language=lang)=>{
     const ref=get(data,path);
     const item=data.ctas.find(entry=>entry.id===ref.ctaId);
@@ -32,7 +32,7 @@ export function slotEditor(data,lang) {
     if (!item) return `<div class="cta-slot" data-slot="${path}">${hint('Kies een CTA uit de bibliotheek of maak er hier een aan.')}<div class="inline">${choose}${newButton(path)}</div></div>`;
     const uses=index.get(item.id);
     return `<div class="cta-slot" data-slot="${path}">
-      <div class="cta-meta"><div><b>${esc(item.name)}</b><small>${esc(destination(item,names))}</small></div>
+      <div class="cta-meta"><div><b>${esc(item.name)}</b><small>${esc(destination(item,names[language]))}</small></div>
         ${btn('cta-uses:'+item.id,count(uses.length),'link','plain')}</div>
       ${previewCard(item,language)}
       <div class="inline">${btn('cta-edit:'+item.id+':'+language,'Bewerken','edit','soft')}${choose}${newButton(path)}</div>
@@ -44,7 +44,7 @@ export function slotEditor(data,lang) {
 }
 
 export function ctaRows(data,lang,filter,{path,slot,position}={}) {
-  const index=usage(data), names=destinationNames(data);
+  const index=usage(data), names=destinationNames(data,lang);
   const entries=data.ctas.filter(item=>canPlace(item,slot));
   const choosing=Boolean(path);
   const tabs=[['all','Alle',entries],['cta','Blokken',entries.filter(i=>i.type==='cta')],['link','Knoppen',entries.filter(i=>i.type==='link')]];
@@ -83,11 +83,35 @@ export function usesList(slots) {
   return `<div class="cta-places">${slots.map(slot=>link(slot.href,esc(slot.place)+(slot.draft?' · Concept':'')+(slot.ref.hidden?' · Verborgen':''),'arrow','plain reverse')).join('')}</div>`;
 }
 
+export function subjectField(data,state) {
+  const subject=selectedSubject(state);
+  if(!subject) return '';
+  const {draft,lang,newTopic}=state;
+  const others=data.ctas.filter(c=>c.id!==draft.id && c.target===draft.target);
+  const shared=others.map(c=>'‘'+c.name+'’').join(', ');
+  const help=others.length?'Dit onderwerp verandert ook bij '+shared+'. Kies ‘+ Nieuw onderwerp’ bij Bestemming om alleen deze CTA te wijzigen.':
+    subject.key===newTopic?'Je kunt dit onderwerp straks ook bij andere CTA’s kiezen.':'Bezoekers zien dit onderwerp en kunnen het niet wijzigen.';
+  return fields(state,lang).bi('subjects.'+subject.key,'Onderwerp op het contactformulier','text',
+    'aria-describedby="subject-help" placeholder="'+(lang?'Case file review · WIA':'Dossiercheck · WIA')+'"')+
+    '<p class="hint" id="subject-help">'+esc(help)+'</p>';
+}
+
+export function ctaPreview(data,state) {
+  const {draft,lang}=state;
+  const subject=selectedSubject(state);
+  const title=subject?.text[lang].trim()||subject?.text[0].trim();
+  const caption=data.sections.contact.texts[4];
+  return previewCard(draft,lang)+(subject?`<div class="subject-sample">
+    <span>${esc(caption[lang]||caption[0])}</span><strong>${esc(title||'…')}</strong>
+  </div>`:'');
+}
+
 export function ctaForm(data,state) {
   const {draft,lang,slot,path,editing,uses}=state;
   const {field,action}=fields({...data,draft},lang);
   const title=editing?'Opslaan':path?'Opslaan en invoegen':'Opslaan in bibliotheek';
-  const options={modal:slot?.modal||uses.some(s=>s.modal),box:draft.type==='cta'};
+  const options={modal:slot?.modal||uses.some(s=>s.modal),box:draft.type==='cta',
+    newTopic:state.newTopic,subject:subjectField(data,state)};
   const choices=(cmd,choices,selected)=>`<div class="langs">${choices.map(([id,text])=>`<button type="button" data-cmd="${cmd}:${id}" aria-pressed="${selected===id}">${text}</button>`).join('')}</div>`;
   const type=slot?.buttonOnly||editing?`<strong>${typeName(draft.type)}</strong>`:choices('cta-type',[['cta','CTA-blok'],['link','Knop']],draft.type);
   return `<form id="cta-form" novalidate>
@@ -99,7 +123,7 @@ export function ctaForm(data,state) {
         ${hint('Bij opslaan vullen we lege Engelse velden met de Nederlandse tekst.')}
       </div>
       <aside class="stack small">
-        <h3>Voorbeeld</h3><div id="cta-example">${previewCard(draft,lang)}</div>
+        <h3>Voorbeeld</h3><div id="cta-example">${ctaPreview(data,state)}</div>
         ${editing?`<h3>${uses.length?'Gekoppeld aan '+count(uses.length):'Nog niet gebruikt'}</h3>
           ${uses.length?hint('Bij opslaan verandert deze CTA direct op alle gekoppelde plekken.'):''}${usesList(uses)}`:
           hint(path?'Je voegt deze CTA hier in en bewaart hem in de bibliotheek.':'Je kunt deze CTA straks in meerdere artikelen en pagina’s gebruiken.')}

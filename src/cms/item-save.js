@@ -7,7 +7,7 @@ const find=(list,id)=>list.find(row=>row.id===id);
 
 // Start from the server version, not the whole tab. Two editors can share a
 // database record (e.g. desktop and mobile labels, or phone and language).
-export function itemWork(snapshot,local,route,edited=new Map()) {
+export function itemWork(snapshot,local,route,edited=new Map(),subjectKey) {
   const view=assemble(snapshot);
   const [area,id]=route.split('/');
   const document=['kennisbank','paginas'].includes(area) && (find(local.docs,id)||find(view.docs,id));
@@ -49,8 +49,14 @@ export function itemWork(snapshot,local,route,edited=new Map()) {
   } else if(route==='diensten') {
     const positions=new Map(local.services.map((item,i)=>[item.id,i]));
     view.services.sort((a,b)=>positions.get(a.id)-positions.get(b.id));
-  } else if(area==='ctas' && id) replace('ctas');
-  else if(route==='vragen') take('faq');
+  } else if(area==='ctas' && id) {
+    const cta=replace('ctas');
+    if(cta?.target.startsWith('contact:')) {
+      const key=cta.target.slice(8);
+      // Include only an explicitly edited subject or one needed by a new CTA.
+      if(local.topics[key] && (key===subjectKey || !view.topics[key])) view.topics[key]=local.topics[key];
+    }
+  } else if(route==='vragen') take('faq');
   else if(route==='media') take('uploads');
   else if(route==='contact') {
     take('phone','email','errors','responses');

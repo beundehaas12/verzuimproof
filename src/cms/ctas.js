@@ -103,6 +103,28 @@ export function ctaError(item,slots=[]) {
   if (slots.some(slot=>!canPlace(item,slot))) return 'Dit type of deze bestemming past niet bij alle gekoppelde plekken.';
 }
 
+// Keep edits local to the dialog. Only the subject of the final destination
+// can be committed, even if the editor switched between several choices.
+export function selectedSubject({draft,subjects}) {
+  if(!draft.target.startsWith('contact:')) return;
+  const key=draft.target.slice(8);
+  if(Object.hasOwn(subjects,key)) return {key,text:subjects[key]};
+}
+
+export function subjectChange(data,state) {
+  const subject=selectedSubject(state);
+  if(!subject) return {};
+  const {key,text}=subject;
+  const current=data.topics[key];
+  if(current && text.every((v,i)=>v===current[i])) return {};
+  const [nl,en]=text.map(v=>v.trim());
+  if(!nl) return {error:'Vul het Nederlandse onderwerp van het contactformulier in.'};
+  if(nl!==current?.[0] && Object.entries(data.topics).some(([id,t])=>
+    id!==key && t[0].trim().toLowerCase()===nl.toLowerCase()))
+    return {error:'Dit onderwerp bestaat al. Kies het bij Bestemming of gebruik een andere naam.'};
+  return {key,text:[nl,en||nl]};
+}
+
 // Only the public renderer receives expanded values. Admin storage stays normalized.
 export function resolveCtas(work) {
   if (!work.ctas) return work;

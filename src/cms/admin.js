@@ -1,6 +1,6 @@
 import {previewAuth} from './preview-auth.js';
 import {createBlockLanguages,enableBlockDrag,insertAt,moveBlock} from './blocks.js';
-import {assets,groups,initial,fullTitle,slugify,uid,createDocument,duplicateDocument,publicationGaps,validate,serviceTypes} from './content.js';
+import {assets,groups,initial,fullTitle,slugify,uid,createDocument,duplicateDocument,publicationGaps,validate,serviceTypes,planSubject} from './content.js';
 import {itemWork,itemPlan,retainEdits} from './item-save.js';
 import {assemble,changesFor,cmsError,normalizeLegacy} from './workspace.js';
 import {imageData} from './media.js';
@@ -9,8 +9,8 @@ import {icon} from './icons.js';
 import {esc,logo,src,btn,tool,link,panel,hint,pill,cols,date,get,set,languageSwitch} from './fields.js';
 import {editors,categoryPicker,categoryForm} from './editors.js';
 import {categoryChoice,categoryOptions} from './categories.js';
-import {placements,usage,routeFor,withLibrary,resolveCtas,slotFor,connect,ctaError,templateCta} from './ctas.js';
-import {ctaRows,ctaForm,previewCard,usesList} from './cta-ui.js';
+import {placements,usage,routeFor,withLibrary,resolveCtas,slotFor,connect,ctaError,templateCta,subjectChange} from './ctas.js';
+import {ctaRows,ctaForm,ctaPreview,subjectField,usesList} from './cta-ui.js';
 
 const $=sel=>document.querySelector(sel);
 const $$=sel=>[...document.querySelectorAll(sel)];
@@ -236,12 +236,12 @@ function canSave() {
   return ['contact','talen','vragen'].includes(section);
 }
 
-async function saveItem(route=editorRoute(),action='save',{local=data,due=null,goTo,message,copyKey}={}) {
+async function saveItem(route=editorRoute(),action='save',{local=data,due=null,goTo,message,copyKey,subjectKey}={}) {
   if(busy||pending()) return;
   busy=true;
   document.body.inert=true;
   try {
-    const submitted=itemWork(snapshot,local,route,edited);
+    const submitted=itemWork(snapshot,local,route,edited,subjectKey);
     const doc=submitted.docs.find(d=>routeFor(d)===route);
     if(doc && (action==='publish'||(action==='save'&&doc.status==='published'))) {
       const gaps=publicationGaps(doc,submitted);
@@ -787,9 +787,10 @@ function newPlan(service) {
   const id=uid();
   const number=service.plans.length+1;
   const name=['Pakket '+number,'Plan '+number];
-  data.topics[id]=[...name];
-  service.plans.push({id,name,tab:[...name],price:'0',period:service.plans[0]?.period||'once',vat:service.plans[0]?.vat||'excluded',unit:[...service.unit],description:['',''],points:[],
-    action:{target:'contact:'+id,label:['Bespreek dit pakket','Discuss this plan']}});
+  const plan={id,name,tab:[...name],price:'0',period:service.plans[0]?.period||'once',vat:service.plans[0]?.vat||'excluded',unit:[...service.unit],description:['',''],points:[],
+    action:{target:'contact:'+id,label:['Bespreek dit pakket','Discuss this plan']}};
+  data.topics[id]=[0,1].map(language=>planSubject(service,plan,language));
+  service.plans.push(plan);
   return id;
 }
 function newService(comparison) {
@@ -941,7 +942,9 @@ function editCta(path,item,copy=false,position,language=lang) {
     draft.name+=' (kopie)';
     draft.id=uid();
   }
-  ctaState={draft,path,slot,position,editing,uses,lang:item?language:0};
+  const newTopic=uid();
+  const subjects={...structuredClone(data.topics),[newTopic]:['','']};
+  ctaState={draft,path,slot,position,editing,uses,lang:item?language:0,newTopic,subjects};
   showCtaForm();
   $('#modal').scrollTop=0;
 }
@@ -962,13 +965,15 @@ function finishCta(message,path,id) {
 }
 function submitCta() {
   const {draft,editing,path,uses}=ctaState;
-  const error=ctaError(draft,uses);
+  const subject=subjectChange(data,ctaState);
+  const error=ctaError(draft,uses)||subject.error;
   if (error) {
     if(ctaState.lang===1 && error.includes('Nederlandse')) {
       ctaState.lang=0;
       showCtaForm();
     }
     $('.cta-error').textContent=error;
+    if(error===subject.error) $('#cta-subject input')?.focus();
     return;
   }
   const item={...draft,name:draft.name.trim()||(draft.type==='cta'?draft.question[0]:draft.label[0]).trim()};
@@ -981,11 +986,12 @@ function submitCta() {
     if(item[field] && !item[field][1].trim()) item[field]=[item[field][0],item[field][0]];
   }
   const local=structuredClone(data);
+  if(subject.key) local.topics[subject.key]=subject.text;
   blockLanguages.transfer(data.docs[docIndex()],local.docs[docIndex()]);
   const target=connect(local,path,item,ctaState.position);
   if(editing) local.ctas[local.ctas.findIndex(entry=>entry.id===item.id)]=item;
   else local.ctas.push(item);
-  return saveItem('ctas/'+item.id,'save',{local,message:editing?'CTA opgeslagen op alle gekoppelde plekken':
+  return saveItem('ctas/'+item.id,'save',{local,subjectKey:subject.key,message:editing?'CTA opgeslagen op alle gekoppelde plekken':
     path?'CTA opgeslagen · Sla dit onderdeel op om de koppeling te bewaren':'CTA opgeslagen in de bibliotheek'}).then(ok=>{
       if(!ok) return;
       const element=target?$('[data-slot="'+target+'"]'):$('#cta-'+item.id);
@@ -1027,8 +1033,11 @@ function ctaCommand(cmd,arg,option) {
 }
 function updateCta(el,value) {
   set(ctaState,el.dataset.field,value);
-  if(el.dataset.field==='draft.target') $('#modal .external').hidden=value!=='external';
-  $('#cta-example').innerHTML=previewCard(ctaState.draft,ctaState.lang);
+  if(el.dataset.field==='draft.target') {
+    $('#modal .external').hidden=value!=='external';
+    $('#cta-subject').innerHTML=subjectField(data,ctaState);
+  }
+  $('#cta-example').innerHTML=ctaPreview(data,ctaState);
   $('.cta-error').textContent='';
 }
 
@@ -1302,7 +1311,7 @@ function update(event) {
   const path=el.dataset?.field;
   if(!loggedIn||!path) return;
   const value=el.type==='checkbox'?el.checked!==el.hasAttribute('data-invert'):el.value;
-  if (path.startsWith('draft.')) return updateCta(el,value);
+  if (el.closest('#cta-form')) return updateCta(el,value);
   if(get(data,path)===value)return;
   if (/^docs\.\d+\.date$/.test(path)) data.docs[docIndex()].time='';
   if (/^docs\.\d+\.title\.0$/.test(path)) {
@@ -1312,23 +1321,27 @@ function update(event) {
       $('[data-field="docs.'+docIndex()+'.slug"]').value=d.slug;
     }
   }
-  if (/^services\.\d+\.name\.[01]$/.test(path)) {
-    const s=data.services[serviceIndex()];
-    if(data.topics[s.id]?.[lang]===s.name[lang]) {
-      data.topics[s.id][lang]=value;
-      edited.set('topics.'+s.id,editorRoute());
+  const serviceTitle=path.match(/^services\.(\d+)\.(?:plans\.(\d+)\.)?(name|tab)\.[01]$/);
+  if(serviceTitle) {
+    const [,index,planIndex,field]=serviceTitle;
+    const service=data.services[index],plan=service.plans[planIndex];
+    // Keep automatically generated subjects in sync, preserving manual copy in either language.
+    const linked=(plan?[plan]:service.plans).filter(p=>
+      data.topics[p.id]?.[lang]===planSubject(service,p,lang));
+    if(!plan && data.topics[service.id]?.[lang]===service.name[lang]) {
+      data.topics[service.id][lang]=value;
+      edited.set('topics.'+service.id,editorRoute());
     }
-  }
-  if (/^services\.\d+\.plans\.\d+\.name\.[01]$/.test(path)) {
-    const plan=data.services[serviceIndex()].plans[path.split('.')[3]];
-    if (data.topics[plan.id]?.[lang]===plan.name[lang]) {
-      data.topics[plan.id][lang]=value;
-      edited.set('topics.'+plan.id,editorRoute());
-    }
-    if (plan.tab[lang]===plan.name[lang]) {
+    if(plan && field==='name' && plan.tab[lang]===plan.name[lang]) {
       plan.tab[lang]=value;
       $('[data-field="'+path.replace('.name.','.tab.')+'"]').value=value;
     }
+    set(data,path,value);
+    for(const p of linked) {
+      data.topics[p.id][lang]=planSubject(service,p,lang);
+      edited.set('topics.'+p.id,editorRoute());
+    }
+    return mark();
   }
   if(path.startsWith('sections.')) edited.set(path,editorRoute());
   if(path.startsWith('topics.')) edited.set(path.split('.').slice(0,2).join('.'),editorRoute());
@@ -1364,7 +1377,7 @@ document.addEventListener('keydown',event=>{
   }
   if((event.ctrlKey||event.metaKey)&&event.key==='s'){
     event.preventDefault();
-    try {if ($('#cta-form')) submitCta(); else if(!$('#modal').open) execute('save');} catch(error){failure(error);}
+    try {if ($('#modal').open && $('#cta-form')) submitCta(); else if(!$('#modal').open) execute('save');} catch(error){failure(error);}
   }
 });
 window.addEventListener('hashchange',()=>{if(loggedIn){listPage=1;filter='all';picker='';render(true);}});

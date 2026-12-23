@@ -192,7 +192,9 @@ export function editors(data,lang,blockLanguage=()=>lang) {
   function contact() {
     return cols(panel('Contactgegevens',row(field('phone','Telefoonnummer','tel'),field('email','E-mailadres (optioneel)','email'))+
       hint('Het telefoonnummer geldt voor alle belknoppen. Een ingevuld e-mailadres verschijnt in de voettekst.'))+
-      panel('Formulieronderwerpen',Object.keys(data.topics).map(key=>bi('topics.'+key,data.topics[key][0]||key)).join(''))+
+      panel('Formulieronderwerpen',hint('Deze teksten gelden voor alle CTA’s met hetzelfde onderwerp. Je kunt ook een nieuw onderwerp aanmaken bij het bewerken van een CTA.')+
+        Object.keys(data.topics).sort((a,b)=>data.topics[a][0].localeCompare(data.topics[b][0],'nl'))
+          .map(key=>bi('topics.'+key,data.topics[key][0]||key)).join(''))+
       panel('Foutmeldingen',Object.entries({name:'Naam ontbreekt',email:'E-mail ontbreekt',invalidEmail:'Ongeldig e-mailadres',
         phone:'Telefoonnummer ontbreekt',invalidPhone:'Ongeldig telefoonnummer',channel:'Contactvoorkeur ontbreekt'})
         .map(([key,label])=>bi('errors.'+key,label)).join(''))+

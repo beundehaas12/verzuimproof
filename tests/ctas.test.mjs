@@ -6,8 +6,36 @@ import {renderPages} from '../articles.mjs';
 const root=new URL('../dist/assets/',import.meta.url);
 const files=await readdir(root);
 const load=name=>import(new URL(files.find(file=>file.startsWith(name+'.')&&file.endsWith('.js')),root));
-const {asEntry,createDocument,contactBlock,template}=await load('content');
-const {connect,usage,resolveCtas,withLibrary,slotFor,templateCta,ctaError}=await load('ctas');
+const {asEntry,createDocument,contactBlock,template,planSubject}=await load('content');
+const {connect,usage,resolveCtas,withLibrary,slotFor,templateCta,ctaError,subjectChange}=await load('ctas');
+const {topics}=await load('labels');
+
+test('Onderwerpen voor pakketten gebruiken de dienst en korte pakketnaam in beide talen',()=>{
+  function subject(service,tab) {
+    return [0,1].map(lang=>planSubject(service,{tab},lang));
+  }
+  const dossier={id:'dossier',name:['Dossier Check','Case file review']};
+  assert.deepEqual(subject(dossier,['Verzuim','Sick leave']),topics.verzuim);
+  assert.deepEqual(subject(dossier,['WIA','WIA']),topics.wia);
+  assert.deepEqual(subject({id:'abonnementen',name:['Abonnementen','Subscriptions']},['Basis','Basic']),topics.basis);
+  assert.deepEqual(subject({id:'extra',name:['Coaching','Coaching']},['Groep','Group']),['Coaching · Groep','Coaching · Group']);
+});
+
+test('Alleen het gekozen formulieronderwerp telt, met controle op lege en dubbele namen',()=>{
+  const state={draft:{target:'contact:wia'},subjects:structuredClone(topics)};
+  const change=()=>subjectChange({topics},state);
+  state.subjects.verzuim[0]='Mag niet mee';
+  assert.deepEqual(change(),{});
+  state.draft.target='contact:nieuw';
+  state.subjects.nieuw=[' ','Example'];
+  assert.match(change().error,/Nederlandse onderwerp/);
+  state.subjects.nieuw=[' dossiercheck · wia ',''];
+  assert.match(change().error,/bestaat al/);
+  state.subjects.nieuw=[' Advies ',''];
+  assert.deepEqual(change(),{key:'nieuw',text:['Advies','Advies']});
+  state.draft.target='info:wia';
+  assert.deepEqual(change(),{});
+});
 
 function legacyContent() {
   const button={type:'link',target:'info:wia',label:['Vraag advies','Ask for advice']};

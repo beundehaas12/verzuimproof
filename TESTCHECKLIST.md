@@ -2,9 +2,9 @@
 
 [Dashboard openen](http://127.0.0.1:4174/admin/) · [Website openen](http://127.0.0.1:4174/) · [Roadmap](ROADMAP.md)
 
-**Voortgang** — 38 van 58 geslaagd · 20 open, waarvan 1 hertest
+**Voortgang** — 47 van 58 geslaagd · 11 open
 
-Onderdelen 1 t/m 5 zijn afgerond. Ga verder met **6.1** bij [Overige content](#6-overige-content).
+Onderdelen 1 t/m 5 zijn afgerond. Open staan **6.4 t/m 6.7**, **7.7** en **8.1 t/m 8.6**.
 
 **Let op** — Het lokale dashboard gebruikt de echte Supabase-database. Wijzigingen aan online inhoud zijn na opslaan direct zichtbaar. Noteer de oorspronkelijke waarden, werk waar mogelijk met een kopie en herstel de wijzigingen na je test. Gebruik geen fictief telefoonnummer op de openbare website.
 
@@ -69,9 +69,9 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 
 ## 6. Overige content
 
-- [ ] **6.1** Verander alleen de schrijfwijze van het eigen telefoonnummer. Controleer de weergave en bellinks in de navigatie, het mobiele menu, de dienstvensters en het contactblok.
-- [ ] **6.2** Voeg een veelgestelde vraag toe en controleer het antwoord op de website.
-- [ ] **6.3** Sleep een vraag aan de zes puntjes naar een andere plek. Klik op **Opslaan** en controleer de volgorde na verversen van het dashboard en de website. **Probleem** · hertest nodig.
+- [x] **6.1** Verander alleen de schrijfwijze van het eigen telefoonnummer. Controleer de weergave en bellinks in de navigatie, het mobiele menu, de dienstvensters en het contactblok.
+- [x] **6.2** Voeg een veelgestelde vraag toe en controleer het antwoord op de website.
+- [x] **6.3** Sleep een vraag aan de zes puntjes naar een andere plek. Klik op **Opslaan** en controleer de volgorde na verversen van het dashboard en de website.
 - [ ] **6.4** Upload een afbeelding, gebruik die voor een artikelkaart en controleer de afbeelding na verversen.
 - [ ] **6.5** Wijzig de volgorde van de secties op de startpagina. Controleer het resultaat.
 - [ ] **6.6** Verberg een sectie, controleer de website en maak de sectie weer zichtbaar.
@@ -79,13 +79,13 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 
 ## 7. Website en mobiel
 
-- [ ] **7.1** Open en sluit het hamburgermenu. Wissel tussen Nederlands en Engels en controleer of de taalkeuze beschikbaar blijft.
-- [ ] **7.2** Ga vanuit het menu via een dienst naar het contactformulier en weer terug. Controleer de koppen, terugknoppen, sluitknoppen en ruimte onder de vaste actieknop.
-- [ ] **7.3** Veeg horizontaal door de kennisbankkaarten. De volgende kaart is deels zichtbaar en elke kaart schuift netjes op zijn plek.
-- [ ] **7.4** Open een artikel rechtstreeks via het webadres en ververs de pagina. Hetzelfde artikel blijft zichtbaar.
-- [ ] **7.5** Test het toestaan en weigeren van het onthouden van de taal. Controleer ook of je de keuze later kunt wijzigen.
-- [ ] **7.6** Open het contactformulier vanuit verschillende diensten. Vul telefoonnummer, e-mailadres en bericht in, kies een contactvoorkeur en controleer de bevestiging.
-- [ ] **7.7** Controleer of het onderwerp bij de gekozen dienst past en vaststaat. Test ontbrekende gegevens, een ongeldig e-mailadres en een ongeldig telefoonnummer.
+- [x] **7.1** Open en sluit het hamburgermenu. Wissel tussen Nederlands en Engels en controleer of de taalkeuze beschikbaar blijft.
+- [x] **7.2** Ga vanuit het menu via een dienst naar het contactformulier en weer terug. Controleer de koppen, terugknoppen, sluitknoppen en ruimte onder de vaste actieknop.
+- [x] **7.3** Veeg horizontaal door de kennisbankkaarten. De volgende kaart is deels zichtbaar en elke kaart schuift netjes op zijn plek.
+- [x] **7.4** Open een artikel rechtstreeks via het webadres en ververs de pagina. Hetzelfde artikel blijft zichtbaar.
+- [x] **7.5** Test het toestaan en weigeren van het onthouden van de taal. Controleer ook of je de keuze later kunt wijzigen.
+- [x] **7.6** Open het contactformulier vanuit verschillende diensten. Vul telefoonnummer, e-mailadres en bericht in, kies een contactvoorkeur en controleer de bevestiging.
+- [ ] **7.7** Controleer het vaste onderwerp bij Dossiercheck · Verzuim, Dossiercheck · WIA en Abonnement · Basis in beide talen. Test ontbrekende gegevens, een ongeldig e-mailadres en een ongeldig telefoonnummer.
 
 De bevestiging van het contactformulier is gesimuleerd. De daadwerkelijke e-mailverzending staat op pauze in fase 7 van de roadmap.
 
@@ -107,4 +107,4 @@ De bevestiging van het contactformulier is gesimuleerd. De daadwerkelijke e-mail
 | 3.9 | De melding over blokken en CTA’s liet niet zien welke vertalingen ontbraken. De knop verwees naar de al geopende editor. | Onbekend | Gesloten | De tester bevestigde op 23 december 2026 dat het publiceren van het artikel en de controle van beide taalversies zijn geslaagd. |
 | 3.12 | Bij een bestaande categorie blokkeerde een afwijkende Engelse boventitel het opslaan. | Onbekend | Gesloten | De tester bevestigde op 23 december 2026 dat het opslaan, bekijken, publiceren, wijzigen en offline halen van de pagina is gelukt. |
 | 5.5 | Bij een nieuwe dienst stond het telefoonnummer boven de pakketten. | Desktop | Gesloten | De tester bevestigde op 23 december 2026 dat het telefoonnummer bij nieuwe diensten onder de pakketten staat. |
-| 6.3 | Bij het verplaatsen met de pijltjes bleef de oude plek open en verscheen een ander antwoord. | Onbekend | Aangepast en technisch getest | Versleep een ingeklapte vraag. Klap haar open en verplaats haar met een pijltje. Controleer of dezelfde vraag open blijft en de bijbehorende CTA meeverhuist. |
+| 6.3 | Bij het verplaatsen met de pijltjes bleef de oude plek open en verscheen een ander antwoord. | Onbekend | Gesloten | De tester bevestigde op 23 december 2026 dat het verslepen en opslaan van de vragen werkt. |

@@ -41,12 +41,17 @@ export function fields(data,lang) {
   }
   function action(path,options={}) {
     const item=get(data,path);
-    let choices=destinations(data);
+    let choices=destinations(data,lang);
+    if(options.newTopic) {
+      choices.Contactformulier=choices.Contactformulier.map(([id,text])=>[id,'Formulier · '+text]);
+      choices.Contactformulier.push(['contact:'+options.newTopic,'+ Nieuw onderwerp']);
+    }
     if (options.modal) choices={'Contactformulier':choices.Contactformulier,'Direct':[['phone','Bellen'],['external','Externe link']]};
     if (!item.target) choices={'Kies een bestemming':[['','Kies een bestemming']],...choices};
     else if (!Object.values(choices).flat().some(([id])=>id===item.target)) choices['Niet beschikbaar']=[[item.target,'Kies een nieuw doel']];
     return `<div class="action-fields">${options.box?bi(path+'.question','Titel van het blok')+bi(path+'.explanation','Omschrijving','area'):''}
       ${row(bi(path+'.label','Knoptekst'),select(path+'.target','Bestemming',choices))}
+      <div id="cta-subject">${options.subject||''}</div>
       <div class="external" ${item.target==='external'?'':'hidden'}>${field(path+'.url','Externe link (HTTPS)','url','placeholder="https://"')}</div>
       <div class="inline">${options.box?toggle(path+'.phone','Telefoonnummer tonen'):''}</div></div>`;
   }

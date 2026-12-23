@@ -375,7 +375,12 @@ dialog .panel-head{position:sticky;top:0;background:white;z-index:1}
 .cta-slot .switch{font-size:.89rem;gap:9px}
 .cta-edit-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:28px;align-items:start}
 .cta-edit-grid .row{grid-template-columns:1fr}
-.cta-edit-grid .action-fields .inline:empty{display:none}
+.cta-edit-grid .action-fields .inline:empty,#cta-subject:empty{display:none}
+#subject-help{margin-top:7px;overflow-wrap:anywhere}
+.subject-sample{margin-top:12px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+.subject-sample span,.subject-sample strong{display:block}
+.subject-sample span{font-size:.87rem;color:var(--muted)}
+.subject-sample strong{font-size:1.07rem;margin-top:4px;line-height:1.35}
 .cta-edit-grid textarea{field-sizing:fixed}
 .cta-submit{position:sticky;bottom:-4px;gap:12px;flex-wrap:wrap;justify-content:flex-end;padding:16px 0;background:white;box-shadow:0 -10px 24px #fff;margin:16px 0 -18px}
 .cta-submit .cta-error{margin-right:auto;flex:1;min-width:9rem;font-size:.9rem;color:var(--danger)}

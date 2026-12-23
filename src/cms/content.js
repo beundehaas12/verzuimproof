@@ -27,6 +27,13 @@ export const serviceTypes = {
   abonnementen:['.subscription',['basis','plus','compleet']],
   samenwerking:['.freelance',[]]
 };
+export function planSubject(service,plan,lang) {
+  const name=service.name[lang].trim();
+  const prefix=service.id==='abonnementen' && name===['Abonnementen','Subscriptions'][lang]
+    ? ['Abonnement','Subscription'][lang]
+    : service.id==='dossier' && name==='Dossier Check'?'Dossiercheck':name;
+  return [prefix,plan.tab[lang].trim()||plan.name[lang].trim()].filter(Boolean).join(' · ');
+}
 const all = (root,sel) => [...root.querySelectorAll(sel)];
 export const pair = (node,attr='') => {
   const nl = attr ? node.getAttribute(attr) : node.textContent.trim();
@@ -178,12 +185,13 @@ export function asEntry(doc) {
       return [[block.type,...value(block.text)]];
     })};
 }
-export function destinations(data) {
+export function destinations(data,lang=0) {
   const choices = [
     ...data.services.flatMap(s=>[['info:'+s.id,s.name[0]],...s.plans.map(p=>['info:'+p.id,s.name[0]+' · '+p.tab[0]])]),
     ['info:crov','CROV-certificering'],['info:privacy','Privacy']
   ];
-  return {'Contactformulier':Object.entries(data.topics).map(([k,v])=>['contact:'+k,v[0]]),
+  const subjects=Object.entries(data.topics).map(([k,v])=>['contact:'+k,v[lang]||v[0]]);
+  return {'Contactformulier':subjects.sort((a,b)=>a[1].localeCompare(b[1],lang?'en':'nl')),
     'Venster':choices, 'Website':[['#diensten','Diensten'],['#werkwijze','Werkwijze'],['#trainingen','Trainingen'],['#artikelen','Kennisbank'],['#vragen','Veelgestelde vragen'],['phone','Bellen'],['external','Externe link']],
     'Pagina’s en artikelen':data.docs.map(d=>['doc:'+d.id,fullTitle(d)||'Zonder titel'])};
 }

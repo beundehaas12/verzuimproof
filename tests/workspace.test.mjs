@@ -241,6 +241,40 @@ function applyPlan(snapshot,{changes,ids}) {
   }
 }
 
+test('Alleen het in de CTA bewerkte onderwerp gaat online, los van andere contactwijzigingen',()=>{
+  const snapshot=fixture(),work=assemble(snapshot);
+  const route='ctas/question';
+  work.phone='085-1234567';
+  work.topics.vragen=['Dossiercheck · WIA','Case file review · WIA'];
+  const edited=new Map([['topics.vragen','contact']]);
+  const plan=key=>itemPlan(snapshot,itemWork(snapshot,work,route,edited,key),route);
+  assert.deepEqual(plan().changes,[]);
+  assert.deepEqual(plan('anders').changes,[]);
+  const save=plan('vragen');
+  assert.deepEqual(save.changes.map(c=>c.data.stable_key),['topic.vragen']);
+  applyPlan(snapshot,save);
+  const live=assemble(snapshot,false);
+  assert.deepEqual(live.topics.vragen,work.topics.vragen);
+  assert.notEqual(live.phone,work.phone);
+  assert.equal(live.ctas[0].target,'contact:vragen');
+});
+
+test('Een eigen onderwerp en de koppeling met één CTA worden samen bewaard',()=>{
+  const snapshot=fixture(),work=assemble(snapshot);
+  const original=structuredClone(work.topics.vragen);
+  work.ctas.push({...work.ctas[0],id:'nieuw',target:'contact:speciaal'});
+  work.topics.speciaal=pair('Advies');
+  const route='ctas/nieuw';
+  const plan=itemPlan(snapshot,itemWork(snapshot,work,route,new Map(),'speciaal'),route);
+  assert.deepEqual(plan.changes.map(c=>c.data.stable_key).sort(),['cta.nieuw','topic.speciaal']);
+  applyPlan(snapshot,plan);
+  const live=assemble(snapshot,false);
+  assert.deepEqual(live.topics.vragen,original);
+  assert.deepEqual(live.topics.speciaal,work.topics.speciaal);
+  assert.equal(live.ctas.find(c=>c.id==='nieuw').target,'contact:speciaal');
+  assert.equal(live.ctas.find(c=>c.id==='question').target,'contact:vragen');
+});
+
 test('Vragen verslepen bewaart de volgorde met beide talen, antwoorden, bronnen en CTA’s',()=>{
   const snapshot=fixture(),work=assemble(snapshot);
   const save=local=>itemPlan(snapshot,itemWork(snapshot,local,'vragen'),'vragen');

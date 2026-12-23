@@ -72,6 +72,7 @@ De [handmatige testchecklist](TESTCHECKLIST.md) houdt de resultaten van je eigen
 
 ## 8. Gebruiksgemak
 
+- [x] Het vaste formulieronderwerp in de CTA-editor aanpassen of een eigen onderwerp aanmaken. De editor toont het resultaat per taal en vermeldt welke andere CTA’s hetzelfde onderwerp gebruiken.
 - [x] Veelgestelde vragen verslepen aan de zes puntjes of met pijltjestoetsen verplaatsen. De vraag blijft open en behoudt beide taalversies, bron en CTA.
 - [x] Categorieën bij artikelen en boventitels bij pagina’s uit één lijst kiezen. Nieuwe namen in beide talen toevoegen en bestaande vertalingen hergebruiken.
 - [x] In artikelen en pagina’s per blok tussen NL en EN wisselen. Op desktop en in een scherm van 390 px gecontroleerd dat het blok bij het wisselen op dezelfde plek blijft.
