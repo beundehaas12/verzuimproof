@@ -70,7 +70,8 @@ export function publicHTML(shell,page,env) {
     '<meta property="og:title" content="'+escape(full.title)+'">',
     '<meta property="og:description" content="'+escape(full.description)+'">',
     '<meta name="twitter:card" content="summary_large_image">',
-    '<meta name="vp-site" data-mode="embedded" data-mail="'+(mailConfigured(env)?'enabled':'off')+'">'
+    '<meta name="vp-site" data-mode="embedded" data-mail="'+(mailConfigured(env)?'enabled':'off')+'"'+
+      (env.VERCEL_ENV==='production'?' data-production="true"':'')+'>'
   ];
   if(domain) {
     const site=page.items.find(i=>i.key==='site.main').live;

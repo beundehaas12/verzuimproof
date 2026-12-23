@@ -47,6 +47,17 @@ for (const slot of document.querySelectorAll('[data-call]')) {
 
 // Een gedeelde link gaat voor de onthouden taal, daarna volgt de standaardtaal.
 const cookieSettings = cookieChoice(document, location.protocol, settings.preview);
+const measurementId=measurementFor(settings,location);
+if (measurementId) {
+  for(const [selector,[nl,en]] of Object.entries(analyticsCopy(settings.single))) {
+    const el=$(selector);
+    el.textContent=nl;
+    el.dataset.en=en;
+  }
+  const visit=$('#privacy > p:last-child');
+  visit.textContent=analyticsVisit(visit.textContent);
+  visit.dataset.en=analyticsVisit(visit.dataset.en);
+}
 const clearSignupNotice=startNewsletter($('#newsletter-form'),settings.preview);
 startNewsletter($('#unsubscribe-form'),settings.preview,clearSignupNotice);
 const languageToggle = $('.language-toggle');
@@ -149,7 +160,12 @@ for (const language of mobileLanguages) {
 }
 window.addEventListener('popstate', readLanguage);
 readLanguage();
-const refreshCookies = setupCookieBanner(document, settings, cookieSettings);
+const consent=measurementId ? analyticsChoice(document,location.protocol,settings.preview,measurementId) : null;
+const syncAnalytics=measurementId && !settings.preview ? analyticsController(window,document,measurementId) : null;
+const refreshCookies = setupCookieBanner(document, settings, cookieSettings, consent, syncAnalytics);
+if (syncAnalytics) document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden) syncAnalytics(consent.read()==='allow');
+});
 window.addEventListener('pageshow', event => {
   if (!event.persisted || settings.preview) return;
   readLanguage();

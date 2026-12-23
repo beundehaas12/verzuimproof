@@ -1,8 +1,5 @@
-// One first-party cookie. A refusal stores just the decision, never the language.
-export function cookieChoice(doc, protocol, preview = false) {
-  const prefix = 'vp_choice_v1=';
+function preference(doc,protocol,preview,prefix,values) {
   const maxAge = 180 * 24 * 60 * 60;
-  const values = ['nl','en','declined'];
   const secure = protocol === 'https:' ? '; Secure' : '';
   const temporary = preview || protocol === 'file:';
   let simulated = null;
@@ -29,6 +26,12 @@ export function cookieChoice(doc, protocol, preview = false) {
     }
     return read() === value;
   }
+  return {read,save};
+}
+
+// Keep existing language preferences separate from analytics consent.
+export function cookieChoice(doc, protocol, preview = false) {
+  const {read,save}=preference(doc,protocol,preview,'vp_choice_v1=',['nl','en','declined']);
   function language() {
     const value = read();
     return value === 'declined' ? null : value;
@@ -40,7 +43,15 @@ export function cookieChoice(doc, protocol, preview = false) {
   return {read,save,language,rememberLanguage};
 }
 
-export function setupCookieBanner(doc, settings, choice) {
+export function analyticsChoice(doc,protocol,preview,id) {
+  const cookie=preference(doc,protocol,preview,'vp_analytics_v1=',[id,'declined']);
+  return {
+    read(){const value=cookie.read();return value===id?'allow':value;},
+    save(allowed){return cookie.save(allowed===true?id:'declined');}
+  };
+}
+
+export function setupCookieBanner(doc, settings, choice, consent=null, sync=null) {
   const banner = doc.querySelector('#cookie-banner');
   const opener = doc.querySelector('.cookie-settings');
   const close = banner.querySelector('.cookie-close');
@@ -48,18 +59,34 @@ export function setupCookieBanner(doc, settings, choice) {
   const actions = banner.querySelectorAll('[data-consent]');
   let fromFooter = false;
 
-  if (settings.single) {
+  if (settings.single && !consent) {
     doc.querySelector('#cookie-details').hidden = true;
     return;
   }
   opener.hidden = false;
+  const custom=banner.querySelector('.cookie-custom');
+  const options=banner.querySelector('#cookie-options');
+  const language=banner.querySelector('[name=remember-language]');
+  const measure=banner.querySelector('[name=measure]');
+  const separate=!!consent && !settings.single;
+  banner.querySelector('[data-cookie-options]').hidden=!separate;
+  const complete=()=> (settings.single || !!choice.read()) && (!consent || !!consent.read());
+  function customize(expanded) {
+    options.hidden=!expanded;
+    custom.hidden=expanded;
+    custom.setAttribute('aria-expanded',String(expanded));
+    banner.querySelector('.cookie-actions').hidden=expanded;
+  }
+  custom.addEventListener('click',()=>{customize(true);language.focus();});
 
   function show(manual) {
     fromFooter = manual;
-    const value = choice.read();
-    const active = value === 'declined' ? 'decline' : 'allow';
+    language.checked=!!choice.language();
+    measure.checked=consent?.read()==='allow';
+    customize(manual && separate);
+    const active = (consent?measure.checked:language.checked) ? 'allow' : 'decline';
     for (const button of actions) {
-      if (!value) button.removeAttribute('aria-pressed');
+      if (!complete() || (separate && language.checked!==measure.checked)) button.removeAttribute('aria-pressed');
       else button.setAttribute('aria-pressed',String(button.dataset.consent === active));
     }
     warning.hidden = true;
@@ -79,18 +106,25 @@ export function setupCookieBanner(doc, settings, choice) {
   banner.addEventListener('keydown', event => {
     if (event.key === 'Escape') hide();
   });
-  for (const button of actions) {
-    button.addEventListener('click', () => {
-      const value = button.dataset.consent === 'allow' ? doc.documentElement.lang : 'declined';
-      if (choice.save(value)) hide();
-      else warning.hidden = false;
-    });
+  function save(remember,allow) {
+    const saved=settings.single || choice.save(remember ? doc.documentElement.lang : 'declined');
+    const recorded=!consent || consent.save(allow);
+    sync?.(recorded && allow);
+    if (saved && recorded) hide();
+    else warning.hidden = false;
   }
-  if (settings.preview ? settings.previewCookies : !choice.read()) show(false);
+  banner.querySelector('.cookie-save').addEventListener('click',()=>save(language.checked,measure.checked));
+  for (const button of actions) {
+    const allow=button.dataset.consent==='allow';
+    button.addEventListener('click',()=>save(allow,allow));
+  }
+  sync?.(consent?.read()==='allow');
+  if (settings.preview ? settings.previewCookies : !complete()) show(false);
   // Een teruggehaalde pagina kan ouder zijn dan de keuze op een andere pagina.
   return () => {
+    sync?.(consent?.read()==='allow');
     if (banner.hidden) return;
     if (fromFooter) show(true);
-    else if (choice.read()) hide();
+    else if (complete()) hide();
   };
 }

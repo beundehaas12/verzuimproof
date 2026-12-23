@@ -4,6 +4,13 @@ Deze lijst volgt de overstap van de lokale website naar Supabase. Een vinkje bet
 
 Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHECKLIST.md) geslaagd.
 
+## Google Analytics
+
+- [x] Google-tag of metings-ID koppelen en ontkoppelen via Beheer → Analytics. De database bewaart alleen de ID.
+- [x] Taal en statistieken apart laten kiezen en de privacytekst bij een actieve koppeling in beide talen aanpassen.
+- [x] Opslaan, herladen, intrekken en uitschakelen getest met fictieve ID’s. Beheer, voorbeelden en onderhoud laden geen meetcode.
+- [ ] De eigen tag koppelen en na onderhoud in het Realtime-rapport controleren of een bezoek met toestemming binnenkomt.
+
 ## Nieuwsbrief
 
 - [x] Nederlandstalig en Engelstalig inschrijfformulier met alleen een e-mailadres boven de footer.
@@ -90,6 +97,8 @@ Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHE
 - [x] Verzending via STRATO bouwen met vast onderwerp, herkomst, contactvoorkeur en antwoordadres. De afhandeling van fouten en de mailinhoud zijn lokaal getest zonder echte e-mail.
 - [x] Koppelsleutel en STRATO-mailbox in Vercel instellen en opnieuw uitrollen. Ontvangst van de testmail bevestigd.
 - [x] Een echte aanvraag voor Dossiercheck · Verzuim ontvangen met onderwerp, herkomst, contactvoorkeur en bericht.
+- [x] Alle 15 actieve onderwerpen in het Nederlands en Engels met beide contactvoorkeuren getest op mobiel en desktop. De lokale test controleerde ook foutmeldingen, opnieuw proberen, dubbelklikken en het editorvoorbeeld.
+- [x] STRATO heeft twee live testaanvragen geaccepteerd. De Engelse trainingsaanvraag vroeg om telefonisch contact en de Nederlandse WIA-aanvraag om een reactie per e-mail.
 - [ ] In de mailbox controleren of Beantwoorden het adres van de aanvrager invult.
 - [ ] Een werkend openbaar contactadres controleren voor de site uit onderhoud gaat.
 

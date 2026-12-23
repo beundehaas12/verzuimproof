@@ -17,6 +17,8 @@ const dev = process.argv.includes('--dev');
 const root = new URL(dev?'./src/':'./dist/', import.meta.url);
 const rules = JSON.parse(await readFile(new URL('./vercel.json',import.meta.url),'utf8')).headers;
 const headers = Object.fromEntries(rules[0].headers.map(({key,value})=>[key,value]));
+// Local builds never load analytics. Keep their network permissions local too.
+headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace(/ https:\/\/[^ ;]+/g,'');
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml'};
 const pages = new Set(dev ? ['/index.html','/style.css','/app.js'] : ['/index.html','/robots.txt']);
 export const serve = async (request, response, {connected=false,transport=fetch}={}) => {

@@ -1,5 +1,6 @@
 import {previewAuth} from './preview-auth.js';
 import {newsletterPanel,mountSubscribers} from './subscribers.js';
+import {analyticsPanel,mountAnalytics} from './analytics-panel.js';
 import {routeForURL} from './routes.js';
 import {createBlockLanguages,enableBlockDrag,insertAt,moveBlock} from './blocks.js';
 import {assets,groups,initial,fullTitle,slugify,uid,createDocument,duplicateDocument,publicationGaps,validate,serviceTypes,planSubject} from './content.js';
@@ -21,7 +22,7 @@ const $$=sel=>[...document.querySelectorAll(sel)];
 const nav={
   overzicht:['Overzicht','grid'],paginas:['Pagina’s','page'],kennisbank:['Kennisbank','book'],
   diensten:['Diensten','layers'],vragen:['Veelgestelde vragen','message'],ctas:['CTA’s','pointer'],media:['Media','image'],
-  contact:['Contact','phone'],nieuwsbrief:['Nieuwsbrief','mail'],talen:['Talen','globe'],onderhoud:['Onderhoud','clock'],publicatie:['Versies','publish']
+  contact:['Contact','phone'],nieuwsbrief:['Nieuwsbrief','mail'],analytics:['Analytics','chart'],talen:['Talen','globe'],onderhoud:['Onderhoud','clock'],publicatie:['Versies','publish']
 };
 const labels={home:'Startpagina',archive:'Kennisbankoverzicht',...Object.fromEntries(Object.entries(groups).map(([id,[label]])=>[id,label]))};
 const status={draft:'Concept',published:'Online'};
@@ -159,7 +160,7 @@ async function verifySession() {
     else login(error.message);
   } finally {checking=false;}
 }
-let snapshot,busy=false,mailConfigured=false;
+let snapshot,busy=false,mailConfigured=false,analyticsDraft=null;
 const maintenanceActive=()=>snapshot?.maintenance?.enabled===true;
 const publishedState=()=>maintenanceActive()?'In onderhoud':'Direct online';
 const pending=()=>snapshot?.jobs?.find(job=>job.state==='pending');
@@ -176,7 +177,7 @@ async function request(command,payload={}) {
     const error=Error(cmsError({message:code}));
     throw Object.assign(error,{code,key,language});
   }
-  if(['newsletter','newsletter_remove','contact_key'].includes(command)) return result.workspace;
+  if(['newsletter','newsletter_remove','contact_key','analytics'].includes(command)) return result.workspace;
   if(command==='maintenance') {
     const state=result.workspace?.maintenance;
     if(typeof state?.enabled!=='boolean'||!Number.isSafeInteger(state.revision))
@@ -434,7 +435,7 @@ function sidebar() {
     <aside class="sidebar" id="sidebar"><div class="logo-row"><a href="#overzicht">${logo}</a>${tool('menu','Menu sluiten','close')}</div>
       <nav aria-label="Beheer">${section(['overzicht'])}
       <h3>Inhoud</h3>${section(['paginas','kennisbank','diensten','vragen','ctas','media'])}
-      <h3>Website</h3>${section(['contact','nieuwsbrief','talen','onderhoud','publicatie'])}</nav>
+      <h3>Website</h3>${section(['contact','nieuwsbrief','analytics','talen','onderhoud','publicatie'])}</nav>
       <div class="account"><span class="avatar">B</span><div><b>Beheerder</b><small>Supabase</small></div>
         ${tool('logout','Uitloggen','log')}</div>
     </aside>`;
@@ -457,7 +458,7 @@ function topbar() {
   return `<header class="bar">${breadcrumb}<div class="bar-actions">
     ${save?`<span class="save-state" role="status">${changed?'Niet opgeslagen':draft?'Privé':publishedState()}</span>`:''}
     ${current()==='nieuwsbrief'?`<a href="/#nieuwsbrief" target="_blank" rel="noopener" class="button plain">Bekijk formulier ${icon('go',16)}</a>`:
-      ['overzicht','publicatie','onderhoud'].includes(current())?publicLink:btn('preview','Voorbeeld','eye','plain preview')}
+      ['overzicht','publicatie','onderhoud','analytics'].includes(current())?publicLink:btn('preview','Voorbeeld','eye','plain preview')}
     ${save?controls:''}</div></header>`;
 }
 function heading(name,description='',controls='') {
@@ -467,6 +468,30 @@ function heading(name,description='',controls='') {
 function listLink(href,label,small,symbol,aside='') {
   return `<a class="list-line" href="#${href}"><span class="square">${icon(symbol)}</span><div><b>${esc(label)}</b><small>${esc(small)}</small></div>${aside}${icon('right',17)}</a>`;
 }
+async function saveAnalytics(measurementId) {
+  if(busy || !loggedIn || !snapshot.analytics) return;
+  const {revision}=snapshot.analytics;
+  if(measurementId===snapshot.analytics.measurementId) return toast('Deze tag is al gekoppeld.');
+  busy=true;
+  document.body.inert=true;
+  try {
+    const saved=await request('analytics',{measurementId,revision});
+    if(!loggedIn) return;
+    if(saved?.measurementId!==measurementId || saved.revision!==revision+1)
+      throw Error('De wijziging is niet bevestigd. Ververs de pagina en controleer de koppeling.');
+    snapshot.analytics=saved;
+    analyticsDraft=null;
+    render();
+    toast(measurementId?'Google Analytics gekoppeld':'Google Analytics ontkoppeld');
+  } catch(error) {
+    if(loggedIn) toast(error.code==='cms.review_changed'?'De koppeling is in een ander venster gewijzigd. Herlaad het dashboard.':error.message,true);
+  } finally {
+    document.body.inert=false;
+    busy=false;
+    $('#analytics-form input')?.focus({preventScroll:true});
+  }
+}
+
 function maintenanceSettings() {
   const active=maintenanceActive();
   const title=heading('Onderhoud','Bepaal wat bezoekers zien terwijl je aan de website werkt.');
@@ -614,10 +639,11 @@ function publication() {
 }
 function content() {
   const section=current(), id=selected();
-  const ui=editors(data,lang,blockLanguage);
+  const ui=editors(data,lang,blockLanguage,!!snapshot.analytics?.measurementId);
   const header=(name,desc='',extra='')=>heading(name,desc,extra+editLanguage());
   if (section==='overzicht') return overview();
   if (section==='onderhoud') return maintenanceSettings();
+  if (section==='analytics') return analyticsPanel(heading,snapshot.analytics,maintenanceActive(),analyticsDraft);
   if (section==='nieuwsbrief') return newsletterPanel(heading);
   if (section==='publicatie') return publication();
   if (section==='media') return heading('Media','Kies een foto voor een artikel of een paginasectie.',upload)+
@@ -670,7 +696,8 @@ function render(reset=false) {
   }
   if(open.size) $$('details').forEach((el,i)=>{if(open.has(foldKey(el,i))) el.open=true;});
   if(search && $('.search input')) $('.search input').value=search;
-  if(current()==='nieuwsbrief') mountSubscribers($('.subscribers'),{request,dialog,toast});
+  if($('#analytics-form')) mountAnalytics($('#analytics-form'),snapshot.analytics,value=>{analyticsDraft=value;},saveAnalytics);
+  else if(current()==='nieuwsbrief') mountSubscribers($('.subscribers'),{request,dialog,toast});
   else if(current()==='ctas') filterCtas($('.canvas'),filter);
   else searchRows();
   window.scrollTo(0,top);
@@ -1002,7 +1029,7 @@ function preview() {
     if(target) try {await loadArticles([target.id]);} catch(e) {failure(e);return;}
     if(loggedIn) {
       const {recipient,...work}=data;
-      channel.postMessage({work,selected:doc?.id});
+      channel.postMessage({work,selected:doc?.id,measurementId:snapshot.analytics?.measurementId});
     }
   };
   setTimeout(()=>channel.close(),30*60*1000);
@@ -1313,6 +1340,11 @@ function execute(command) {
   const [cmd,arg,num,position]=command.split(':');
   if(cmd==='test-mail') return testMail();
   if(cmd==='contact-key') return copyContactKey();
+  if(cmd==='disconnect-analytics') return dialog('Google Analytics ontkoppelen?',
+    hint('De tag-ID wordt verwijderd. Bij het volgende paginabezoek laden we de tag niet meer. Bestaande rapporten blijven in Google Analytics.')+
+    '<div class="inline">'+btn('close','Annuleren')+btn('confirm-disconnect','Ontkoppelen','','danger solid')+'</div>');
+  if(cmd==='confirm-disconnect') {$('#modal').close();return saveAnalytics('');}
+  if(cmd==='save' && $('#analytics-form')) return $('#analytics-form').requestSubmit();
   if(cmd==='maintenance') return confirmMaintenance();
   if(cmd==='apply-maintenance') return changeMaintenance(Number(arg));
   if(pending() && !['menu','lang','block-lang','preview','cancel-job','unschedule','close','leave','logout','refresh','export','filter','scroll'].includes(cmd))
@@ -1327,7 +1359,7 @@ function execute(command) {
   }
   if (cmd==='logout') {
     if(signOut) return;
-    if (dirty) return confirmAction('leave','Uitloggen?','Niet-opgeslagen wijzigingen gaan verloren.','Uitloggen');
+    if (dirty || analyticsDraft!==null) return confirmAction('leave','Uitloggen?','Niet-opgeslagen wijzigingen gaan verloren.','Uitloggen');
     return execute('leave');
   }
   if (cmd==='leave') {
@@ -1338,6 +1370,7 @@ function execute(command) {
       .catch(()=>{signOut=false;login('Uitloggen kon niet worden bevestigd. Probeer het opnieuw.');});
     loggedIn=false;
     dirty=false;
+    analyticsDraft=null;
     document.body.className='';
     history.replaceState(null,'',location.pathname+location.search);
     document.body.replaceChildren(); return;
@@ -1664,7 +1697,7 @@ document.addEventListener('keydown',event=>{
   }
 });
 window.addEventListener('hashchange',()=>{if(loggedIn){listPage=1;filter='all';picker='';render(true);}});
-window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=true;}});
+window.addEventListener('beforeunload',event=>{if(dirty||analyticsDraft!==null){event.preventDefault();event.returnValue=true;}});
 window.addEventListener('resize',()=>{
   if (window.innerWidth>1000&&document.body.classList.contains('drawer')) execute('menu');
 });

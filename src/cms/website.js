@@ -82,5 +82,6 @@ export async function publishedSite(url,config) {
   else if(result.slug) params.set('pagina',result.slug);
   const settings=mount(params,{work,publication:result});
   const delivery=preview?'preview':config.mail==='enabled'?'send':'off';
-  return {...settings,translatePath,locale:result.language,delivery,email:work.email};
+  return {...settings,translatePath,locale:result.language,delivery,email:work.email,
+    production:config.mode==='embedded' && config.production==='true',measurementId:result.measurementId};
 }

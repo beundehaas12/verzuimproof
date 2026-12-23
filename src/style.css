@@ -496,6 +496,12 @@ footer .brand{font-size:1.75rem}
 .cookie-actions .btn:not([aria-pressed=true]) .icon{display:none}
 .cookie-actions .btn .icon{stroke-width:2.4}
 .cookie-warning{color:#953425;font-size:.9rem}
+.cookie-custom{display:block;color:var(--teal);margin:.35rem auto -.55rem;min-height:44px;font-size:.94rem;font-weight:600}
+.cookie-custom:hover{text-decoration:underline;text-underline-offset:.2em}
+#cookie-options{margin-top:.7rem}
+#cookie-options label{display:flex;align-items:center;gap:.65rem;min-height:44px;cursor:pointer;font-size:.94rem;line-height:1.35}
+#cookie-options input{flex:none;width:1.15rem;height:1.15rem;accent-color:var(--teal)}
+.cookie-save{margin-top:.85rem;width:100%}
 @media(max-width:600px){
   #cookie-banner{left:max(var(--space),env(safe-area-inset-left,0px));margin-inline:auto}
 }

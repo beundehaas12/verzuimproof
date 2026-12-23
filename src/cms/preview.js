@@ -312,6 +312,7 @@ export function mount(params,record) {
   const messages=group=>Object.fromEntries(Object.entries(group).map(([id,text])=>[id,value(text)]));
   return {topics:messages(data.topics),responses:messages(data.responses),errors:messages(data.errors),
     language:data.language,single:data.single,preview:!!preview,previewCookies:preview && open==='cookies',
+    measurementId:preview ? record?.measurementId : undefined,
     open:preview && (open==='contact'||['crov','privacy'].includes(open)||data.services.some(s=>s.id===open)) ? open : null,
     option:params.get('optie')};
 }

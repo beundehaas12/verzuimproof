@@ -91,7 +91,7 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 - [x] **7.9** Klik op Testmail sturen en controleer de ontvangst in de juiste mailbox.
 - [x] **7.10a** Dien op de website vanuit een dienst een aanvraag met eigen testgegevens in. Controleer onderwerp, herkomst, voorkeur en bericht.
 - [ ] **7.10b** Klik op Beantwoorden en controleer het antwoordadres zonder te verzenden.
-- [ ] **7.11** Controleer dat een aanvraag vanuit het editorvoorbeeld geen echte mail verstuurt.
+- [x] **7.11** Controleer dat een aanvraag vanuit het editorvoorbeeld geen echte mail verstuurt. Lokaal getest op mobiel en desktop. De bevestiging verscheen zonder verzoek aan de mailserver.
 
 ## 8. Gebruiksgemak van het dashboard
 

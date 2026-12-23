@@ -3,6 +3,7 @@ import {isHeroCard} from './ctas.js';
 import {groups,bindings,template,serviceTypes} from './content.js';
 import {fields,esc,btn,tool,link,panel,fold,hint,pill,row,cols,get,languageSwitch} from './fields.js';
 import {icon} from './icons.js';
+import {analyticsCopy,analyticsVisit} from './analytics.js';
 import {categoryKey,categoryOptions} from './categories.js';
 
 const original=new DOMParser().parseFromString(template,'text/html');
@@ -50,7 +51,7 @@ export function categoryForm(name='') {
     <div class="inline">${btn('close','Annuleren','','plain')}<button class="button primary" type="submit">${name?'Aanvullen':'Toevoegen en kiezen'}</button></div>
   </form>`;
 }
-export function editors(data,lang,blockLanguage=()=>lang) {
+export function editors(data,lang,blockLanguage=()=>lang,analytics=false) {
   const {field,bi,toggle,select,tools,points,imageField}=fields(data,lang);
   // Switching a text block shouldn't rebuild the CTA usage index.
   let slots;
@@ -59,9 +60,20 @@ export function editors(data,lang,blockLanguage=()=>lang) {
   const controls=(path,i,length)=>`<div class="tools">${tool('up:'+path+':'+i,'Omhoog','up',i===0)}${tool('down:'+path+':'+i,'Omlaag','down',i===length-1)}</div>`;
   function section(id,stacked=false) {
     const section=data.sections[id], path='sections.'+id;
+    const showAnalytics=analytics && (id==='cookies'||id==='privacy');
+    const automatic=showAnalytics?Object.entries(analyticsCopy(data.single)):[];
     const {texts}=bindings(original,id);
-    const copy=texts.map(({label},i)=>{
+    const copy=texts.map(({el,label},i)=>{
       if(replacedSubtitle(id,section,i)) return '';
+      const notice=automatic.find(([selector])=>el.matches(selector));
+      if(notice) {
+        return `<div class="field"><span>${esc(label)} · Automatisch bij Google Analytics</span>
+          <strong>${esc(notice[1][lang])}</strong></div>`;
+      }
+      if(showAnalytics && el.matches('#privacy > p:last-child')) {
+        const value=analyticsVisit(section.texts[i][lang]);
+        return `<label class="field"><span>${esc(label)}</span><textarea rows="4" data-field="${path}.texts.${i}.${lang}">${esc(value)}</textarea></label>`;
+      }
       const text=section.texts[i][0];
       const name=['Label','Link of knop'].includes(label)?text:label;
       return bi(path+'.texts.'+i,name,text.length>68?'area':'text');
@@ -78,9 +90,9 @@ export function editors(data,lang,blockLanguage=()=>lang) {
       ):'')+
       (id==='diensten'?panel('Dienstkaarten',hint('Namen, prijzen en knoppen beheer je bij de diensten.')+link('diensten','Naar diensten','layers')):'')+
       (id==='artikelen'?panel('Artikelen',hint('Hier verschijnen de drie nieuwste gepubliceerde artikelen.')+link('kennisbank','Naar kennisbank','book')):'')+
-      (id==='cookies'?panel('Taalvoorkeur',
-        hint(data.single?'De website heeft één taal. De cookiekeuze verschijnt zodra bezoekers zelf hun taal kunnen kiezen.':
-          'De banner vraagt of de site de taal mag onthouden. De keuze blijft 180 dagen geldig. Via Voorbeeld kun je beide knoppen testen zonder je eigen keuze te veranderen.')+
+      (id==='cookies'?panel('Cookiekeuze',
+        hint('De keuze blijft 180 dagen geldig. Bij een gekoppelde GA4-tag krijgen bezoekers automatisch aangepaste uitleg in de banner en privacyverklaring. Via Voorbeeld kun je de keuze testen zonder je eigen voorkeur te wijzigen.')+
+        link('analytics','Google Analytics','chart')+
         link('paginas/privacy','Privacyverklaring','page')+link('talen','Talen','globe')):'')+
       (id==='footer'||id==='privacy'?panel('Cookiekeuze',link('paginas/cookies','Cookiebanner bewerken','edit')):'')+
       (id==='vragen'?panel('Antwoorden',link('vragen','Vragen beheren','message')):'');

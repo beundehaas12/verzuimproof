@@ -239,6 +239,13 @@ em,.accent-field{font:italic 440 1.15em/1 Newsreader,Georgia,serif;color:var(--t
 .switch input:checked+span:after{transform:translateX(16px)}
 .switch input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}
 .hint{font-size:.93rem;line-height:1.6}
+#analytics-help,#analytics-error,#analytics-container{margin-top:9px}
+#analytics-container{background:var(--mint);color:var(--teal);padding:12px 15px;border-radius:11px}
+#analytics-error{color:var(--danger);font-size:.93rem}
+#analytics-form input[aria-invalid=true]{border-color:var(--danger)}
+.analytics-steps{display:grid;gap:12px;padding-left:1.3rem;line-height:1.55;color:var(--text);font-size:.95rem}
+.analytics-steps li{padding-left:.2rem}
+.analytics-steps li::marker{font-weight:650;color:var(--teal)}
 .mail-route{display:grid;gap:14px;justify-items:start;padding:18px 20px;border-radius:14px;background:var(--surface)}
 .mail-route>div{display:flex;align-items:center;gap:14px;color:var(--teal)}
 .mail-route small,.mail-route strong{display:block}
