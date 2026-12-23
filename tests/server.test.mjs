@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {serve,lanHost} from '../server.mjs';
+import {pageApi} from '../api/page.mjs';
 import {readFile, readdir, writeFile, unlink, rm} from 'node:fs/promises';
 import {createHash, randomUUID} from 'node:crypto';
 import {topics} from '../src/cms/labels.js';
@@ -17,6 +18,11 @@ test('De Vercel-build laat zowel de homepage als oude artikeladressen door de se
   const name=config.functions['api/page.mjs'].includeFiles.replace(/^dist\//,'');
   const shell=await readFile(output+'/'+name,'utf8');
   assert.match(shell,/name="vp-site" data-mode="server"/);
+  const fallback=await readFile(output+'/404.html','utf8');
+  assert.match(fallback,/Pagina niet gevonden \(404\)/);
+  assert.match(fallback,/href="\/kennisbank\/"/);
+  assert.ok(fallback.includes(shell.match(/<link rel="stylesheet"[^>]+>/)[0]));
+  assert.doesNotMatch(fallback,/<script|vp-site|rel="canonical"/);
   assert.match(shell,/href="https:\/\/site\.example\.org\/"/);
   assert.ok(config.rewrites.some(rule=>rule.source==='/' && rule.destination==='/api/page?route=/'));
   assert.ok(config.rewrites.some(rule=>rule.source.startsWith('/artikelen/') && rule.destination.includes('pagina=:slug')));
@@ -28,14 +34,83 @@ test('De Vercel-build laat zowel de homepage als oude artikeladressen door de se
   assert.ok((await readdir(output+'/admin')).includes('index.html'));
 });
 
-async function request(url,method='GET'){
+async function request(url,method='GET',options){
   const output={};
   await serve({url,method},{
     writeHead(status,headers){Object.assign(output,{status,headers});return this},
     end(body){output.body=body}
-  });
+  },options);
   return output;
 }
+test('De lokale foutpagina werkt zonder scripts op diepe URLs en in beide talen',async()=>{
+  for(const [path,lang] of [['/oud/link.html','nl'],['/en/404/','en'],['/onbekend?lang=en','en']]) {
+    const {status,body,headers}=await request(path);
+    assert.equal(status,404);
+    assert.match(headers['Content-Type'],/text\/html/);
+    assert.match(headers['Content-Security-Policy'],/script-src 'self'/);
+    assert.ok(body.includes('<html lang="'+lang+'">'));
+    assert.match(body,/name="robots" content="noindex,follow"/);
+    assert.doesNotMatch(body,/<script|data-apikey|rel="canonical"/);
+    const css=body.match(/href="(\/assets\/style\.[a-f0-9]+\.css)"/)[1];
+    assert.equal((await request(css)).status,200);
+    for (const [,link] of body.matchAll(/<a class="btn[^"]*" href="([^"]+)"/g))
+      assert.equal((await request(link)).status,200,link);
+    const head=await request(path,'HEAD');
+    assert.equal(head.status,404);
+    assert.equal(head.body,undefined);
+  }
+});
+
+test('De gekoppelde preview stuurt de juiste status en hergebruikt de opgehaalde publicatie',async()=>{
+  for(const status of [404,410,200]) {
+    let reads=0;
+    const result=await request('/kennisbank/proef','GET',{connected:true,transport:async(_,init)=>{
+      reads++;
+      assert.equal(JSON.parse(init.body).requested,'/kennisbank/proef/');
+      return Response.json({status,path:'/kennisbank/proef/'});
+    }});
+    assert.equal(result.status,status);
+    assert.equal(reads,1);
+    const body=result.body.toString();
+    if(status===200) assert.match(body,/<template id="vp-publication">/);
+    else {
+      assert.ok(body.includes('Foutcode '+status));
+      assert.doesNotMatch(body,/<script|vp-publication|data-apikey/);
+    }
+  }
+});
+
+test('Vercel geeft een echte 404 of 410 in de gevraagde taal en houdt storingen apart',async()=>{
+  const shell=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
+  for(const [path,reply,expected,language,reads] of [
+    ['/404/',null,404,'nl',0],['/en/404/',null,404,'en',0],
+    ['/en/<test>/',null,404,'en',0],['/kennisbank/onbekend/',404,404,'nl',1],
+    ['/en/knowledge-base/unknown/',404,404,'en',1],['/verwijderd/',410,410,'nl',1],
+    ['/en/removed/',410,410,'en',1],['/storing/',null,503,'nl',1]
+  ]) {
+    let calls=0;
+    const handle=pageApi(async()=>{
+      calls++;
+      return reply?Response.json({status:reply}):new Response(null,{status:503});
+    },async()=>shell,{VP_SITE:'server'});
+    const url='/api/page?route='+encodeURIComponent(path);
+    const res={writeHead(status){this.status=status;},end(body){this.body=body;}};
+    await handle({method:'GET',url},res);
+    assert.equal(res.status,expected,path);
+    assert.equal(calls,reads);
+    if(expected===503) assert.doesNotMatch(res.body,/Foutcode 404/);
+    else {
+      assert.ok(res.body.includes('<html lang="'+language+'">'));
+      assert.ok(res.body.includes((language==='nl'?'Foutcode ':'Error ')+expected));
+      assert.ok(res.body.includes(language==='nl'?'href="/kennisbank/"':'href="/en/knowledge-base/"'));
+      assert.doesNotMatch(res.body,/<test>|<script|vp-publication/);
+    }
+    await handle({method:'HEAD',url},res);
+    assert.equal(res.status,expected);
+    assert.equal(res.body,undefined);
+  }
+});
+
 test('Startpagina en verwijzingen zijn beschikbaar',async()=>{
   const {status,body,headers}=await request('/');
   assert.equal(status,200);

@@ -1,4 +1,6 @@
 import {isCanonicalPath} from './src/cms/routes.js';
+import {missingPage,missingHTML} from './src/cms/missing.js';
+import {lookupPublication,snapshotHTML} from './api/page.mjs';
 import {adminApi,project,apikey} from './api/admin.mjs';
 import {makeWorkspace} from './cms.mjs';
 import {createServer} from 'node:http';
@@ -16,23 +18,31 @@ const rules = JSON.parse(await readFile(new URL('./vercel.json',import.meta.url)
 const headers = Object.fromEntries(rules[0].headers.map(({key,value})=>[key,value]));
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml'};
 const pages = new Set(dev ? ['/index.html','/style.css','/app.js'] : ['/index.html','/robots.txt']);
-const notFound = response => response.writeHead(404).end('Pagina niet gevonden.');
-export const serve = async (request, response, {connected=false}={}) => {
+export const serve = async (request, response, {connected=false,transport=fetch}={}) => {
   const page = request.url.split('?')[0];
+  const url = new URL('http://localhost'+request.url);
+  const notFound = async (status=404) => {
+    const shell=dev?'':await readFile(new URL('404.html',root),'utf8').catch(()=>'');
+    const html=missingHTML(missingPage(url,status,!connected),shell);
+    response.writeHead(status,{...headers,'Content-Type':types['.html'],'Cache-Control':'no-store'});
+    response.end(request.method==='HEAD'?undefined:html);
+  };
   if (page==='/api/admin') return handleAdmin(request,response);
   const admin = ['/admin','/admin/','/admin/index.html'].includes(page);
-  const adminShell=admin || (['/','/index.html'].includes(page) && new URLSearchParams(request.url.split('?')[1]||'').has('admin'));
+  const adminShell=admin || (['/','/index.html'].includes(page) && url.searchParams.has('admin'));
+  const path=page==='/index.html'?'/':page.replace(/\/?$/,'/');
   const web=connected&&!adminShell && !page.startsWith('/assets/') && !page.startsWith('/api/') &&
-    (page==='/index.html'||isCanonicalPath(page)||/^\/artikelen\/[a-z0-9-]+\.html$/.test(page));
+    (isCanonicalPath(path)||/^\/artikelen\/[a-z0-9-]+\.html$/.test(page));
   const responseHeaders=adminShell||web?{...headers,
     'Content-Security-Policy':headers['Content-Security-Policy'].replace("connect-src 'self'","connect-src 'self' "+project).replace("img-src 'self' data:","img-src 'self' data: blob:"),
     'Referrer-Policy':'no-referrer'}:headers;
   const route = admin ? '/admin/index.html' : web || page === '/' ? '/index.html' : page;
   if (!['GET','HEAD'].includes(request.method)) return response.writeHead(405).end();
+  if(path==='/404/'||path==='/en/404/') return notFound();
   // Een nieuwe build vervangt dist en geeft gewijzigde bestanden een nieuwe naam.
   const asset = /^\/assets\/[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(route) && Object.hasOwn(types,extname(route));
   const article = /^\/artikelen\/[a-z0-9-]+\.html$/.test(route);
-  if (!admin && !pages.has(route) && !asset && !article) return notFound(response);
+  if (!admin && !pages.has(route) && !asset && !article) return notFound();
   try {
     let data;
     if (dev && (admin || route === '/app.js' || (asset && /\.(js|css)$/.test(route)))) {
@@ -42,19 +52,29 @@ export const serve = async (request, response, {connected=false}={}) => {
         return 'assets/'+name;
       });
       const source = admin ? html : route === '/app.js' ? script : modules.get(route);
-      if (!source) return notFound(response);
+      if (!source) return notFound();
       data = Buffer.from(source);
     } else if (dev && (article || route === '/index.html')) {
       const template = await readFile(new URL('index.html',root),'utf8');
       const page = renderPages(template, await readArticles()).get(route.slice(1));
-      if (!page) return notFound(response);
+      if (!page) return notFound();
       data = Buffer.from(page.html);
     } else {
       const file = new URL(route.slice(1),root);
-      if (!(await lstat(file)).isFile()) return notFound(response);
+      if (!(await lstat(file)).isFile()) return notFound();
       data = await readFile(file);
     }
     if(web) {
+      // Resolve variable URLs before sending a 200. Reuse that edition in the browser.
+      const fixed=['/','/en/','/kennisbank/','/en/knowledge-base/'].includes(path);
+      if((!fixed||url.searchParams.has('pagina'))&&!url.searchParams.has('voorbeeld')) {
+        const result=await lookupPublication(url,transport).catch(()=>null);
+        if(result?.status===404||result?.status===410) return notFound(result.status);
+        if(result?.status===301&&isCanonicalPath(result.path))
+          return response.writeHead(301,{...headers,Location:result.path,'Cache-Control':'no-store'}).end();
+        if(result?.status!==200) return response.writeHead(503,headers).end('De website is tijdelijk niet bereikbaar.');
+        data=Buffer.from(data.toString('utf8').replace('</body>',()=>snapshotHTML(result)+'</body>'));
+      }
       const marker='<meta name="vp-site" data-mode="browser" data-project="'+project+'" data-apikey="'+apikey+'">';
       data=Buffer.from(data.toString('utf8').replace('</head>',marker+'</head>')
         .replaceAll(/(srcset|href|src)="(assets\/|app\.js|style\.css)/g,'$1="/$2'));
@@ -67,7 +87,7 @@ export const serve = async (request, response, {connected=false}={}) => {
     });
     response.end(request.method === 'HEAD' ? undefined : data);
   } catch (error) {
-    if (error.code === 'ENOENT') return notFound(response);
+    if (error.code === 'ENOENT') return notFound();
     response.writeHead(500).end('Laden is niet gelukt.');
   }
 };

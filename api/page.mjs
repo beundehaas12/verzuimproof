@@ -1,10 +1,21 @@
 import {readFile} from 'node:fs/promises';
 import {project,apikey} from './admin.mjs';
 import {isCanonicalPath,routeForURL,translatePath} from '../src/cms/routes.js';
+import {missingPage,missingHTML} from '../src/cms/missing.js';
 import {publicOrigin} from '../src/site-config.mjs';
 
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const getShell=()=>readFile(new URL('../dist/site-shell.html',import.meta.url),'utf8');
+
+export async function lookupPublication(url,transport=fetch) {
+  const response=await transport(project+'/rest/v1/rpc/vp_website',{
+    method:'POST',headers:{apikey,'content-type':'application/json'},body:JSON.stringify(routeForURL(url)),
+    signal:AbortSignal.timeout(8500),redirect:'error'});
+  if(!response.ok) throw Error('Publicatie ophalen mislukt.');
+  return response.json();
+}
+
+export const snapshotHTML=page=>'<template id="vp-publication">'+escape(JSON.stringify(page))+'</template>';
 
 export function publicHTML(shell,page,env) {
   const language=page.language;
@@ -47,12 +58,11 @@ export function publicHTML(shell,page,env) {
     if(image) metadata.push('<meta property="og:image" content="'+escape(new URL(image,domain).href)+'">');
   }
   // Ship the same edition for the header, listing and interactive page. No second database read.
-  const snapshot='<template id="vp-publication">'+escape(JSON.stringify(page))+'</template>';
   let output=shell.replace('<html lang="nl">',language==='en'?'<html lang="en">':'<html lang="nl">')
     .replace(/<title[^>]*>.*?<\/title>/,'')
     .replace(/<meta (?:name="(?:description|robots|vp-site|twitter:card)"|property="og:[^"]+")[^>]*>|<link rel="canonical"[^>]*>/g,'')
     .replace('</head>',()=>metadata.join('\n  ')+'</head>')
-    .replace('</body>',()=>snapshot+'</body>')
+    .replace('</body>',()=>snapshotHTML(page)+'</body>')
     .replaceAll(/(srcset|href|src)="assets\//g,'$1="/assets/');
   if(row.template!=='home') {
     const paragraphs=(row.blocks||[]).filter(b=>b.zone==='body' && b.visible && !b.ref_item_id)
@@ -83,20 +93,15 @@ export function pageApi(transport=fetch,shell=getShell,env=process.env) {
     if(!['GET','HEAD'].includes(req.method)) return send(405);
     const url=new URL(req.url,'http://localhost');
     const path=(url.searchParams.get('route')||'/').replace(/\/+$/,'/');
-    if(!isCanonicalPath(path)) return send(404);
     url.pathname=path;
-    if(url.searchParams.has('admin')||url.searchParams.has('voorbeeld')) return send(200,await shell());
+    const missing=async(status=404)=>send(status,req.method==='HEAD'?'':missingHTML(missingPage(url,status,env.VP_SITE==='static'),await shell()));
     try {
-      if(env.VP_SITE==='static') return path==='/'?send(200,await shell()):send(404);
-      const query=routeForURL(url);
-      const response=await transport(project+'/rest/v1/rpc/vp_website',{
-        method:'POST',headers:{apikey,'content-type':'application/json'},body:JSON.stringify(query),
-        signal:AbortSignal.timeout(8500),redirect:'error'});
-      if(!response.ok) return send(503);
-      const page=await response.json();
+      if(!isCanonicalPath(path)||path==='/404/'||path==='/en/404/') return await missing();
+      if(url.searchParams.has('admin')||url.searchParams.has('voorbeeld')) return send(200,await shell());
+      if(env.VP_SITE==='static') return path==='/'?send(200,await shell()):await missing();
+      const page=await lookupPublication(url,transport);
       if(page.status===301 && isCanonicalPath(page.path)) return send(301,'',{Location:page.path});
-      if(page.status===410||page.status===404) return send(page.status,
-        '<!doctype html><html lang="nl"><meta charset="utf-8"><title>Pagina niet gevonden</title><h1>Pagina niet gevonden</h1><a href="/">Terug naar de startpagina</a></html>');
+      if(page.status===410||page.status===404) return await missing(page.status);
       if(page.status!==200 || !isCanonicalPath(page.path)) return send(503);
       return send(200,publicHTML(await shell(),page,env));
     } catch {return send(503,'De website is tijdelijk niet bereikbaar.');}

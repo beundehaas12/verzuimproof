@@ -6,6 +6,7 @@ import {join, parse, resolve} from 'node:path';
 import {Script} from 'node:vm';
 import {readArticles,renderPages} from './articles.mjs';
 import {publicOrigin} from './src/site-config.mjs';
+import {missingPage,missingHTML} from './src/cms/missing.js';
 export {publicOrigin};
 
 const project = fileURLToPath(new URL('.',import.meta.url));
@@ -74,6 +75,11 @@ export async function build({env=process.env,output=join(project, 'dist')}={}) {
       }
       if(!html.includes('og:title') || !html.includes(published.get('app.js'))) throw Error('Onvolledige website.');
       await writeFile(join(stage,server?'site-shell.html':path),html);
+      // Vercel also serves this file for addresses outside the CMS rewrites.
+      if(path==='index.html') {
+        const fallback=missingPage(new URL('https://localhost/404/'),404,!server);
+        await writeFile(join(stage,'404.html'),missingHTML(fallback,html));
+      }
     }
     // Sta ophalen van de pagina toe, zodat zoekmachines de noindex-instructie zien.
     const sitemap=origin && server && env.VP_INDEX==='1' && env.VERCEL_ENV==='production'

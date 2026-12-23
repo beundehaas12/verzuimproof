@@ -16,8 +16,8 @@ export async function publishedSite(url,config) {
   const preview=config.mode==='browser';
   const address=preview?config.project+'/rest/v1/rpc/vp_website':'/api/site?'+new URLSearchParams(payload);
   let result;
-  if(config.mode==='embedded') {
-    const template=document.querySelector('#vp-publication');
+  const template=document.querySelector('#vp-publication');
+  if(template) {
     result=JSON.parse(template.content.textContent||template.textContent);
   } else {
     const response=await fetch(address,preview?{
@@ -32,9 +32,12 @@ export async function publishedSite(url,config) {
     return;
   }
   if([404,410].includes(result.status)) {
-    document.title='Pagina niet gevonden · Verzuimproof';
+    const {missingPage}=await import('./missing.js');
+    const page=missingPage(url,result.status);
+    document.documentElement.lang=page.language;
+    document.title=page.title;
     document.querySelector('meta[name=robots]')?.setAttribute('content','noindex');
-    document.body.innerHTML='<main class="wrap story-body"><h1>Pagina niet gevonden</h1><p>Dit adres is niet meer beschikbaar.</p><a class="btn" href="/">Terug naar de startpagina</a></main>';
+    document.body.innerHTML=page.body;
     return;
   }
   if(result.status!==200) throw Error('Onverwacht antwoord bij het ophalen van de website.');
