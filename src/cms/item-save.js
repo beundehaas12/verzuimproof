@@ -1,9 +1,9 @@
 import {assemble,changesFor} from './workspace.js';
 import {layout} from './convert.js';
+import {categoryKey} from './categories.js';
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const find=(list,id)=>list.find(row=>row.id===id);
-const categoryKey=name=>'category.'+name.normalize('NFC').trim().toLowerCase();
 
 // Start from the server version, not the whole tab. Two editors can share a
 // database record (e.g. desktop and mobile labels, or phone and language).

@@ -2,6 +2,7 @@ import test from 'node:test';
 import {readdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {convert,layout} from '../src/cms/convert.js';
+import {categoryChoice,categoryKey,categoryOptions} from '../src/cms/categories.js';
 import {itemPlan,itemWork,retainEdits} from '../src/cms/item-save.js';
 import {assemble,changesFor,cmsError} from '../src/cms/workspace.js';
 import {pathFor,resolveTemplateLink,routeForURL,translatePath} from '../src/cms/routes.js';
@@ -319,6 +320,63 @@ for(const [kind,area] of [['article','kennisbank'],['page','paginas']]) {
     assert.equal(assemble(snapshot).docs.find(d=>d.id==='new').status,'draft');
   });
 }
+
+test('De categoriekeuze herkent bestaande namen en geeft gerichte feedback voor nieuwe namen',()=>{
+  const options=categoryOptions({docs:[],categories:[['Ziekmelding','Sick leave'],['Café','Coffee'],['Oud','']]});
+  assert.deepEqual(categoryChoice(options,'  zIEKmelding ','Willekeurig'),{existing:['Ziekmelding','Sick leave']});
+  assert.deepEqual(categoryChoice(options,'Cafe\u0301',''),{existing:['Café','Coffee']});
+  assert.equal(categoryChoice(options,'   ','Example').field,'nl');
+  assert.equal(categoryChoice(options,'Nieuw','  ').field,'en');
+  assert.deepEqual(categoryChoice(options,'Verzuim   en werk ',' Work  and absence '),{pair:['Verzuim en werk','Work and absence']});
+  assert.deepEqual(categoryChoice(options,'oud','Old'),{pair:['Oud','Old']});
+});
+
+test('Een pagina kan de categorie van een artikel gebruiken zonder wijzigingen aan dat artikel',()=>{
+  const snapshot=fixture(),local=assemble(snapshot);
+  const article=structuredClone(local.docs[0]);
+  const page={...structuredClone(article),id:'pagina',slug:'pagina-test',kind:'page',status:'draft'};
+  page.body.forEach(b=>delete b.blockId);
+  page.category=[...categoryOptions(local).get(categoryKey('trainingen'))];
+  local.docs.unshift(page);
+  const route='paginas/pagina';
+  const save=itemPlan(snapshot,itemWork(snapshot,local,route),route);
+  assert.deepEqual(save.changes.map(c=>c.data.stable_key),['page.pagina']);
+  assert.equal(save.changes[0].data.documents[0].category_id,snapshot.items.find(x=>x.key==='category.trainingen').id);
+  applyPlan(snapshot,save);
+  const work=assemble(snapshot);
+  const publish=itemPlan(snapshot,itemWork(snapshot,work,route),route,'publish');
+  assert.equal(publish.ids.length,1);
+  applyPlan(snapshot,publish);
+  const site=assemble(snapshot,false);
+  assert.deepEqual(site.docs.find(d=>d.kind==='article'),article);
+  assert.deepEqual(site.docs.find(d=>d.kind==='page').category,article.category);
+});
+
+test('Een nieuwe categorie blijft herbruikbaar zonder gekoppelde artikelen of pagina’s',()=>{
+  const snapshot=fixture(),local=assemble(snapshot);
+  const route='kennisbank/test';
+  local.docs[0].category=['Preventie','Prevention'];
+  const save=itemPlan(snapshot,itemWork(snapshot,local,route),route);
+  assert.deepEqual(save.changes.map(c=>c.data.stable_key).sort(),['article.test','category.preventie']);
+  applyPlan(snapshot,save);
+  const work=assemble(snapshot),options=categoryOptions(work);
+  assert.deepEqual(options.get('category.trainingen'),pair('Trainingen'));
+  assert.deepEqual(options.get('category.preventie'),['Preventie','Prevention']);
+  assert.deepEqual(changesFor(snapshot,work),[]);
+  work.docs[0].category=[...options.get('category.trainingen')];
+  const back=itemPlan(snapshot,itemWork(snapshot,work,route),route);
+  assert.deepEqual(back.changes.map(c=>c.data.stable_key),['article.test']);
+  applyPlan(snapshot,back);
+  assert.equal(categoryOptions(assemble(snapshot)).size,2);
+});
+
+test('Een oude lege vertaling overschrijft een bestaande categorienaam niet',()=>{
+  const snapshot=fixture(),local=assemble(snapshot);
+  local.docs[0].category=['trainingen',''];
+  assert.deepEqual(changesFor(snapshot,local),[]);
+  local.docs[0].category=['Trainingen','Ongelijke naam'];
+  assert.throws(()=>changesFor(snapshot,local),/Engelse naam ‘Trainingen EN’/);
+});
 
 test('Een gedeelde CTA en haar plaatsing zijn afzonderlijk op te slaan',()=>{
   const snapshot=fixture(),local=assemble(snapshot);

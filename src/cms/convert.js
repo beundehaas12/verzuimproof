@@ -1,3 +1,5 @@
+import {categoryKey,categoryOptions} from './categories.js';
+
 export const layout = {
   meta: ["page.home","seo.title seo.description",""],
   header: ["menu.main","nav.services nav.overview nav.method nav.library nav.faq language_code","header.contact"],
@@ -215,16 +217,19 @@ export function convert(input,previous={}) {
     button(row,'faq.action',q.action);
     block(items.get('section.faq').data,'questions','faq',key);
   }
+  const categories=categoryOptions(d);
+  for(const [key,pair] of categories) copy(item(key,'category',pair[0]),'title',pair);
   for(const a of d.docs) {
     const key=docKeys.get(a.id), row=item(key,a.kind==='page'?'standard':'article',a.title[0]);
     const article=a.kind==='article';
     items.get(key).draft=a.status!=='published';
     for(const name of ['title','accent','summary']) copy(row,name,a[name]);
     let category_id=null;
-    if(a.category[0]) {
-      const cat='category.'+a.category[0].normalize('NFC').trim().toLowerCase();
-      if(!items.has(cat)) copy(item(cat,'category',a.category[0]),'title',a.category);
-      else ensure(items.get(cat).data.translations[1].copy.title===a.category[1],'Tegenstrijdige vertaling voor '+cat);
+    if(a.category[0].trim()) {
+      const cat=categoryKey(a.category[0]);
+      const [name,english]=categories.get(cat);
+      ensure(!a.category[1].trim() || english.trim()===a.category[1].trim(),
+        'De categorie ‘'+name+'’ heeft al de Engelse naam ‘'+english+'’. Kies de bestaande categorie of voeg een andere toe.');
       category_id=ref(cat);
     }
     if(a.compact) {items.get(key).compact=true;continue;}

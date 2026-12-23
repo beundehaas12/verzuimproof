@@ -212,7 +212,10 @@ export function publicationGaps(doc,settings) {
     doc.sources.forEach((source,index)=>{
       if(source[0]) requireText('sources.'+index,'Bron '+(index+1)+' · Linktekst',source,1);
     });
-    if(doc.kind==='article' || doc.category[0].trim())
+    // One choice supplies both languages, so an empty selection is one task.
+    if(doc.kind==='article' && !doc.category[0].trim()) {
+      if(lang===languages[0]) gaps.push({field:'category.'+lang,lang,label:'Categorie',source:'',choice:true});
+    } else if(doc.category[0].trim())
       requireText('category',doc.kind==='article'?'Categorie':'Boventitel',doc.category);
     if(doc.kind==='article' && doc.image) requireText('alt','Artikelkaart · Alternatieve tekst',doc.alt);
   }

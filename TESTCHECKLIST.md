@@ -2,7 +2,7 @@
 
 [Dashboard openen](http://127.0.0.1:4174/admin/) · [Website openen](http://127.0.0.1:4174/) · [Roadmap](ROADMAP.md)
 
-**Voortgang** — 21 van 58 getest · 20 geslaagd · 1 wacht op hertest
+**Voortgang** — 22 van 58 getest · 20 geslaagd · 2 wachten op hertest
 
 Begin met onderdelen 1 t/m 4. Daarmee controleer je de aanmelding, het opslaan, de publicatie van concepten en het hergebruik van CTA’s.
 
@@ -45,7 +45,7 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 - [x] **3.9** Publiceer een artikel dat online mag staan met volledige Nederlandse en Engelse inhoud. Controleer beide taalversies. **Probleem** · hertest nodig.
 - [ ] **3.10** Wijzig het online artikel en klik op **Opslaan**. Controleer of de wijziging meteen op de website staat.
 - [ ] **3.11** Kies **Offline halen** voor het testartikel en bevestig. Het verdwijnt van de website en blijft als concept in het dashboard staan.
-- [ ] **3.12** Herhaal met een nieuwe pagina het opslaan als concept, bekijken, publiceren, direct wijzigen en offline halen.
+- [x] **3.12** Herhaal met een nieuwe pagina het opslaan als concept, bekijken, publiceren, direct wijzigen en offline halen. **Probleem** · hertest nodig.
 
 ## 4. CTA-bibliotheek
 
@@ -105,3 +105,4 @@ De bevestiging van het contactformulier is gesimuleerd. De daadwerkelijke e-mail
 | 2.3 | Op poort 4173 draaide een oudere, statische versie. De gewijzigde tekst stond in Supabase en op de gekoppelde website op poort 4174. | Lokaal | Gesloten | De tester bevestigde de nieuwe voettekst op 4174. |
 | 3.1 | Dupliceren lukte, maar ‘(kopie)’ stond midden in de titel en de kopie verdween bij verversen zonder handmatige opslag. | Lokaal | Gesloten | De hertest op 23 december 2026 bevestigde dat de kopie na verversen als concept bewaard blijft en dat ‘(kopie)’ achter de volledige titel staat. |
 | 3.9 | De melding over blokken en CTA’s liet niet zien welke vertalingen ontbraken. De knop verwees naar de al geopende editor. | Onbekend | Aangepast en technisch getest | Kies **Publiceren** met een ontbrekende vertaling. Controleer of de melding het juiste veld opent, vul de teksten aan en publiceer zodra het artikel online mag. Controleer beide talen. |
+| 3.12 | Bij een bestaande categorie blokkeerde een afwijkende Engelse boventitel het opslaan. | Onbekend | Aangepast en technisch getest | Kies bij **Boventitel** de optie **Ziekmelding**. Controleer de Engelse naam en sla het concept op. Probeer ook **Nieuwe categorie** met een bestaande naam. Controleer na verversen de keuze en doorloop de rest van 3.12. |

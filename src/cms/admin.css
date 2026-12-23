@@ -159,6 +159,14 @@ em,.accent-field{font:italic 440 1.15em/1 Newsreader,Georgia,serif;color:var(--t
 .field .accent-field{font-size:1.5rem;color:var(--teal);font-family:Newsreader,Georgia,serif;font-style:italic}
 .field :is(input,textarea,select):focus,.search:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px #006b5814}
 .field :is(input,textarea):user-invalid{border-color:var(--danger)}
+.category-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+.category-picker .button.plain{justify-self:start;padding:5px 0;font-size:.9rem}
+.category-picker small,.category-error,#category-feedback{overflow-wrap:anywhere;line-height:1.45}
+.category-picker small:empty,.category-error:empty,#category-feedback:empty{display:none}
+.category-error,#category-feedback.error{color:var(--danger);font-size:.91rem}
+.category-picker [aria-invalid=true],#category-form [aria-invalid=true]{border-color:var(--danger)}
+#category-form .inline{justify-content:flex-end}
+#category-form input[readonly]{background:var(--surface)}
 .switch{position:relative;justify-self:start;gap:10px;font-size:.94rem;font-weight:530;cursor:pointer;min-height:32px}
 .switch input{position:absolute;width:100%;height:100%;opacity:0;cursor:pointer}
 .switch span{flex:none;background:#d2ddd7;width:38px;padding:3px;border-radius:14px;transition:background .18s}

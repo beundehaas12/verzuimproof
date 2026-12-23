@@ -7,7 +7,8 @@ import {imageData} from './media.js';
 import {read,imageUrl,rememberImage,clearImages} from './repository.js';
 import {icon} from './icons.js';
 import {esc,logo,src,btn,tool,link,panel,hint,pill,cols,date,get,set,languageSwitch} from './fields.js';
-import {editors} from './editors.js';
+import {editors,categoryPicker,categoryForm} from './editors.js';
+import {categoryChoice,categoryOptions} from './categories.js';
 import {placements,usage,routeFor,withLibrary,resolveCtas,slotFor,connect,ctaError,templateCta} from './ctas.js';
 import {ctaRows,ctaForm,previewCard,usesList} from './cta-ui.js';
 
@@ -508,7 +509,7 @@ function render(reset=false) {
   document.body.innerHTML=sidebar()+`<div class="workspace">${topbar()}<main class="canvas">${content()}</main></div>
     <dialog id="modal"></dialog><div class="toast" role="status" hidden></div>`;
   if(pending()) {
-    for(const input of $$('[data-field],#upload')) input.disabled=true;
+    for(const input of $$('[data-field],#upload,#category')) input.disabled=true;
     if(current()!=='publicatie') $('.canvas').insertAdjacentHTML('afterbegin',link('publicatie','Publicatie ingepland · Bekijk planning','publish','soft'));
   }
   open.forEach(i=>{if ($$('details')[i]) $$('details')[i].open=true;});
@@ -607,15 +608,75 @@ async function exportData(){
   el.click(); setTimeout(()=>URL.revokeObjectURL(el.href),5000);
 }
 const languageNames=['Nederlands','Engels'];
+function selectCategory(pair) {
+  const doc=data.docs[docIndex()];
+  if(doc.category.some((name,i)=>name!==pair[i])) {
+    doc.category=[...pair];
+    mark();
+  }
+  $('.category-picker').outerHTML=categoryPicker(data,doc,lang);
+  $('#category').focus({preventScroll:true});
+}
+function editCategory(complete) {
+  const options=categoryOptions(data);
+  const name=complete?data.docs[docIndex()].category[0]:'';
+  dialog(complete?'Engelse naam aanvullen':'Nieuwe categorie',categoryForm(name));
+  const form=$('#category-form'),{nl,en}=form.elements;
+  const feedback=$('#category-feedback'),submit=form.querySelector('button[type=submit]');
+  const action=submit.textContent;
+  function review() {
+    const result=categoryChoice(options,nl.value,en.value);
+    const existing=result.existing;
+    for(const input of [nl,en]) input.removeAttribute('aria-invalid');
+    feedback.classList.remove('error');
+    feedback.textContent=existing?'Deze categorie bestaat al. Gebruik ‘'+existing[0]+'’ met de Engelse naam ‘'+existing[1]+'’.':'';
+    en.closest('label').hidden=!!existing;
+    en.disabled=!!existing;
+    submit.textContent=existing?'Bestaande kiezen':action;
+    return result;
+  }
+  form.addEventListener('input',review);
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const result=review();
+    if(result.error) {
+      feedback.classList.add('error');
+      feedback.textContent=result.error;
+      const field=form.elements[result.field];
+      field.setAttribute('aria-invalid','true');
+      field.focus();
+      return;
+    }
+    $('#modal').close();
+    selectCategory(result.existing||result.pair);
+  });
+  (complete?en:nl).focus();
+}
+function focusCategory() {
+  $('#modal')?.close();
+  const select=$('#category');
+  const missing=!select.value;
+  $('#category-error').textContent=missing?'Kies een bestaande categorie of voeg een nieuwe toe.':
+    'Vul de Engelse naam aan of kies een andere categorie.';
+  select.setAttribute('aria-invalid','true');
+  // The save handler releases the inert editor in its finally block.
+  queueMicrotask(()=>{
+    const target=missing?select:$('[data-cmd="category-complete"]')||select;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  });
+}
 function showPublicationGaps(gaps,single,action) {
   const count=gaps.length;
+  const category=gaps.some(g=>g.field.startsWith('category.'));
+  if(category && count===1) return focusCategory();
   const language=gaps.every(g=>g.lang===gaps[0].lang)?languageNames[gaps[0].lang]+'e ':'';
   const rows=gaps.map(g=>{
     const sample=g.source.length>85?g.source.slice(0,82)+'…':g.source;
     return `<button type="button" class="gap-link"><span><strong>${g.label}</strong>
-      ${sample?'<small>'+esc(sample)+'</small>':''}</span><b>${languageNames[g.lang]} invullen</b>${icon('right',16)}</button>`;
+      ${sample?'<small>'+esc(sample)+'</small>':''}</span><b>${g.choice?'Categorie kiezen':languageNames[g.lang]+' invullen'}</b>${icon('right',16)}</button>`;
   }).join('');
-  dialog('Nog '+count+' '+language+(count===1?'tekst nodig':'teksten nodig'),
+  dialog(category?'Nog '+count+' velden invullen':'Nog '+count+' '+language+(count===1?'tekst nodig':'teksten nodig'),
     hint((single?'':'Nederlands en Engels gaan samen online. ')+'Kies een veld om het in te vullen. Daarna kun je opnieuw '+action+'.')+
     '<div class="gap-list">'+rows+'</div>');
   const modal=$('#modal');
@@ -626,6 +687,7 @@ function showPublicationGaps(gaps,single,action) {
 }
 function openGap(gaps,index) {
   const gap=gaps[index];
+  if(gap.field.startsWith('category.')) return focusCategory();
   const prefix='docs.'+docIndex()+'.';
   $('#modal')?.close();
   const block=gap.field.match(/^body\.(\d+)\.text\./);
@@ -972,6 +1034,7 @@ function execute(command) {
   if(pending() && !['menu','lang','block-lang','preview','cancel-job','unschedule','close','leave','logout','refresh','export','filter','scroll'].includes(cmd))
     return dialog('Publicatie ingepland',hint('Annuleer eerst de planning om deze versie te bewerken.')+link('publicatie','Bekijk planning','arrow','primary'));
   if (cmd.startsWith('cta-')) return ctaCommand(cmd,arg,num===undefined?undefined:Number(num));
+  if(cmd==='category-new'||cmd==='category-complete') return editCategory(cmd==='category-complete');
   if (cmd==='menu') {
     const open=document.body.classList.toggle('drawer');
     $('.workspace').inert=open;
@@ -1274,6 +1337,12 @@ document.addEventListener('input',event=>{
   } else if (event.target.matches('.search input')) {listPage=1;searchRows();} else update(event);
 });
 document.addEventListener('change',event=>{
+  if(loggedIn && event.target.id==='category' && !pending()) {
+    const key=event.target.value;
+    const pair=key?categoryOptions(data).get(key):['',''];
+    if(pair) selectCategory(pair);
+    return;
+  }
   if (event.target.id==='upload') uploadImage(event.target.files[0]).catch(failure);
   else update(event);
 });

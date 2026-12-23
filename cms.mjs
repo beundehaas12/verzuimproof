@@ -19,7 +19,7 @@ export async function makeWorkspace(asset,files=new Map()) {
   };
   await emit('seed.js','export default '+JSON.stringify(seed)+';\n');
   await emit('render.js',await read('render.js'));
-  for (const file of ['labels','routes','convert','workspace','item-save','media','repository','content','blocks','ctas','preview','website','icons','fields','cta-ui','editors','preview-auth','admin']) {
+  for (const file of ['labels','routes','categories','convert','workspace','item-save','media','repository','content','blocks','ctas','preview','website','icons','fields','cta-ui','editors','preview-auth','admin']) {
     await emit(file+'.js',link(await read('cms/'+file+'.js')));
   }
   const css = await read('cms/admin.css');

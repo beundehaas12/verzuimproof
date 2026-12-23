@@ -161,6 +161,20 @@ test('De publicatiecontrole volgt de taal van de velden en slaat optionele tekst
   assert.deepEqual(content.publicationGaps({...doc,compact:true},{}),[]);
 });
 
+test('Publiceren vraagt één categoriekeuze voor beide talen en laat de boventitel van pagina’s vrij',()=>{
+  const doc=content.createDocument('article');
+  const categories=()=>content.publicationGaps(doc,{}).filter(g=>g.field.startsWith('category.'));
+  assert.equal(categories().length,1);
+  assert.equal(categories()[0].choice,true);
+  doc.category=['Ziekmelding','Sick leave'];
+  assert.deepEqual(categories(),[]);
+  doc.kind='page';
+  doc.category=['',''];
+  assert.deepEqual(categories(),[]);
+  doc.category=['Ziekmelding',''];
+  assert.equal(categories()[0].field,'category.1');
+});
+
 test('Validatie bewaart onvoltooide concepten en weigert ongeldige publicatie',()=>{
   const doc=content.createDocument('article');
   const data={phone:'085-8008533',email:'',topics:{},faq:[],services:[],docs:[doc]};

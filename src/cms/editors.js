@@ -2,10 +2,48 @@ import {slotEditor} from './cta-ui.js';
 import {groups,bindings,template,serviceTypes} from './content.js';
 import {fields,esc,btn,tool,link,panel,fold,hint,pill,row,cols,get,languageSwitch} from './fields.js';
 import {icon} from './icons.js';
+import {categoryKey,categoryOptions} from './categories.js';
 
 const original=new DOMParser().parseFromString(template,'text/html');
 export const blockTypes={p:['Alinea','text'],h2:['Tussenkop','text'],blockquote:['Citaat','quote'],link:['CTA-knop','link'],cta:['CTA-blok','pointer']};
 export const archiveLabels={name:'Titel van het overzicht',description:'Metabeschrijving',more:'Knop naar overzicht',read:'Knop op artikelkaarten',next:'Volgend artikel',back:'Terug naar startpagina',sources:'Bronvermelding'};
+export function categoryPicker(data,doc,lang) {
+  const article=doc.kind==='article';
+  const options=categoryOptions(data);
+  const selected=categoryKey(doc.category[0]);
+  const label=pair=>pair[lang]||pair[0];
+  const choices=[...options].sort((a,b)=>label(a[1]).localeCompare(label(b[1]),lang?'en':'nl'));
+  const other=doc.category[1-lang];
+  const missing=doc.category[0]&&!doc.category[1].trim();
+  return `<div class="category-picker">
+    <label class="field"><span>${article?'Categorie (verplicht)':'Boventitel (optioneel)'}</span>
+      <select id="category" aria-describedby="category-note category-error" ${article?'required':''}>
+        <option value="">${article?'Kies een categorie':'Geen boventitel'}</option>
+        ${choices.map(([key,pair])=>`<option value="${esc(key)}" ${key===selected?'selected':''}>${esc(label(pair))}</option>`).join('')}
+      </select>
+    </label>
+    <small id="category-note">${other?(lang?'Nederlands':'Engels')+' · '+esc(other):''}</small>
+    <p class="category-error" id="category-error" role="alert"></p>
+    ${missing?btn('category-complete','Engels aanvullen','edit','plain'):''}
+    ${btn('category-new','Nieuwe categorie','plus','plain')}
+  </div>`;
+}
+
+export function categoryForm(name='') {
+  const explanation=name?'Vul de Engelse naam aan voor alle onderdelen met deze categorie.':
+    'Geef de categorie een naam in beide talen. Zodra je dit onderdeel opslaat, kun je de categorie ook elders gebruiken.';
+  return `<form id="category-form" class="stack small" novalidate>
+    ${hint(explanation)}
+    <label class="field"><span>Nederlandse naam</span>
+      <input lang="nl" name="nl" required value="${esc(name)}" ${name?'readonly':''} aria-describedby="category-feedback">
+    </label>
+    <label class="field"><span>Engelse naam</span>
+      <input lang="en" name="en" required aria-describedby="category-feedback">
+    </label>
+    <p id="category-feedback" class="hint" role="status"></p>
+    <div class="inline">${btn('close','Annuleren','','plain')}<button class="button primary" type="submit">${name?'Aanvullen':'Toevoegen en kiezen'}</button></div>
+  </form>`;
+}
 export function editors(data,lang,blockLanguage=()=>lang) {
   const {field,bi,toggle,select,tools,points,imageField}=fields(data,lang);
   // Switching a text block shouldn't rebuild the CTA usage index.
@@ -132,7 +170,7 @@ export function editors(data,lang,blockLanguage=()=>lang) {
     const settings=panel('Publicatie',
       field(p+'.slug','Webadres','text','spellcheck="false" placeholder="korte-titel"')+
       (article?field(p+'.date','Artikeldatum','date'):toggle(p+'.footer','Link in voettekst'))+
-      bi(p+'.category',article?'Categorie':'Boventitel')+
+      categoryPicker(data,doc,lang)+
       btn('plan-item','Publicatie inplannen','','soft'));
     const media=article?panel('Artikelkaart',imageField(p+'.image')+bi(p+'.alt','Alternatieve tekst')+hint('De foto verschijnt alleen op de kaart.')):'';
     const manage=panel('Beheer',btn('duplicate:'+index,'Dupliceren','copy','plain')+
