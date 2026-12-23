@@ -41,7 +41,7 @@ export function analyticsCopy(single) {
   };
 }
 
-export function analyticsController(win,doc,id) {
+export function analyticsController(win,doc,id,{testVisit=false}={}) {
   let loaded=false, active=false;
   const disabled='ga-disable-'+id;
   const container=id.startsWith('GTM-');
@@ -91,7 +91,8 @@ export function analyticsController(win,doc,id) {
     gtag('set',{
       allow_google_signals:false,allow_ad_personalization_signals:false,
       cookie_domain:'none',cookie_expires:15552000,cookie_update:false,
-      page_location:win.location.origin+win.location.pathname,page_referrer:referrer
+      page_location:win.location.origin+win.location.pathname,page_referrer:referrer,
+      ...(testVisit?{page_title:doc.title,page_referrer:'',cookie_prefix:'vp_test',cookie_expires:0}:{})
     });
     gtag('js',new Date());
     // The container already selects its destinations. A second config could count a visit twice.
@@ -101,5 +102,6 @@ export function analyticsController(win,doc,id) {
     script.src='https://www.googletagmanager.com/'+(container?'gtm.js':'gtag/js')+'?id='+id;
     script.referrerPolicy='no-referrer';
     doc.head.append(script);
+    return script;
   };
 }

@@ -246,6 +246,11 @@ em,.accent-field{font:italic 440 1.15em/1 Newsreader,Georgia,serif;color:var(--t
 .analytics-steps{display:grid;gap:12px;padding-left:1.3rem;line-height:1.55;color:var(--text);font-size:.95rem}
 .analytics-steps li{padding-left:.2rem}
 .analytics-steps li::marker{font-weight:650;color:var(--teal)}
+.test-page{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:20px}
+.test-page .panel{width:min(100%,520px)}
+.test-page .panel-body{padding:clamp(24px,5vw,42px);gap:26px}
+.test-page .inline{justify-content:space-between}
+.test-page #feedback{color:var(--text);font-size:1.07rem;line-height:1.65}
 .mail-route{display:grid;gap:14px;justify-items:start;padding:18px 20px;border-radius:14px;background:var(--surface)}
 .mail-route>div{display:flex;align-items:center;gap:14px;color:var(--teal)}
 .mail-route small,.mail-route strong{display:block}

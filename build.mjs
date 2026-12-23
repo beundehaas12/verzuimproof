@@ -36,9 +36,10 @@ export async function build({env=process.env,output=join(project, 'dist')}={}) {
       if (!/\.(svg|webp|woff2|txt)$/.test(file)) continue;
       await asset('assets/'+file,await readFile(join(src,'assets',file)));
     }
-    const {script,html:admin} = await makeWorkspace(asset,published);
+    const {script,html:admin,testPage} = await makeWorkspace(asset,published,server && env.VERCEL_ENV==='production');
     await mkdir(join(stage,'admin'));
     await writeFile(join(stage,'admin/index.html'),admin);
+    if(testPage) await writeFile(join(stage,'admin/testbezoek.html'),testPage);
     const styles = await read('style.css');
     new Script(script,{filename:'src/app.js'});
     await asset('app.js', script);

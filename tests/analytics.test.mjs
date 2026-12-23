@@ -124,10 +124,29 @@ test('De Google-tag uit de installatie-instructies laadt één container en word
   assert.equal(reloads,1);
 });
 
+test('Een testbezoek gebruikt één gewone tag met een eigen titel en afzonderlijke sessiecookies',()=>{
+  const win={location:new URL('https://www.verzuimproof.nl/admin/testbezoek.html#secret')};
+  const scripts=[];
+  const doc={title:'Verzuimproof · Testbezoek',referrer:'https://example.org/admin/',
+    createElement:()=>({}),head:{append:node=>scripts.push(node)}};
+  const start=analyticsController(win,doc,id,{testVisit:true});
+  assert.equal(start(true),scripts[0]);
+  start(true);
+  assert.equal(scripts.length,1);
+  const options=win.dataLayer.find(c=>c[0]==='set')[1];
+  assert.equal(options.page_title,doc.title);
+  assert.equal(options.page_location,'https://www.verzuimproof.nl/admin/testbezoek.html');
+  assert.equal(options.page_referrer,'');
+  assert.equal(options.cookie_prefix,'vp_test');
+  assert.equal(options.cookie_expires,0);
+  assert.equal(win.dataLayer.filter(args=>args[0]==='config').length,1);
+  assert.equal(win.dataLayer.filter(args=>args[0]==='event').length,0);
+});
+
 test('De standaard-HTML laadt geen tag en het scriptbeleid staat geen inline scripts toe',async()=>{
   for(const name of ['index.html','admin/index.html','404.html']){
     const html=await readFile(new URL('../dist/'+name,import.meta.url),'utf8');
-    assert.doesNotMatch(html,/googletagmanager|google-analytics|analytics.google.com/);
+    assert.doesNotMatch(html,/googletagmanager|google-analytics|analytics.google.com|data-test-visit/);
   }
   const rules=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8')).headers;
   const policy=rules[0].headers.find(row=>row.key==='Content-Security-Policy').value;

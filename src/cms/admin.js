@@ -696,7 +696,11 @@ function render(reset=false) {
   }
   if(open.size) $$('details').forEach((el,i)=>{if(open.has(foldKey(el,i))) el.open=true;});
   if(search && $('.search input')) $('.search input').value=search;
-  if($('#analytics-form')) mountAnalytics($('#analytics-form'),snapshot.analytics,value=>{analyticsDraft=value;},saveAnalytics);
+  if($('#analytics-form')) mountAnalytics($('#analytics-form'),snapshot.analytics,value=>{analyticsDraft=value;},saveAnalytics,async()=>{
+    const result=await account('cms',{command:'read',payload:{}});
+    if(!loggedIn || !result.authenticated) throw Error('Log opnieuw in om de koppeling te testen.');
+    return result.workspace?.analytics?.measurementId;
+  });
   else if(current()==='nieuwsbrief') mountSubscribers($('.subscribers'),{request,dialog,toast});
   else if(current()==='ctas') filterCtas($('.canvas'),filter);
   else searchRows();

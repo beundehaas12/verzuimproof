@@ -5,7 +5,7 @@ const read = file => readFile(new URL('./src/'+file,import.meta.url),'utf8');
 
 // The dev server and production build share the same small ES module graph.
 // Only the admin and locally edited previews load the content catalog.
-export async function makeWorkspace(asset,files=new Map()) {
+export async function makeWorkspace(asset,files=new Map(),enableTestVisit=false) {
   const local = new Map();
   const link = source => {
     for (const [file,url] of local) source=source.replaceAll('./'+file,'./'+url.slice('assets/'.length));
@@ -25,6 +25,7 @@ export async function makeWorkspace(asset,files=new Map()) {
     const source=await read('cms/'+file+'.js');
     await emit(file+'.js',link(source.replace("'@stacksjs/ts-webp'","'./webp-encoder.js'")));
   }
+  if(enableTestVisit) await emit('test-visit.js',link(await read('cms/test-visit.js')));
   const css = await read('cms/admin.css');
   await emit('admin.css',css.replace(/url\(assets\/([^)]+)\)/g,(_,name)=>'url('+(files.get('assets/'+name)||name).split('/').pop()+')'));
   const paths = Object.fromEntries([...local].map(([key,url])=>[key,'/'+url]));
@@ -32,8 +33,10 @@ export async function makeWorkspace(asset,files=new Map()) {
     .replaceAll("'/assets/website.js'",JSON.stringify(paths['website.js']))
     .replaceAll("'/assets/preview.js'",JSON.stringify(paths['preview.js']))
     .replaceAll("'/assets/admin.css'",JSON.stringify(paths['admin.css']));
+  const admin=(await read('cms/admin.html')).replace('admin.css',paths['admin.css']).replace('admin.js',paths['admin.js']);
   return {
-    html:(await read('cms/admin.html')).replace('admin.css',paths['admin.css']).replace('admin.js',paths['admin.js']),
+    html:enableTestVisit?admin.replace('<body>','<body data-test-visit>'):admin,
+    testPage:enableTestVisit && (await read('cms/test-visit.html')).replace('admin.css',paths['admin.css']).replace('test-visit.js',paths['test-visit.js']),
     script:boot+'\n'+await siteScript()
   };
 }

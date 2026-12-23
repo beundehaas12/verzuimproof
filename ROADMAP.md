@@ -9,7 +9,9 @@ Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHE
 - [x] Google-tag of metings-ID koppelen en ontkoppelen via Beheer → Analytics. De database bewaart alleen de ID.
 - [x] Taal en statistieken apart laten kiezen en de privacytekst bij een actieve koppeling in beide talen aanpassen.
 - [x] Opslaan, herladen, intrekken en uitschakelen getest met fictieve ID’s. Beheer, voorbeelden en onderhoud laden geen meetcode.
-- [ ] De eigen tag koppelen en na onderhoud in het Realtime-rapport controleren of een bezoek met toestemming binnenkomt.
+- [x] Eigen tag gekoppeld. Via Beheer → Analytics kan de beheerder ook tijdens onderhoud een afzonderlijk testbezoek starten.
+- [ ] Het testbezoek ‘Verzuimproof · Testbezoek’ in Google Analytics → Rapporten → Realtime terugzien.
+- [ ] Na onderhoud een gewoon bezoek met toestemming controleren in Realtime.
 
 ## Nieuwsbrief
 

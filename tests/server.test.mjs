@@ -31,7 +31,15 @@ test('De Vercel-build laat zowel de homepage als oude artikeladressen door de se
     assert.ok(routes.has(path));
     assert.equal(routes.get(path+'/'),routes.get(path),path);
   }
-  assert.ok((await readdir(output+'/admin')).includes('index.html'));
+  const admin=await readFile(output+'/admin/index.html','utf8');
+  assert.match(admin,/<body data-test-visit>/);
+  assert.match(admin,/script-src 'self'"/);
+  const visit=await readFile(output+'/admin/testbezoek.html','utf8');
+  assert.match(visit,/<title>Verzuimproof · Testbezoek<\/title>/);
+  assert.match(visit,/noindex,nofollow/);
+  assert.doesNotMatch(visit,/src="https:|\/assets\/admin\..*\.js/);
+  const module=visit.match(/src="(\/assets\/test-visit\.[a-f0-9]+\.js)"/)[1];
+  assert.match(await readFile(output+module,'utf8'),/from '\.\/analytics\.[a-f0-9]+\.js'/);
 });
 
 async function request(url,method='GET',options){
