@@ -178,6 +178,8 @@ em,.accent-field{font:italic 440 1.15em/1 Newsreader,Georgia,serif;color:var(--t
 .empty,.storage-error{padding:40px 20px;text-align:center;color:var(--muted)}
 .subscribers{scroll-margin-top:1rem}
 .subscribers .filters{flex-wrap:wrap}
+.subscriber-view{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.subscriber-help{padding:0 23px 16px;font-size:.94rem;color:var(--text)}
 .subscribers select{background:white;border:1px solid var(--field);border-radius:24px;padding:8px 14px;min-height:40px;font-size:.94rem}
 .subscribers .empty{padding-block:clamp(48px,8vh,92px);border-top:1px solid var(--line)}
 .subscribers .empty h3{margin:16px 0 5px;color:var(--ink)}
@@ -190,7 +192,7 @@ em,.accent-field{font:italic 440 1.15em/1 Newsreader,Georgia,serif;color:var(--t
 .subscribers :is(td,th):nth-child(3){width:25%}
 .subscribers :is(td,th):last-child{width:70px;padding-right:24px;text-align:right}
 .subscribers tbody tr:hover{background:#f8fbf9}
-.subscribers [data-remove]:enabled:hover{background:#fff1f0;color:var(--danger)}
+.subscribers .danger[data-remove]:enabled:hover{background:#fff1f0;color:var(--danger)}
 .subscribers td{color:var(--text)}
 .subscriber-lang{display:inline-block;font-size:.79rem;letter-spacing:.04em;font-weight:650;color:var(--deep);background:var(--mint);border-radius:8px;padding:3px 8px}
 .subscriber-results>.filters{border-top:1px solid var(--line);gap:8px;font-size:.9rem}

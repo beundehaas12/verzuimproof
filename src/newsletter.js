@@ -5,8 +5,10 @@ export function newsletterEmail(address) {
   return email;
 }
 
-export function startNewsletter(form,preview) {
+export function startNewsletter(form,preview,onUnsubscribe) {
   if(!form) return;
+  const unsubscribe=form.id==='unsubscribe-form';
+  const success=unsubscribe?['unsubscribed']:['subscribed','duplicate'];
   const {email,website}=form.elements;
   const submit=form.querySelector('button[type=submit]');
   const fields=form.querySelector('.newsletter-fields');
@@ -18,8 +20,31 @@ export function startNewsletter(form,preview) {
   };
   function message(key='') {
     for(const node of form.querySelectorAll('[data-notice]')) node.hidden=node.dataset.notice!==key;
-    status.hidden=!['subscribed','duplicate'].includes(key);
-    alert.hidden=!['limited','unavailable','invalid','preview'].includes(key);
+    status.hidden=!success.includes(key);
+    alert.hidden=!['limited','unavailable','preview'].includes(key);
+  }
+  function reset() {
+    form.reset();
+    invalid(false);
+    fields.hidden=false;
+    message();
+  }
+  let version=0;
+  if(unsubscribe) {
+    const toggle=document.querySelector('[aria-controls="unsubscribe-form"]');
+    function collapse() {
+      version++;
+      reset();
+      form.hidden=true;
+      toggle.setAttribute('aria-expanded','false');
+    }
+    toggle.addEventListener('click',()=>{
+      if(!form.hidden) return collapse();
+      toggle.setAttribute('aria-expanded','true');
+      form.hidden=false;
+      email.focus();
+    });
+    form.closest('dialog').addEventListener('close',collapse);
   }
   form.addEventListener('input',event=>{
     if(event.target===email) invalid(false);
@@ -39,27 +64,31 @@ export function startNewsletter(form,preview) {
       submit.querySelector('[data-idle]').hidden=value;
       submit.querySelector('[data-sending]').hidden=!value;
     }
+    const requestVersion=version;
     busy(true);
     try {
       const response=await fetch('/api/newsletter',{
         method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({email:address,
-          language:document.documentElement.lang,website:website.value}),
+        body:JSON.stringify({email:address,website:website.value,
+          ...(unsubscribe?{action:'unsubscribe'}:{language:document.documentElement.lang})}),
         redirect:'error',signal:AbortSignal.timeout(12000)
       });
       const result=await response.json();
-      if(response.ok && ['subscribed','duplicate'].includes(result.status)) {
+      if(response.ok && result.status==='unsubscribed') onUnsubscribe?.();
+      if(requestVersion!==version) return;
+      if(response.ok && success.includes(result.status)) {
         form.reset();
         fields.hidden=true;
         message(result.status);
-        status.focus({preventScroll:true});
-      } else message(response.status===429?'limited':response.status===400?'invalid':'unavailable');
-    } catch {message('unavailable');}
+        status.focus({preventScroll:!unsubscribe});
+      } else if(response.status===400) invalid(true);
+      else message(response.status===429?'limited':'unavailable');
+    } catch {if(requestVersion===version) message('unavailable');}
     finally {busy(false);}
   });
-  form.querySelector('[data-another]').addEventListener('click',()=>{
-    fields.hidden=false;
-    message();
+  form.querySelector('[data-another]')?.addEventListener('click',()=>{
+    reset();
     email.focus();
   });
+  return ()=>{if(!status.hidden) reset();};
 }

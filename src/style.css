@@ -426,6 +426,11 @@ details p{font-size:1rem;margin-top:.3rem;max-width:94%}
 .newsletter [role=status] .icon{width:3rem;height:3rem;border-radius:50%;background:var(--mint);color:var(--teal);padding:.75rem}
 .newsletter strong{display:block;font-size:1.16rem;letter-spacing:-.02em}
 .newsletter [data-another]{margin-top:.45rem;font-size:.94rem;color:var(--teal);text-decoration:underline;text-underline-offset:.2em;font-weight:570}
+.unsubscribe-link{display:block;color:var(--teal);text-decoration:underline;text-underline-offset:.2em;font-weight:570;min-height:44px}
+#unsubscribe-form{margin-top:.25rem}
+#unsubscribe-form .btn{width:auto}
+#unsubscribe-form [role=status]{color:var(--teal);outline:0}
+.unsubscribe-note{margin-top:.65rem;color:var(--muted);font-size:.875rem;line-height:1.5}
 @media(max-width:900px){
   .newsletter-inner{grid-template-columns:minmax(0,1fr);gap:1.35rem;padding-block:2.25rem}
   .newsletter h2+p{max-width:33em;margin-top:.5rem;font-size:1rem;text-wrap:pretty}

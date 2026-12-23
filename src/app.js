@@ -47,7 +47,8 @@ for (const slot of document.querySelectorAll('[data-call]')) {
 
 // Een gedeelde link gaat voor de onthouden taal, daarna volgt de standaardtaal.
 const cookieSettings = cookieChoice(document, location.protocol, settings.preview);
-startNewsletter($('#newsletter-form'),settings.preview);
+const clearSignupNotice=startNewsletter($('#newsletter-form'),settings.preview);
+startNewsletter($('#unsubscribe-form'),settings.preview,clearSignupNotice);
 const languageToggle = $('.language-toggle');
 const languageMenu = $('#language-menu');
 const languages = [...languageMenu.querySelectorAll('button')];

@@ -25,6 +25,8 @@ test('Formulier met alleen verplicht e-mailadres boven de footer op de website e
     const privacy=html.match(/<section id="privacy"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.match(privacy,/data-en="Newsletter">Nieuwsbrief<\/h3>/);
     assert.doesNotMatch(privacy,/supabase/i);
+    assert.match(privacy,/aria-expanded="false" aria-controls="unsubscribe-form" data-en="Unsubscribe from the newsletter">Nieuwsbrief afmelden/);
+    assert.match(privacy,/<form id="unsubscribe-form"[^>]+hidden>[\s\S]*?name="email"[^>]*required/);
   }
   const res=await request((req,r)=>serve({...req,url:'/api/newsletter'},r),{...valid,email:''});
   assert.equal(res.status,400);
@@ -45,6 +47,30 @@ test('Inschrijven geeft alleen de status terug en gebruikt de openbare functie z
   assert.deepEqual(calls[0],{address:'test+nieuws@example.org',locale:'nl'});
   const duplicate=await request(handle,{...valid,language:'en'});
   assert.deepEqual(duplicate.data,{status:'duplicate'});
+});
+
+test('Afmelden gebruikt alleen het adres en verraadt geen eerdere inschrijving',async()=>{
+  const calls=[];
+  const handle=newsletterApi(async(url,init)=>{
+    assert.match(url,/\/rpc\/vp_newsletter_unsubscribe$/);
+    assert.equal(init.headers.authorization,undefined);
+    calls.push(JSON.parse(init.body));
+    return Response.json(calls.length===1);
+  });
+  const body={action:'unsubscribe',email:valid.email};
+  for(const payload of [body,{...body,language:'nl'}]) {
+    const result=await request(handle,payload);
+    assert.equal(result.status,200);
+    assert.equal(result.headers['Cache-Control'],'no-store');
+    assert.deepEqual(result.data,{status:'unsubscribed'});
+  }
+  for(const patch of [{email:''},{email:'invalid'},{website:'bot'},{action:'unknown',language:'nl'}])
+    assert.equal((await request(handle,{...body,...patch})).status,400);
+  assert.equal((await request(handle,body,{origin:'https://example.net'})).status,403);
+  assert.equal((await request(handle,body,{},'GET')).status,405);
+  assert.deepEqual(calls,Array(2).fill({address:'test+nieuws@example.org'}));
+  const fail=newsletterApi(async()=>Response.json({message:'unexpected'},{status:500}));
+  assert.deepEqual((await request(fail,body)).data,{status:'unavailable'});
 });
 
 test('Ongeldige invoer, bots en cross-origin verzoeken komen niet bij Supabase',async()=>{
@@ -87,5 +113,8 @@ test('CSV exporteert de hele selectie, behoudt adreslabels en beschermt tegen fo
     assert.equal(end,'');
   }
   await assert.rejects(subscriberCsv(load,{language:'nl'},'general',3),/gewijzigd/);
+  await assert.rejects(subscriberCsv(async()=>({total:1,more:false,rows:[
+    {...row,id:1,unsubscribed_at:'2026-12-24T11:00:00Z'}
+  ]}),{},'general',1),/Onvolledige/);
   await assert.rejects(subscriberCsv(async()=>({total:2,more:false,rows:[]}),{},'general',2),/gewijzigd/);
 });

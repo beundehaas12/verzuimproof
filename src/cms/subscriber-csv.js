@@ -20,7 +20,7 @@ export async function subscriberCsv(load,filters,format,expected) {
     if(!before && total!==expected) break;
     for(const row of rows) {
       if(!Number.isSafeInteger(row.id) || row.id<1 || (before!==null && row.id>=before) ||
-        !row.email || !['nl','en'].includes(row.language) || !row.subscribed_at)
+        !row.email || row.unsubscribed_at || !['nl','en'].includes(row.language) || !row.subscribed_at)
         throw Error('Onvolledige inschrijving ontvangen. Vernieuw de lijst.');
       before=row.id;
       const fields=[row.email,row.language,row.subscribed_at];

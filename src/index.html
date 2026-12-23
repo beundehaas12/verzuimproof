@@ -436,7 +436,6 @@
           </div>
         </div>
         <p class="field-error" role="alert" hidden>
-          <span data-notice="invalid" hidden data-en="Check your email address.">Controleer je e-mailadres.</span>
           <span data-notice="limited" hidden data-en="Too many attempts. Please wait a minute.">Te veel pogingen. Probeer het over een minuut opnieuw.</span>
           <span data-notice="unavailable" hidden data-en="We couldn’t confirm your subscription. Please try again later.">We konden je inschrijving niet bevestigen. Probeer het later opnieuw.</span>
           <span data-notice="preview" hidden data-en="Subscriptions are only saved on the website.">In dit voorbeeld worden inschrijvingen niet opgeslagen.</span>
@@ -606,7 +605,30 @@
         <p data-en="Your details stay in this browser and are cleared when you submit or close the form.">Je gegevens blijven in deze browser. Zodra je het formulier verstuurt of sluit, wissen we de ingevulde gegevens.</p>
         <div data-newsletter-privacy>
           <h3 data-en="Newsletter">Nieuwsbrief</h3>
-          <p data-en="When you sign up, we save your email address, language preference and signup date. We share your email address with our email service provider to send you the newsletter. You can call us at any time to have your address removed from the mailing list.">Als je je inschrijft, bewaren we je e-mailadres, je taalkeuze en de datum van inschrijving. Om je de nieuwsbrief te sturen, delen we je e-mailadres met onze verzenddienst. Je kunt je altijd telefonisch afmelden. We halen je e-mailadres dan van de verzendlijst.</p>
+          <p data-en="When you sign up, we save your email address, language preference and signup date. We share your email address with our email service provider to send you the newsletter.">Als je je inschrijft, bewaren we je e-mailadres, je taalkeuze en de datum van inschrijving. Om je de nieuwsbrief te sturen, delen we je e-mailadres met onze verzenddienst.</p>
+          <button type="button" class="unsubscribe-link" aria-expanded="false" aria-controls="unsubscribe-form" data-en="Unsubscribe from the newsletter">Nieuwsbrief afmelden</button>
+          <form id="unsubscribe-form" method="post" action="/api/newsletter" novalidate hidden>
+            <div class="newsletter-fields">
+              <div class="newsletter-entry">
+                <input name="email" type="email" required autocomplete="email" maxlength="254" aria-describedby="unsubscribe-email-error"
+                  aria-label="E-mailadres" data-en-label="Email address" placeholder="Je e-mailadres" data-en-placeholder="Email address">
+                <input class="newsletter-trap" name="website" tabindex="-1" aria-hidden="true" autocomplete="off">
+                <button type="submit" class="btn">
+                  <span data-idle data-en="Unsubscribe">Afmelden</span><span data-sending hidden data-en="Please wait…">Bezig…</span>
+                </button>
+              </div>
+              <p class="field-error" id="unsubscribe-email-error" hidden data-en="Enter a valid email address.">Vul een geldig e-mailadres in.</p>
+              <p class="unsubscribe-note" data-en="We take your address off the list immediately and keep it separately only until we finish processing your request.">We halen je adres direct van de lijst en bewaren het apart tot je afmelding is verwerkt.</p>
+            </div>
+            <div role="status" hidden tabindex="-1">
+              <strong data-notice="unsubscribed" hidden data-en="This email address is no longer on our mailing list.">Dit e-mailadres staat niet meer op onze verzendlijst.</strong>
+            </div>
+            <p class="field-error" role="alert" hidden>
+              <span data-notice="limited" hidden data-en="Too many attempts. Please wait a minute.">Te veel pogingen. Probeer het over een minuut opnieuw.</span>
+              <span data-notice="unavailable" hidden data-en="We couldn’t process your request. Please try again later.">Afmelden is niet gelukt. Probeer het later opnieuw.</span>
+              <span data-notice="preview" hidden data-en="You can only unsubscribe on the website.">Afmelden kan alleen op de website.</span>
+            </p>
+          </form>
         </div>
         <h3 data-en="Employee privacy">Privacy van medewerkers</h3>
         <p data-en="Please leave employee names and medical information out of any initial enquiry.">Deel bij een eerste contact geen namen of medische gegevens van medewerkers.</p>

@@ -10,6 +10,7 @@ Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHE
 - [x] Afzonderlijke Supabase-tabel met unieke e-mailadressen. Dubbele inschrijvingen en toegangsrechten gecontroleerd in een teruggedraaide transactie.
 - [x] Beheerlijst met zoekfunctie, taalfilter, paginering en uitschrijven. De browserproef gebruikte fictieve contacten.
 - [x] CSV-export met kolommen voor Mailchimp, Brevo en algemene import. Export over meerdere pagina’s lokaal gecontroleerd.
+- [x] Afmelden vanuit de privacyverklaring in NL en EN. Afmeldingen verdwijnen direct uit de actieve lijst en nieuwe exports. Het dashboard toont welke afmeldingen nog verwerkt moeten worden.
 
 ## Onderhoudsmodus
 

@@ -25,9 +25,13 @@ order by tablename;
 
 De tabel `cms.newsletter_subscribers` staat los van de inhoud, versies en back-ups in het beheer. Alleen de gekoppelde beheerder met een actieve sessie kan de lijst ophalen en uitschrijven via de opdrachten `newsletter` en `newsletter_remove` van `vp_cms`. Het dashboard laadt de gegevens pas bij het openen van Nieuwsbrief. Het haalt maximaal 30 inschrijvingen per pagina en 500 per exportverzoek op.
 
-De website stuurt e-mailadres en taal naar `POST /api/newsletter`. De database bewaart ook het moment van inschrijving en de versie van het formulier. De openbare inschrijffunctie geeft alleen terug of een nieuw adres is toegevoegd. Het unieke adres wordt bij een conflict nooit overschreven. De melding bij een dubbel adres maakt het wel mogelijk om te controleren of een gegeven adres al is ingeschreven. Het lokveld en de tijdelijke aanvraaglimiet per serverinstantie gelden uitsluitend voor de webroute.
+De website stuurt e-mailadres en taal naar `POST /api/newsletter`. De database bewaart ook het moment van inschrijving en de versie van het formulier. De openbare inschrijffunctie geeft alleen terug of een nieuw adres is toegevoegd. Bij een dubbele inschrijving blijven de gegevens van een actief adres ongewijzigd. De melding bij een dubbel adres maakt het wel mogelijk om te controleren of een gegeven adres al is ingeschreven. Het lokveld en de tijdelijke aanvraaglimiet per serverinstantie gelden uitsluitend voor de webroute.
 
-De rechten en de dubbele inschrijving zijn te testen met `tests/newsletter_rollback.sql`. Het script draait de transactie terug.
+Met `action: "unsubscribe"` en het e-mailadres zet dezelfde route `unsubscribed_at` voor één exact overeenkomend actief adres. De afmeldfunctie geeft bij een geldig adres steeds hetzelfde antwoord. Er is geen verificatiemail. Wie een adres kent kan het afmelden. Een bezoeker kan geen rijen lezen of verwijderen via deze functie.
+
+De standaardlijst en CSV bevatten alleen actieve inschrijvingen. Met `pending: true` ziet de beheerder openstaande afmeldingen. Na handmatige verwerking kan de beheerder die definitief verwijderen. Er is geen automatische koppeling met de verzenddienst. Een nieuwe inschrijving na afmelding krijgt een nieuw ID, zodat een oude bevestiging haar niet kan wissen.
+
+Test rechten, dubbel inschrijven, afmelden en opnieuw inschrijven met `tests/newsletter_rollback.sql`. Het script draait de transactie terug.
 
 ## Contract voor de server
 
@@ -88,6 +92,7 @@ De eerste publieke basis staat sinds 22 december 2026 in de database. De standaa
 | Functie | Toegang en taak |
 |---|---|
 | `public.vp_newsletter_signup(address,locale)` | Slaat één aanmelding op en retourneert een boolean. |
+| `public.vp_newsletter_unsubscribe(address)` | Meldt één adres af zonder te onthullen of het op de lijst stond. |
 | `public.vp_admin_session()` | Controleert de gekoppelde beheerder en de actieve Auth-sessie. |
 | `public.vp_cms(command,payload)` | Leest of bewerkt de werkruimte na controle. Alle wijzigingen in een opslagactie vormen één transactie. Een verouderde versie wordt geweigerd. |
 | `public.vp_register_image(asset,w,h,stock)` | Verifieert dat de afbeelding in de privéopslag staat voordat de verwijzing wordt vastgelegd. |

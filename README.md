@@ -24,7 +24,15 @@ Open **Website → Nieuwsbrief** in het beheer. Zoek op e-mailadres, filter op t
 | Brevo | `EMAIL` |
 | Algemene CSV | `email`, `language`, `subscribed_at` |
 
-Controleer bij import de veldkoppeling voor e-mailadres. De website verstuurt geen nieuwsbrieven of bevestigingsmails. Verwerk afmeldingen in beide lijsten. Uitschrijven in het dashboard verwijdert het adres uit Supabase en toekomstige exports. Bewaar afmeldingen in de verzenddienst bij volgende imports.
+Controleer bij import de veldkoppeling voor e-mailadres. De website verstuurt geen nieuwsbrieven of bevestigingsmails.
+
+### Afmeldingen verwerken
+
+Via **Privacy → Nieuwsbrief afmelden** kan een bezoeker een e-mailadres direct van de actieve lijst halen. Vanaf dat moment ontbreekt het in nieuwe exports. De website controleert geen mailbox en geeft voor elk geldig adres dezelfde bevestiging.
+
+Onder **Nieuwsbrief** verschijnt **Afmeldingen** zodra er een openstaande afmelding is. Schrijf deze adressen vóór elke verzending ook uit in je nieuwsbriefsoftware als je ze al hebt geïmporteerd. Klik daarna per adres op het vinkje en bevestig met **Als verwerkt markeren**. Dat verwijdert het adres uit de database. Als je nog geen adressen hebt geïmporteerd, kun je de afmeldingen meteen als verwerkt markeren.
+
+De nieuwsbriefsoftware en de website synchroniseren niet automatisch. Verwerk afmeldingen vanuit de verzenddienst ook in het dashboard via **Uitschrijven**. Behoud de afmeldingen in de verzenddienst bij volgende imports.
 
 ## De site bekijken
 
