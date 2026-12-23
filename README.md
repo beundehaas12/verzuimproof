@@ -39,6 +39,7 @@ Log in met het e-mailadres en wachtwoord van het handmatig aangemaakte, bevestig
 7. In de editor van een artikel of pagina kun je met **Publicatie inplannen** een tijdstip kiezen. Bij **Versies** kun je de planning annuleren om verder te werken. Met **Offline halen** zet je online inhoud na bevestiging terug naar een privéconcept. **Alle wijzigingen terugdraaien** verwijdert na bevestiging ook de opgeslagen concepten. Vanaf de tweede publicatie kun je een eerdere uitgave herstellen als er geen openstaande wijzigingen meer zijn.
 8. **JSON exporteren** bewaart de inhoud en de uploads op je computer. De meegeleverde foto’s staan in `src/assets`. Een export bevat geen aanmeldgegevens of sessies.
 9. Kies in **Media** of bij een artikelkaart **Afbeelding uploaden**. JPG, JPEG, PNG en WebP mogen maximaal 12 MB per bestand zijn. Exporteer een HEIC-foto eerst als JPEG. De browser maakt een WebP van maximaal 1800 pixels op de langste zijde en maximaal 2 MB. Sla na het kiezen ook het artikel of de sectie op om de foto daar te gebruiken.
+10. **Uit bibliotheek verwijderen** archiveert een ongebruikte upload. Het bestand blijft in de privébucket `vp-images` en telt mee voor de opslag. Zolang een concept of gepubliceerde versie de foto gebruikt, is archiveren geblokkeerd.
 
 ### Verbruik van Supabase en Vercel
 

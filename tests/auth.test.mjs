@@ -38,7 +38,7 @@ test('De upload onderscheidt limiet, opslag en registratie zonder interne foutde
   const error=[400,{message:'test-password-only'}];
   for(const [changes,answers,pattern] of [
     [{image:'data:image/svg+xml;base64,YQ=='},[],/WebP/],
-    [{image:'data:image/png;base64,YQ=='},[],/WebP/],
+    [{image:'data:image/png;base64,YQ=='},[],/PNG.*ververs het dashboard.*dezelfde foto/],
     [{image:webpPrefix+Buffer.alloc(maxStored+1).toString('base64')},[],/2 MB/],
     [{},[error],/opgeslagen/],
     [{},[[200,{}],error],/mediabibliotheek/]

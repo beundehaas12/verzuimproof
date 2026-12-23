@@ -19,6 +19,9 @@ export async function mediaRequest({project,apikey,token,transport=fetch},input)
     for(let i=0;i<bytes.length;i+=16384) binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
     return {image:webpPrefix+btoa(binary)};
   }
+  // An older dashboard tab can still send the browser's PNG fallback.
+  if(mode==='upload' && typeof input.image==='string' && input.image.startsWith('data:image/png;base64,'))
+    throw new MediaError('Je PNG is nog niet omgezet naar WebP. Bewaar je werk, ververs het dashboard en kies dezelfde foto opnieuw.');
   if(mode!=='upload'||typeof input.image!=='string'||!input.image.startsWith(webpPrefix)) throw new MediaError('De foto kon niet worden omgezet naar WebP.');
   let content;
   try {content=atob(input.image.slice(webpPrefix.length));}
