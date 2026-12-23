@@ -28,11 +28,20 @@ async function input(req) {
   return data;
 }
 
-function parseCookies(header='') {
+export function parseCookies(header='') {
   return Object.fromEntries(header.split(/;\s*/).map(pair=>{
     const i=pair.indexOf('=');
     return [pair.slice(0,i),pair.slice(i+1)];
   }));
+}
+
+export function sessionCookies(session,local=false) {
+  const prefix=local?'vp-':'__Host-vp-';
+  return ['access','refresh'].map(name=>{
+    const token=session?.[name+'_token']||'';
+    const age=name==='access'?Math.max(1,Math.floor(session?.expires_in||3600)-60):28800;
+    return prefix+name+'='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+(token?age:0)+(local?'':'; Secure');
+  });
 }
 
 // No session cookies or passwords are returned to JavaScript. No public registration URL.
@@ -64,13 +73,7 @@ export function adminApi({transport=fetch,preview=false}={}) {
     const send=(status,body,session)=>{
       const headers={'Cache-Control':'private, no-store','Content-Type':'application/json; charset=utf-8',
         'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
-      if(session!==undefined) {
-        headers['Set-Cookie']=['access','refresh'].map(name=>{
-          const token=session?.[name+'_token']||'';
-          const age=name==='access'?Math.max(1,Math.floor(session?.expires_in||3600)-60):28800;
-          return prefix+name+'='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+(token?age:0)+(local?'':'; Secure');
-        });
-      }
+      if(session!==undefined) headers['Set-Cookie']=sessionCookies(session,local);
       res.writeHead(status,headers);
       res.end(JSON.stringify(body));
     };

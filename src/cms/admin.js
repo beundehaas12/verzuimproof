@@ -1,4 +1,5 @@
 import {previewAuth} from './preview-auth.js';
+import {routeForURL} from './routes.js';
 import {createBlockLanguages,enableBlockDrag,insertAt,moveBlock} from './blocks.js';
 import {assets,groups,initial,fullTitle,slugify,uid,createDocument,duplicateDocument,publicationGaps,validate,serviceTypes,planSubject} from './content.js';
 import {itemWork,itemPlan,retainEdits} from './item-save.js';
@@ -7,6 +8,7 @@ import {imageData} from './media.js';
 import {prepareImage,uploadTypes} from './prepare.js';
 import {read,imageUrl,rememberImage,forgetImage,clearImages} from './repository.js';
 import {icon} from './icons.js';
+import {illustration} from './missing.js';
 import {esc,logo,src,photoSource,btn,tool,link,panel,hint,pill,cols,date,get,set,languageSwitch} from './fields.js';
 import {editors,categoryPicker,categoryForm} from './editors.js';
 import {categoryChoice,categoryOptions} from './categories.js';
@@ -18,7 +20,7 @@ const $$=sel=>[...document.querySelectorAll(sel)];
 const nav={
   overzicht:['Overzicht','grid'],paginas:['Pagina’s','page'],kennisbank:['Kennisbank','book'],
   diensten:['Diensten','layers'],vragen:['Veelgestelde vragen','message'],ctas:['CTA’s','pointer'],media:['Media','image'],
-  contact:['Contact','phone'],talen:['Talen','globe'],publicatie:['Versies','publish']
+  contact:['Contact','phone'],talen:['Talen','globe'],onderhoud:['Onderhoud','clock'],publicatie:['Versies','publish']
 };
 const labels={home:'Startpagina',archive:'Kennisbankoverzicht',...Object.fromEntries(Object.entries(groups).map(([id,[label]])=>[id,label]))};
 const status={draft:'Concept',published:'Online'};
@@ -99,7 +101,21 @@ async function sendAccount(action,values) {
   const result=await response?.json().catch(()=>null);
   if (!result || !response.ok) throw Error(result?.message||'Kan het beheer niet bereiken. Controleer je verbinding en probeer het opnieuw.');
   if(result.preview && action==='session' && ['127.0.0.1','localhost'].includes(location.hostname)) {
-    localAccount=previewAuth(result.preview);
+    if(!localAccount) {
+      localAccount=previewAuth(result.preview);
+      // Only localhost uses per-tab sessions. Share the signed-in publication
+      // with the local site tab, never credentials, drafts or dashboard data.
+      if('BroadcastChannel' in window) {
+        const views=new BroadcastChannel('vp-local-site');
+        views.onmessage=async({data:message})=>{
+          if(!loggedIn||!message?.url||!message.id) return;
+          const url=new URL(message.url);
+          if(url.origin!==location.origin) return;
+          const page=await localAccount('website',routeForURL(url)).catch(()=>null);
+          if(loggedIn && page && !page.maintenance) views.postMessage({id:message.id,page});
+        };
+      }
+    }
     return localAccount('session');
   }
   return result;
@@ -143,6 +159,8 @@ async function verifySession() {
   } finally {checking=false;}
 }
 let snapshot,busy=false;
+const maintenanceActive=()=>snapshot?.maintenance?.enabled===true;
+const publishedState=()=>maintenanceActive()?'In onderhoud':'Direct online';
 const pending=()=>snapshot?.jobs?.find(job=>job.state==='pending');
 async function request(command,payload={}) {
   const result=await account('cms',{command,payload});
@@ -156,6 +174,12 @@ async function request(command,payload={}) {
     const [code,key,language]=String(result.error.message||'').split(' ');
     const error=Error(cmsError({message:code}));
     throw Object.assign(error,{code,key,language});
+  }
+  if(command==='maintenance') {
+    const state=result.workspace?.maintenance;
+    if(typeof state?.enabled!=='boolean'||!Number.isSafeInteger(state.revision))
+      throw Error('De wijziging is niet bevestigd. Ververs de pagina om de status te controleren.');
+    return result.workspace;
   }
   if(!result.workspace?.items?.length) throw Error('Het ophalen van de inhoud is mislukt. Probeer het opnieuw.');
   const next=result.workspace;
@@ -308,7 +332,7 @@ async function saveItem(route=editorRoute(),action='save',{local=data,due=null,g
     if(!changes.length && !ids.length && !hide.length) {
       $('#modal')?.close();
       if(!activeChanges(assemble(snapshot),data).length) dirty=false;
-      if($('.save-state')) $('.save-state').textContent=draft?'Privé':'Direct online';
+      if($('.save-state')) $('.save-state').textContent=draft?'Privé':publishedState();
       return toast('Geen wijzigingen om op te slaan');
     }
     if(copyKey && (!draft || ids.length)) throw Error('De kopie kan alleen als concept worden opgeslagen.');
@@ -328,7 +352,7 @@ async function saveItem(route=editorRoute(),action='save',{local=data,due=null,g
     } else if(goTo) history.replaceState(null,'','#'+goTo);
     render(Boolean(copyKey||goTo));
     toast(message || (due?'Publicatie ingepland':draft?'Concept opgeslagen · Alleen zichtbaar in beheer':
-      action==='offline'?'Offline gehaald en bewaard als concept':action==='publish'?'Gepubliceerd':'Opgeslagen · Direct online'));
+      action==='offline'?'Offline gehaald en bewaard als concept':maintenanceActive()?'Opgeslagen · Website in onderhoud':action==='publish'?'Gepubliceerd':'Opgeslagen · Direct online'));
     return true;
   } catch(error) {
     if($('#cta-form') && $('.cta-error')) $('.cta-error').textContent=error.message;
@@ -404,7 +428,7 @@ function sidebar() {
     <aside class="sidebar" id="sidebar"><div class="logo-row"><a href="#overzicht">${logo}</a>${tool('menu','Menu sluiten','close')}</div>
       <nav aria-label="Beheer">${section(['overzicht'])}
       <h3>Inhoud</h3>${section(['paginas','kennisbank','diensten','vragen','ctas','media'])}
-      <h3>Website</h3>${section(['contact','talen','publicatie'])}</nav>
+      <h3>Website</h3>${section(['contact','talen','onderhoud','publicatie'])}</nav>
       <div class="account"><span class="avatar">B</span><div><b>Beheerder</b><small>Supabase</small></div>
         ${tool('logout','Uitloggen','log')}</div>
     </aside>`;
@@ -423,10 +447,10 @@ function topbar() {
   const save=canSave();
   const changed=save && dirty && activeChanges(assemble(snapshot),itemWork(snapshot,data,editorRoute(),edited)).length;
   const controls=draft?btn('save','Concept opslaan','save','soft save')+btn('publish-item','Publiceren','publish','primary publish'):
-    btn('save','Opslaan','save','primary save','title="Wijzigingen zijn direct zichtbaar op de website"');
+    btn('save','Opslaan','save','primary save',maintenanceActive()?'':'title="Wijzigingen zijn direct zichtbaar op de website"');
   return `<header class="bar">${breadcrumb}<div class="bar-actions">
-    ${save?`<span class="save-state" role="status">${changed?'Niet opgeslagen':draft?'Privé':'Direct online'}</span>`:''}
-    ${current()==='overzicht'||current()==='publicatie'?publicLink:btn('preview','Voorbeeld','eye','plain preview')}
+    ${save?`<span class="save-state" role="status">${changed?'Niet opgeslagen':draft?'Privé':publishedState()}</span>`:''}
+    ${['overzicht','publicatie','onderhoud'].includes(current())?publicLink:btn('preview','Voorbeeld','eye','plain preview')}
     ${save?controls:''}</div></header>`;
 }
 function heading(name,description='',controls='') {
@@ -435,6 +459,62 @@ function heading(name,description='',controls='') {
 }
 function listLink(href,label,small,symbol,aside='') {
   return `<a class="list-line" href="#${href}"><span class="square">${icon(symbol)}</span><div><b>${esc(label)}</b><small>${esc(small)}</small></div>${aside}${icon('right',17)}</a>`;
+}
+function maintenanceSettings() {
+  const active=maintenanceActive();
+  const title=heading('Onderhoud','Bepaal wat bezoekers zien terwijl je aan de website werkt.');
+  if(!snapshot.maintenance) return title+panel('Status onbekend',hint('Ververs het beheer om de actuele status op te halen.'));
+  const state=active?'In onderhoud':'Online';
+  return title+`<section class="panel availability">
+    <div class="availability-info">
+      <span class="site-state${active?' paused':''}">${state}</span>
+      <h2>${active?'Bezoekers zien de onderhoudspagina':'De website is toegankelijk voor iedereen'}</h2>
+      <p>${active?'Zolang je bent ingelogd, zie je zelf de gepubliceerde website. Je kunt in het beheer gewoon verder werken.':
+        'Schakel onderhoud in om alle pagina’s tijdelijk te vervangen door één melding. Als ingelogde beheerder blijf je zelf de website zien.'}</p>
+      <div class="availability-control">
+        <div><h3 id="maintenance-label">Onderhoudsmodus</h3><small id="maintenance-hint">Geldt direct voor alle talen.</small></div>
+        <button type="button" class="maintenance-switch" role="switch" aria-checked="${active}" aria-labelledby="maintenance-label"
+          aria-describedby="maintenance-hint" data-cmd="maintenance"></button>
+      </div>
+      <p class="hint">Je concepten en geplande publicaties blijven behouden. Zodra je onderhoud uitschakelt, zien bezoekers de laatste gepubliceerde versie.</p>
+    </div>
+    <div class="availability-preview">
+      ${illustration(503)}
+      <h3>Onderhoudspagina</h3>
+      <p>Bekijk de melding en het telefoonnummer zoals bezoekers ze zien.</p>
+      <a class="button outline" href="/?onderhoud=voorbeeld" target="_blank" rel="noopener">${icon('eye',17)}Bekijk als bezoeker</a>
+    </div>
+  </section>`;
+}
+function confirmMaintenance() {
+  const active=maintenanceActive();
+  dialog(active?'Website weer online zetten?':'Onderhoud inschakelen?',
+    hint(active?'Bezoekers zien direct de laatste gepubliceerde versie. Concepten blijven privé.':
+      'Bezoekers zien direct de onderhoudspagina. Je houdt zelf toegang tot de website en het beheer.')+
+    `<div class="inline">${btn('close','Annuleren')}${btn('apply-maintenance:'+snapshot.maintenance.revision,active?'Website online zetten':'Onderhoud inschakelen','','primary')}</div>`);
+}
+async function changeMaintenance(revision) {
+  const enabled=!maintenanceActive();
+  $('#modal').close();
+  busy=true;
+  document.body.inert=true;
+  try {
+    toast('Status bijwerken…');
+    const result=await request('maintenance',{enabled,revision});
+    if(!loggedIn) return;
+    // Keep unsaved work in this tab, including open drafts and unsubmitted edits.
+    snapshot.maintenance=result.maintenance;
+    render();
+    if(result.conflict||result.maintenance.enabled!==enabled)
+      toast('De status is intussen gewijzigd. Controleer de huidige stand en probeer het zo nodig opnieuw.',true);
+    else toast(enabled?'Onderhoud ingeschakeld':'De website is weer online');
+  } catch(error) {
+    if(loggedIn) toast(error.message,true);
+  } finally {
+    document.body.inert=false;
+    busy=false;
+    $('.maintenance-switch')?.focus({preventScroll:true});
+  }
 }
 function docStatus(d) {
   const baseline=(live?.work||base).docs.find(item=>item.id===d.id);
@@ -466,7 +546,8 @@ function overview() {
   const summary=`<section class="summary"><span class="kicker">${icon('globe',16)}Website</span>
       <h2>${pending?pending+(pending===1?' wijziging':' wijzigingen')+' in beheer':'Alles bijgewerkt'}</h2>
       <p>${pending?'Open een onderdeel om het te bewerken. Concepten blijven privé.':'De website is bijgewerkt.'}</p>
-      ${link('publicatie',pending?'Wijzigingen bekijken':'Versies bekijken','arrow','plain reverse')}</section>`;
+      ${link('publicatie',pending?'Wijzigingen bekijken':'Versies bekijken','arrow','plain reverse')}
+      ${link('onderhoud','Onderhoud beheren','clock','plain')}</section>`;
   return heading('Overzicht','Beheer de inhoud van je website.',newDoc('article'))+`<div class="stats">${cards}</div>`+
     cols(recents,shortcuts+summary);
 }
@@ -529,6 +610,7 @@ function content() {
   const ui=editors(data,lang,blockLanguage);
   const header=(name,desc='',extra='')=>heading(name,desc,extra+editLanguage());
   if (section==='overzicht') return overview();
+  if (section==='onderhoud') return maintenanceSettings();
   if (section==='publicatie') return publication();
   if (section==='media') return heading('Media','Kies een foto voor een artikel of een paginasectie.',upload)+
     (queuedPhotos().length?panel('Verwijdering nog niet bevestigd',hint('De geselecteerde bestanden zijn uit de bibliotheek gehaald. Controleer of ze ook uit de opslag zijn verwijderd.')+btn('retry-delete','Verwijderen afronden','trash','soft')):'')+gallery();
@@ -548,7 +630,7 @@ function content() {
       return heading(nameOf(data.docs[i]),'De volledige artikeltekst wordt opgehaald…');
     }
     if (i>=0) return header(section==='paginas'?'Pagina bewerken':'Artikel bewerken',
-      data.docs[i].status==='draft'?'Dit concept is privé.'+(data.single?'':' Nederlands en Engels gaan samen online.'):'Na opslaan zien bezoekers je wijzigingen direct.',
+      data.docs[i].status==='draft'?'Dit concept is privé.'+(data.single?'':' Nederlands en Engels gaan samen online.'):maintenanceActive()?'De wijzigingen worden zichtbaar zodra je onderhoud uitschakelt.':'Na opslaan zien bezoekers je wijzigingen direct.',
       docStatus(data.docs[i]))+ui.article(i);
   }
   if (section==='contact') return header('Contact','Beheer de belknoppen, onderwerpen en formulierteksten.')+ui.contact();
@@ -569,7 +651,9 @@ function render(reset=false) {
   const search=reset?'':$('.canvas .search input')?.value;
   document.title=title()+' · Verzuimproof';
   document.body.className='admin';
-  document.body.innerHTML=sidebar()+`<div class="workspace">${topbar()}<main class="canvas">${content()}</main></div>
+  const notice=maintenanceActive()&&current()!=='onderhoud'?
+    `<a href="#onderhoud" class="maintenance-notice">${icon('clock',18)}<span>Onderhoud actief · Bezoekers zien de onderhoudspagina</span>${icon('right',16)}</a>`:'';
+  document.body.innerHTML=sidebar()+`<div class="workspace">${topbar()}${notice}<main class="canvas">${content()}</main></div>
     <dialog id="modal"></dialog><div class="toast" role="status" hidden></div>`;
   if(pending()) {
     for(const input of $$('[data-field],#upload,#category,.block-grip')) input.disabled=true;
@@ -1183,6 +1267,8 @@ function updateCta(el,value) {
 function execute(command) {
   if(busy) return;
   const [cmd,arg,num,position]=command.split(':');
+  if(cmd==='maintenance') return confirmMaintenance();
+  if(cmd==='apply-maintenance') return changeMaintenance(Number(arg));
   if(pending() && !['menu','lang','block-lang','preview','cancel-job','unschedule','close','leave','logout','refresh','export','filter','scroll'].includes(cmd))
     return dialog('Publicatie ingepland',hint('Annuleer eerst de planning om deze versie te bewerken.')+link('publicatie','Bekijk planning','arrow','primary'));
   if (cmd.startsWith('cta-')) return ctaCommand(cmd,arg,num===undefined?undefined:Number(num));

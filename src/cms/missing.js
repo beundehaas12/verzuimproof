@@ -81,7 +81,7 @@ export function missingHTML(page,shell) {
 </html>`;
 }
 
-function illustration(code) {
+export function illustration(code) {
   return `<svg class="missing-art" viewBox="0 0 560 460" fill="none" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="folder" x2=".8" y2="1">
@@ -112,18 +112,25 @@ function illustration(code) {
       <path d="M171 50h157l60 60v251a12 12 0 0 1-12 12H171a12 12 0 0 1-12-12V62a12 12 0 0 1 12-12Z" fill="white" filter="url(#soft-shadow)"/>
       <path d="M328 50v48a12 12 0 0 0 12 12h48Z" fill="#b3ded0"/>
       <path d="M191 91h43" stroke="#65b69b" stroke-width="9" stroke-linecap="round"/>
-      <text x="271" y="194" text-anchor="middle" fill="#006b58" font-family="DM Sans, Arial, sans-serif" font-weight="730" letter-spacing="-5" font-size="94">${code}</text>
+      ${code===503?`<circle cx="271" cy="158" r="52" fill="#e1f2e9"/>
+        <path d="M248 157l16 16 31-33" stroke="#00816a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`:
+        `<text x="271" y="194" text-anchor="middle" fill="#006b58" font-family="DM Sans, Arial, sans-serif" font-weight="730" letter-spacing="-5" font-size="94">${code}</text>`}
       <path d="M194 236h154m-154 25h125m-125 25h144m-144 25h77" stroke="#d4e9e1" stroke-width="9" stroke-linecap="round"/>
     </g>
     <g transform="translate(12 8)" filter="url(#soft-shadow)">
-      <g transform="translate(369 278) rotate(45)">
+      ${code===503?`<circle cx="369" cy="278" r="83" fill="#fff" stroke="#073e34" stroke-width="14"/>
+        <circle cx="367" cy="275" r="83" stroke="#00816a" stroke-width="10"/>
+        <path d="M367 210v6m65 59h-6m-59 65v-6m-65-59h6" stroke="#65b69b" stroke-width="6" stroke-linecap="round"/>
+        <path d="M367 234v41l31 19" stroke="#005044" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="367" cy="275" r="8" fill="#00816a"/>`:
+      `<g transform="translate(369 278) rotate(45)">
         <path d="M73 0h44" stroke="#062f29" stroke-width="19"/>
         <rect x="99" y="-19" width="118" height="38" rx="19" fill="url(#handle)"/>
         <path d="M117-19v38" stroke="#82ceb2" stroke-width="6"/>
       </g>
       <circle cx="369" cy="278" r="77" fill="url(#glass)" stroke="#073e34" stroke-width="14"/>
       <circle cx="367" cy="275" r="77" stroke="#006b58" stroke-width="11"/>
-      <path d="M315 268a52 52 0 0 1 38-42" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+      <path d="M315 268a52 52 0 0 1 38-42" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`}
     </g>
     <path d="M70 77q1 23 22 24-21 1-22 24-1-23-22-24 21-1 22-24ZM490 200q1 15 15 16-14 1-15 16-1-15-15-16 14-1 15-16Z" fill="#14886f"/>
     <circle cx="97" cy="72" r="5" fill="#95cdb8"/>

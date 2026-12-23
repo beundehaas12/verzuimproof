@@ -973,6 +973,8 @@ dialog p+.btn{margin-top:1.6rem}
 .missing-foot small{font-size:.9rem;color:var(--muted)}
 .missing-foot nav{gap:clamp(1rem,3vw,3rem);font-weight:550}
 .missing-foot a{display:flex;align-items:center;min-height:44px}
+.maintenance .missing-foot{justify-content:center;padding-block:1.25rem}
+.maintenance .intro{max-width:22em}
 @media(max-width:850px){
   .missing-inner{grid-template-columns:100%;justify-items:center;gap:1.5rem;text-align:center;padding-block:1.65rem 2.5rem}
   .missing-art{grid-row:1;width:min(78%,36svh,23rem)}

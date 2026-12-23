@@ -4,6 +4,12 @@ Deze lijst volgt de overstap van de lokale website naar Supabase. Een vinkje bet
 
 Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHECKLIST.md) geslaagd.
 
+## Onderhoudsmodus
+
+- [x] Losse schakelaar met bevestiging, status in het dashboard en een voorbeeld voor bezoekers.
+- [x] Onderhoudspagina met taalkeuze en het gepubliceerde telefoonnummer, toegang voor de ingelogde beheerder.
+- [x] In- en uitschakelen getest in een geïsoleerde omgeving. Bezoekersrechten in Supabase getest binnen een teruggedraaide transactie.
+
 ## 1. Datamodel
 
 - [x] Standaardinhoud inventariseren en alle 38 CTA-plaatsingen in kaart brengen.

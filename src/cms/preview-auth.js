@@ -66,7 +66,7 @@ export function previewAuth({project,apikey}, transport=fetch, now=Date.now, sto
         throw Error(credentials);
       }
       candidate=parseSession(result.data);
-    } else if(action==='session'||action==='cms'||action==='media'){
+    } else if(action==='session'||action==='cms'||action==='media'||action==='website'){
       if(!original) return locked;
       if(now()>=original.until) {remember(null);return locked;}
       if(now()>=original.renewAt) {
@@ -78,6 +78,10 @@ export function previewAuth({project,apikey}, transport=fetch, now=Date.now, sto
         remember(candidate);
       }
     } else throw Error('Onbekende actie.');
+    if(action==='website') {
+      const result=await post('/rest/v1/rpc/vp_website',values,candidate.access);
+      return result.ok && session===candidate?result.data:null;
+    }
     if(action==='media') {
       const result=await mediaRequest({project,apikey,token:candidate.access,transport},values);
       return session===candidate?{authenticated:true,...result}:locked;

@@ -1,5 +1,6 @@
 // Paths in the two published languages. Only known patterns become an RPC lookup.
 export function routeForURL(url) {
+  if(url.searchParams.get('onderhoud')==='voorbeeld') return {requested:'maintenance',number:1};
   const match=url.pathname.match(/^\/artikelen\/([a-z0-9-]+)\.html$/);
   let page=url.searchParams.get('pagina')||match?.[1];
   const en=url.searchParams.get('lang')==='en'||/^\/en(?:\/|$)/.test(url.pathname);

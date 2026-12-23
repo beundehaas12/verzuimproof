@@ -3,6 +3,22 @@ import {routeForURL,translatePath,isCanonicalPath} from './routes.js';
 import {mount} from './preview.js';
 import {rememberImage} from './repository.js';
 
+// On localhost an open dashboard tab can request the live edition as the
+// owner. Production does this directly with its HttpOnly cookie on the server.
+async function localOwnerView(url) {
+  if(!['127.0.0.1','localhost'].includes(url.hostname)||!('BroadcastChannel' in window)) return;
+  const views=new BroadcastChannel('vp-local-site'),id=crypto.randomUUID();
+  try {
+    return await new Promise(resolve=>{
+      const timer=setTimeout(resolve,9500);
+      views.onmessage=({data})=>{
+        if(data?.id===id && data.page) {clearTimeout(timer);resolve(data.page);}
+      };
+      views.postMessage({id,url:url.href});
+    });
+  } finally { views.close(); }
+}
+
 export function visitorWork(result) {
   const snapshot={items:result.items,assets:result.assets.map(a=>({...a,path:a.custom?'uploads/'+a.name:a.name}))};
   const work=assemble(snapshot,false);
@@ -24,8 +40,18 @@ export async function publishedSite(url,config) {
       method:'POST',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(9000),
       headers:{apikey:config.apikey,'content-type':'application/json'},body:JSON.stringify(payload)
     }:{cache:'no-store',signal:AbortSignal.timeout(9000)});
-    if(!response.ok) throw Error('Kan de website niet ophalen.');
+    if(!response.ok && response.status!==503) throw Error('Kan de website niet ophalen.');
     result=await response.json();
+  }
+  if(result.status===503 && result.maintenance===true) {
+    const {maintenancePage}=await import('./maintenance.js');
+    const page=maintenancePage(url,result);
+    document.documentElement.lang=page.language;
+    document.title=page.title;
+    document.body.innerHTML=page.body;
+    if(!preview||payload.requested==='maintenance') return;
+    result=await localOwnerView(url);
+    if(!result) return;
   }
   if(result.status===301 && isCanonicalPath(result.path)) {
     location.replace(result.path+url.hash);

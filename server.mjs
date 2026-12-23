@@ -67,17 +67,25 @@ export const serve = async (request, response, {connected=false,transport=fetch}
     if(web) {
       // Resolve variable URLs before sending a 200. Reuse that edition in the browser.
       const fixed=['/','/en/','/kennisbank/','/en/knowledge-base/'].includes(path);
-      if((!fixed||url.searchParams.has('pagina'))&&!url.searchParams.has('voorbeeld')) {
+      let status=200;
+      if((!fixed||url.searchParams.has('pagina')||url.searchParams.has('onderhoud'))&&!url.searchParams.has('voorbeeld')) {
         const result=await lookupPublication(url,transport).catch(()=>null);
         if(result?.status===404||result?.status===410) return notFound(result.status);
         if(result?.status===301&&isCanonicalPath(result.path))
           return response.writeHead(301,{...headers,Location:result.path,'Cache-Control':'no-store'}).end();
-        if(result?.status!==200) return response.writeHead(503,headers).end('De website is tijdelijk niet bereikbaar.');
+        if(result?.status===503&&result.maintenance===true) {
+          status=503;
+          responseHeaders['Retry-After']='3600';
+        } else if(result?.status!==200) return response.writeHead(503,headers).end('De website is tijdelijk niet bereikbaar.');
         data=Buffer.from(data.toString('utf8').replace('</body>',()=>snapshotHTML(result)+'</body>'));
       }
       const marker='<meta name="vp-site" data-mode="browser" data-project="'+project+'" data-apikey="'+apikey+'">';
-      data=Buffer.from(data.toString('utf8').replace('</head>',marker+'</head>')
+      data=Buffer.from(data.toString('utf8').replace(/<body[^>]*>[\s\S]*?(?=<template id="vp-publication">|<\/body>)/,'<body>')
+        .replace('</head>',marker+'</head>')
         .replaceAll(/(srcset|href|src)="(assets\/|app\.js|style\.css)/g,'$1="/$2'));
+      responseHeaders['Cache-Control']='private, no-store';
+      response.writeHead(status,{'Content-Type':types['.html'],'Content-Length':data.length,...responseHeaders});
+      return response.end(request.method==='HEAD'?undefined:data);
     }
     response.writeHead(200, {
       'Content-Type':types[extname(route)] || 'application/octet-stream',

@@ -1,8 +1,8 @@
 # Verzuimproof · Supabase
 
-**Database en website · 22 december 2026**
+**Database en website · 23 december 2026**
 
-In project [Verzuimproof](https://supabase.com/dashboard/project/nosdxjvxfibcbcsjchms/editor) staan de 28 tabellen onder schema **cms**. Kies in de Table Editor dit schema in de keuzelijst boven de tabellen. Het schema `public` bevat vier functies voor de website en het beheer. De inhoudstabellen blijven in `cms`. Voor het CMS hoeft `cms` niet aan de lijst van publiek aangeboden API-schema’s te worden toegevoegd.
+In project [Verzuimproof](https://supabase.com/dashboard/project/nosdxjvxfibcbcsjchms/editor) staan de 29 tabellen onder schema **cms**. Kies in de Table Editor dit schema in de keuzelijst boven de tabellen. Het schema `public` bevat vier functies voor de website en het beheer. De inhoudstabellen blijven in `cms`. Voor het CMS hoeft `cms` niet aan de lijst van publiek aangeboden API-schema’s te worden toegevoegd.
 
 Controleer de structuur via de [SQL Editor](https://supabase.com/dashboard/project/nosdxjvxfibcbcsjchms/sql/new) met deze alleen-lezen query.
 
@@ -15,8 +15,8 @@ order by tablename;
 
 ## Wat staat er al?
 
-- 21 migraties in `migrations/`. De versies, bestandsnamen en SHA-256-controlesommen komen overeen met de geregistreerde migraties. Bij een nieuwe omgeving moeten ze in numerieke volgorde worden toegepast.
-- 28 tabellen met 62 vreemde sleutels. De taalcodes `nl` en `en` zijn voorbereid. Het ene handmatig aangemaakte beheerdersaccount is gekoppeld. Na de proefimport is de eerste publicatie vastgelegd met 91 onderdelen, 16 routes, zes artikelen, 38 CTA-plaatsingen, vijf pakketten en negen verwijzingen naar afbeeldingen.
+- 22 migraties in `migrations/`. De versies, bestandsnamen en SHA-256-controlesommen komen overeen met de geregistreerde migraties. Bij een nieuwe omgeving moeten ze in numerieke volgorde worden toegepast.
+- 29 tabellen met 62 vreemde sleutels. De taalcodes `nl` en `en` zijn voorbereid. Het ene handmatig aangemaakte beheerdersaccount is gekoppeld. Na de proefimport is de eerste publicatie vastgelegd met 91 onderdelen, 16 routes, zes artikelen, 38 CTA-plaatsingen, vijf pakketten en negen verwijzingen naar afbeeldingen.
 - Het model ondersteunt één actieve beheerder met alle rechten. De migratie voor één beheerder vervangt de oorspronkelijke opzet met meerdere rollen. Er is geen uitnodigingsfunctie. Een tweede actieve beheerder wordt geweigerd. De technische aanduiding voor het account is `owner`.
 - Alle tabellen hebben Row Level Security. `anon` en `authenticated` hebben geen directe schema- of tabeltoegang in `cms`. De drie technische databaserollen kunnen niet zelf inloggen. De aanmeldroute gebruikt een afzonderlijke toegangscontrole. De functies voor bewerken en vastleggen van media controleren de actieve Supabase-sessie en de gekoppelde eigenaar.
 - [Datamodel](../docs/datamodel/README.md), [relaties](../docs/datamodel/verzuimproof.dbml) en [veldkoppelingen](../docs/datamodel/veldkoppelingen.md) beschrijven het onderliggende model van het dashboard.
@@ -38,6 +38,12 @@ Geef een browser nooit een databaseverbinding met deze rollen. Laat de server de
 - `publish(request_id, base, selection, due)` verwacht een unieke aanvraagsleutel, het bevestigde `live_order()` en een lijst van deze drie retourvelden. Een expliciete lege `revision_id` haalt een onderdeel offline. De server toont de gevolgen vooraf. Herhaal een onzekere aanvraag met dezelfde sleutel en dezelfde selectie.
 - Zonder `due` wordt de selectie direct als geheel verwerkt. Een toekomstige `due` sluit de gekozen versie af en controleert de toekomstige site alvast. `cancel_release` trekt een wachtende publicatie in. `run_due` valideert bij uitvoering opnieuw. De eerste publicatie bevat minstens de site-instellingen, talen, homepage en kennisbankpagina.
 - Lezen en publiceren gebruiken dezelfde getypeerde koppelingen. Routes, rollen en validatie van de inhoud staan in de migraties. Bewerk historische migratiebestanden nooit achteraf. Maak bij veranderingen een nieuwe migratie.
+
+## Onderhoudsmodus
+
+De enkele rij in `cms.site_availability` staat standaard uit. De website controleert die rij binnen de bestaande aanroep van `vp_website`. Bij onderhoud krijgt alleen de beheerder met een geldige sessie de gepubliceerde inhoud. Het antwoord voor bezoekers bevat uitsluitend de onderhoudsstatus, de actieve talen en het gepubliceerde telefoonnummer. De voorbeeldroute vraagt altijd de bezoekersweergave op.
+
+Het dashboard krijgt de stand en het revisienummer bij het ophalen van de werkruimte. `vp_cms` accepteert de opdracht `maintenance` met `enabled` en `revision` uitsluitend voor de actieve eigenaar. Een verouderd revisienummer geeft de actuele stand terug zonder die te overschrijven. De tabel is afgeschermd voor rechtstreekse toegang. [maintenance_rollback.sql](tests/maintenance_rollback.sql) controleert de bevoegdheden in één transactie en draait de testwijzigingen terug.
 
 ## Opslaan per onderdeel
 

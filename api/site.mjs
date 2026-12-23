@@ -27,6 +27,10 @@ export function siteApi(transport=fetch) {
         signal:AbortSignal.timeout(8500),redirect:'error'});
       if(!result.ok) return send(503,'{}');
       const page=await result.json();
+      if(page.status===503 && page.maintenance===true) {
+        res.writeHead(503,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Retry-After':'3600'});
+        return res.end(JSON.stringify(page));
+      }
       if(requested==='sitemap') {
         const base=publicOrigin(process.env);
         if(!base) return send(404,'{}');

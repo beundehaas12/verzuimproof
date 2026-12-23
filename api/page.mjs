@@ -1,18 +1,44 @@
 import {readFile} from 'node:fs/promises';
-import {project,apikey} from './admin.mjs';
+import {project,apikey,parseCookies,sessionCookies} from './admin.mjs';
 import {isCanonicalPath,routeForURL,translatePath} from '../src/cms/routes.js';
 import {missingPage,missingHTML} from '../src/cms/missing.js';
+import {maintenancePage} from '../src/cms/maintenance.js';
 import {publicOrigin} from '../src/site-config.mjs';
 
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const getShell=()=>readFile(new URL('../dist/site-shell.html',import.meta.url),'utf8');
 
-export async function lookupPublication(url,transport=fetch) {
+export async function lookupPublication(url,transport=fetch,access) {
   const response=await transport(project+'/rest/v1/rpc/vp_website',{
-    method:'POST',headers:{apikey,'content-type':'application/json'},body:JSON.stringify(routeForURL(url)),
+    method:'POST',headers:{apikey,'content-type':'application/json',...(access?{authorization:'Bearer '+access}:{})},
+    body:JSON.stringify(routeForURL(url)),
     signal:AbortSignal.timeout(8500),redirect:'error'});
+  if(access && [401,403].includes(response.status)) return lookupPublication(url,transport);
   if(!response.ok) throw Error('Publicatie ophalen mislukt.');
   return response.json();
+}
+
+// The publication RPC checks the session and owner in the same query. Never use
+// the presence of a cookie or a preview parameter as proof of access.
+async function visitorPage(url,transport,cookie,headers) {
+  const cookies=parseCookies(cookie);
+  const page=await lookupPublication(url,transport,cookies['__Host-vp-access']);
+  const refresh=cookies['__Host-vp-refresh'];
+  if(!page.maintenance||!refresh||url.searchParams.get('onderhoud')==='voorbeeld') return page;
+  // An expired access cookie should not lock out a still signed-in owner.
+  try {
+    const response=await transport(project+'/auth/v1/token?grant_type=refresh_token',{
+      method:'POST',headers:{apikey,'content-type':'application/json'},body:JSON.stringify({refresh_token:refresh}),
+      signal:AbortSignal.timeout(6500),redirect:'error'});
+    if(response.ok) {
+      const session=await response.json();
+      if(session.access_token && session.refresh_token) {
+        headers['Set-Cookie']=sessionCookies(session);
+        return await lookupPublication(url,transport,session.access_token);
+      }
+    }
+  } catch { /* An unverifiable session only gets the visitor response. */ }
+  return page;
 }
 
 export const snapshotHTML=page=>'<template id="vp-publication">'+escape(JSON.stringify(page))+'</template>';
@@ -86,8 +112,9 @@ export function publicHTML(shell,page,env) {
 
 export function pageApi(transport=fetch,shell=getShell,env=process.env) {
   return async (req,res)=>{
+    const headers={'Cache-Control':'private, no-store','Content-Type':'text/html; charset=utf-8',Vary:'Cookie'};
     const send=(code,html='',extra={})=>{
-      res.writeHead(code,{'Cache-Control':'private, no-store','Content-Type':'text/html; charset=utf-8',...extra});
+      res.writeHead(code,{...headers,...extra});
       res.end(req.method==='HEAD'?undefined:html);
     };
     if(!['GET','HEAD'].includes(req.method)) return send(405);
@@ -97,9 +124,15 @@ export function pageApi(transport=fetch,shell=getShell,env=process.env) {
     const missing=async(status=404)=>send(status,req.method==='HEAD'?'':missingHTML(missingPage(url,status,env.VP_SITE==='static'),await shell()));
     try {
       if(!isCanonicalPath(path)||path==='/404/'||path==='/en/404/') return await missing();
-      if(url.searchParams.has('admin')||url.searchParams.has('voorbeeld')) return send(200,await shell());
+      if(url.searchParams.has('admin')) return send(307,'',{Location:'/admin/'});
+      if(/^[a-f0-9-]{36}$/.test(url.searchParams.get('voorbeeld')||'')) {
+        // A preview gets its content from the dashboard, never from the public shell.
+        return send(200,(await shell()).replace(/<body[^>]*>[\s\S]*<\/body>/,'<body></body>'));
+      }
       if(env.VP_SITE==='static') return path==='/'?send(200,await shell()):await missing();
-      const page=await lookupPublication(url,transport);
+      const page=await visitorPage(url,transport,req.headers?.cookie,headers);
+      if(page.status===503 && page.maintenance===true)
+        return send(503,req.method==='HEAD'?'':missingHTML(maintenancePage(url,page),await shell()),{'Retry-After':'3600'});
       if(page.status===301 && isCanonicalPath(page.path)) return send(301,'',{Location:page.path});
       if(page.status===410||page.status===404) return await missing(page.status);
       if(page.status!==200 || !isCanonicalPath(page.path)) return send(503);

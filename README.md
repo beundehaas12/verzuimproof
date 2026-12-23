@@ -41,6 +41,14 @@ Log in met het e-mailadres en wachtwoord van het handmatig aangemaakte, bevestig
 9. Kies in **Media** of bij een artikelkaart **Afbeelding uploaden**. JPG, JPEG, PNG en WebP mogen maximaal 12 MB per bestand zijn. Exporteer een HEIC-foto eerst als JPEG. De browser maakt een WebP van maximaal 1800 pixels op de langste zijde en maximaal 2 MB. Sla na het kiezen ook het artikel of de sectie op om de foto daar te gebruiken.
 10. Open in **Media** een ongebruikte upload en kies **Foto verwijderen**. Na **Definitief verwijderen** verdwijnt ook het bestand uit de privébucket. Foto’s in concepten, online inhoud of geplande publicaties zijn beschermd. Als alleen een oude versie de foto nog gebruikt, zie je vooraf een waarschuwing. Bij een onderbreking kun je de opdracht hervatten met **Verwijderen afronden**.
 
+### Onderhoudsmodus
+
+Open [Website → Onderhoud](https://verzuimproof.vercel.app/admin/#onderhoud). Via **Bekijk als bezoeker** zie je vooraf de Nederlandstalige en Engelstalige melding met het gepubliceerde telefoonnummer. De schakelaar vraagt om bevestiging. Daarna geldt de wijziging direct bij de volgende paginalaad, ook voor artikelen en losse pagina’s.
+
+Met een geldige beheersessie zie je op hetzelfde domein de gewone website. Via **Website** rechtsboven open je de gepubliceerde versie. **Voorbeeld** in de editor blijft bedoeld voor je bewerkingen. Houd voor de lokale voorvertoning het aangemelde beheertabblad open op dezelfde host en poort. Test de bezoeker apart in een privévenster.
+
+Onderhoud staat los van de inhoud. Publicaties en de planning lopen door. Bij uitschakelen wordt de nieuwste gepubliceerde versie weer zichtbaar. Ook lokaal wijzig je de instelling van dezelfde Supabase-omgeving. Gebruik de voorbeeldknop voor een test zonder impact op bezoekers.
+
 ### Verbruik van Supabase en Vercel
 
 De browser probeert eerst de ingebouwde WebP-encoder en laadt alleen bij een probleem de extra encoder in het dashboard. Het origineel blijft op het apparaat. Het dashboard haalt eigen uploads pas op als ze in beeld komen, als een voorbeeld ze nodig heeft of bij een volledige export. Het hergebruikt de opgehaalde foto’s in hetzelfde tabblad tot afmelden of verversen.

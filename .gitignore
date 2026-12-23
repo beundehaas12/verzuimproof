@@ -11,4 +11,5 @@ Verzuimproof*.html
 .openai/
 *.zip
 .build/
+supabase/.temp/
 generated_images/

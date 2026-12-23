@@ -3,6 +3,9 @@
   "framework": null,
   "buildCommand": "VP_SITE=server npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {"source":"/site-shell.html","destination":"/","permanent":false}
+  ],
   "functions": {
     "api/page.mjs": {"includeFiles":"dist/site-shell.html"}
   },
