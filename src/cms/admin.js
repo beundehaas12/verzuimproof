@@ -1159,7 +1159,7 @@ function editCta(path,item,copy=false,position,language=lang) {
   const slot=placements(data).find(s=>s.path===path);
   const uses=editing?usage(data).get(item.id):[];
   const draft=item?structuredClone(item):{
-    id:uid(),name:'',type:slot?.buttonOnly?'link':'cta',phone:true,
+    id:uid(),name:'',type:slot?.buttonOnly?'link':'cta',phone:!slot?.heroCard,
     label:['',''],question:['',''],explanation:['',''],target:'',url:''
   };
   if (copy) {

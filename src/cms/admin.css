@@ -461,6 +461,9 @@ dialog .panel-head{position:sticky;top:0;background:white;z-index:1}
 .cta-sample>div{flex-wrap:wrap;gap:12px 18px}
 .cta-sample span,.cta-sample b{font-weight:620;gap:7px;line-height:1.4;font-size:.95rem}
 .cta-sample.box span{border-radius:24px;padding:10px 16px;background:var(--teal);color:white}
+.cta-sample.hero-sample{background:#ffda63;max-width:22rem;overflow-wrap:anywhere}
+.cta-sample.hero-sample p{color:#243c34}
+.cta-sample.hero-sample span{background:var(--ink)}
 .cta-sample b{font-size:.86rem}
 .cta-sample p:empty{margin-top:0}
 .block-add .button.soft,.block-add .button.primary{padding:7px 13px;min-height:36px;font-size:.91rem}

@@ -4,7 +4,9 @@ import {groups,fullTitle,contactBlock,uid,validSource} from './content.js';
 export const routeFor=d=>(d.kind==='article'?'kennisbank/':'paginas/')+d.id;
 export const typeName=type=>type==='cta'?'CTA-blok':'Knop';
 export const slotFor=(item,hidden=false)=>({type:item?.type||'cta',ctaId:item?.id||null,hidden:!item||hidden});
+export const isHeroCard=(id,index)=>id==='hero' && index===3;
 export const canPlace=(item,slot)=> (!slot?.buttonOnly||item.type==='link') &&
+  (!slot?.heroCard||item.type==='cta'||slot.ref?.ctaId===item.id) &&
   (!slot?.modal || item.target.startsWith('contact:') || ['phone','external'].includes(item.target));
 
 // Paths only address the open editor. Persistent references use IDs, never row numbers.
@@ -16,7 +18,11 @@ export function placements(data) {
   }
   for(const [id,g] of Object.entries(data.sections)) {
     const route=id==='trainingen'?'diensten/trainingen':id==='contact'?'contact':'paginas/'+id;
-    g.actions.forEach((_,i)=>add(g.actions,i,'sections.'+id+'.actions.'+i,groups[id][0],route,'section-'+id+'-'+i,{modal:id==='crov'}));
+    g.actions.forEach((_,i)=>{
+      const heroCard=isHeroCard(id,i);
+      add(g.actions,i,'sections.'+id+'.actions.'+i,heroCard?'Introductie · Gele kaart':groups[id][0],route,
+        'section-'+id+'-'+i,{modal:id==='crov',heroCard,buttonOnly:!heroCard});
+    });
   }
   data.services.forEach((s,i)=>{
     const p='services.'+i;
@@ -97,6 +103,7 @@ export function templateCta(data,kind) {
 
 export function ctaError(item,slots=[]) {
   if (item.type==='cta' && !item.question[0].trim()) return 'Vul de Nederlandse titel van het blok in.';
+  if (item.type==='cta' && !item.explanation[0].trim()) return 'Vul de Nederlandse omschrijving van het blok in.';
   if (!item.label[0].trim()) return 'Vul de Nederlandse knoptekst in.';
   if (!item.target) return 'Kies een bestemming voor de knop.';
   if (item.target==='external' && !validSource(item.url)) return 'Gebruik een volledige link die begint met https://.';

@@ -21,8 +21,9 @@ test('De kennisbank toont foto’s op de kaarten en opent tekstpagina’s zonder
   const html = await get('/');
   assert.match(html,/id="werkwijze".*?id="artikelen".*?id="vragen"/s);
   assert.doesNotMatch(html,/Praktijkvoorbeeld|#poortwachter|Case example|sample finding/i);
-  assert.equal((html.match(/href="#artikelen"/g)||[]).length,3);
-  assert.equal((html.match(/data-en="Knowledge base">Kennisbank</g)||[]).length,4);
+  assert.equal((html.match(/href="#artikelen"/g)||[]).length,2);
+  assert.equal((html.match(/data-en="Knowledge base">Kennisbank</g)||[]).length,3);
+  assert.match(html,/class="quick-link review-cta" data-info="dossier".*?>Doe de dossiercheck<.*?>Bekijk opties en tarieven</s);
   assert.doesNotMatch(html,/>Artikelen</);
   assert.equal(links(html).length,Math.min(3,entries.length));
   assert.equal(html.includes('class="all-articles"'),entries.length>3);

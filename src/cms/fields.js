@@ -57,7 +57,7 @@ export function fields(data,lang) {
       ${row(bi(path+'.label','Knoptekst'),select(path+'.target','Bestemming',choices))}
       <div id="cta-subject">${options.subject||''}</div>
       <div class="external" ${item.target==='external'?'':'hidden'}>${field(path+'.url','Externe link (HTTPS)','url','placeholder="https://"')}</div>
-      <div class="inline">${options.box?toggle(path+'.phone','Telefoonnummer tonen'):''}</div></div>`;
+      ${options.box&&!options.heroOnly?`<div class="inline">${toggle(path+'.phone','Telefoonnummer tonen')}</div>`:''}</div>`;
   }
   const tools=(path,i,length,copy=false)=>`<div class="tools">${tool('up:'+path+':'+i,'Omhoog','up',i===0)}${tool('down:'+path+':'+i,'Omlaag','down',i===length-1)}${copy?tool('copy:'+path+':'+i,'Dupliceren','copy'):''}${tool('remove:'+path+':'+i,'Verwijderen','trash')}</div>`;
   function points(path) {

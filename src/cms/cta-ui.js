@@ -13,13 +13,13 @@ const count=n=>n===0?'Ongebruikt':n===1?'1 plek':n+' plekken';
 const symbol=item=>item.type==='cta'?'pointer':'link';
 const newButton=(path,position)=>btn('cta-new:'+path+(position===undefined?'':':'+position),'Nieuwe CTA','plus',path?'soft':'primary');
 
-export function previewCard(item,lang) {
+export function previewCard(item,lang,hero=false) {
   const local=(text,placeholder)=>esc(text[lang]?.trim()||text[0]?.trim()||placeholder);
   const box=item.type==='cta';
-  return `<div class="cta-sample ${box?'box':''}">
+  return `<div class="cta-sample ${box?'box':''}${hero?' hero-sample':''}">
     ${box?`<h3>${local(item.question,'Titel van het blok')}</h3><p>${local(item.explanation,'')}</p>`:''}
-    <div><span>${local(item.label,'Knoptekst')}${box?'':icon('arrow',16)}</span>
-    ${box&&item.phone?`<b>${icon('phone',15)}${lang?'Call':'Bellen'}</b>`:''}</div>
+    <div><span>${local(item.label,'Knoptekst')}${box&&!hero?'':icon('arrow',16)}</span>
+    ${box&&!hero&&item.phone?`<b>${icon('phone',15)}${lang?'Call':'Bellen'}</b>`:''}</div>
   </div>`;
 }
 
@@ -34,7 +34,7 @@ export function slotEditor(data,lang) {
     return `<div class="cta-slot" data-slot="${path}">
       <div class="cta-meta"><div><b>${esc(item.name)}</b><small>${esc(destination(item,names[language]))}</small></div>
         ${btn('cta-uses:'+item.id,count(uses.length),'link','plain')}</div>
-      ${previewCard(item,language)}
+      ${previewCard(item,language,uses.some(s=>s.path===path&&s.heroCard))}
       <div class="inline">${btn('cta-edit:'+item.id+':'+language,'Bewerken','edit','soft')}${choose}${newButton(path)}</div>
       <div class="cta-meta">${toggle(path+'.hidden','Hier tonen',true)}
         ${path.endsWith('.contact')?btn('cta-clear:'+path,'Loskoppelen','','plain'):''}</div>
@@ -69,9 +69,9 @@ export function ctaRows(data,lang,filter,{path,slot,position}={}) {
     </div>`;
   }).join('');
   return `<section class="cta-list ${choosing?'picking':'panel'}">
-    ${choosing?`<div class="cta-meta">${hint(slot?.buttonOnly?'Kies een knop voor deze plek.':'Kies een blok met tekst of een losse knop.')}${newButton(path,position)}</div>`:''}
+    ${choosing?`<div class="cta-meta">${hint(slot?.heroCard?'Kies een CTA-blok voor de gele kaart. Hier tonen we alleen de tekst en de knop.':slot?.buttonOnly?'Kies een knop voor deze plek.':'Kies een blok met tekst of een losse knop.')}${newButton(path,position)}</div>`:''}
     <div class="filters">
-      ${slot?.buttonOnly?'':`<div class="tabs">${tabs.map(([id,text,list])=>`<button data-cmd="cta-filter:${id}" aria-pressed="${filter===id}" class="${filter===id?'active':''}">${text} <small>${list.length}</small></button>`).join('')}</div>`}
+      ${slot?.buttonOnly||slot?.heroCard?'':`<div class="tabs">${tabs.map(([id,text,list])=>`<button data-cmd="cta-filter:${id}" aria-pressed="${filter===id}" class="${filter===id?'active':''}">${text} <small>${list.length}</small></button>`).join('')}</div>`}
       <label class="search">${icon('search',17)}<input type="search" data-cta-query placeholder="Zoek een CTA…" aria-label="Zoek een CTA"></label>
     </div>
     ${rows}<p class="cta-empty" ${entries.length?'hidden':''}>Geen CTA’s gevonden.</p>
@@ -96,12 +96,13 @@ export function subjectField(data,state) {
     '<p class="hint" id="subject-help">'+esc(help)+'</p>';
 }
 
+const heroOnly=({slot,uses=[]})=>slot?.heroCard || (uses.length>0 && uses.every(s=>s.heroCard));
 export function ctaPreview(data,state) {
   const {draft,lang}=state;
   const subject=selectedSubject(state);
   const title=subject?.text[lang].trim()||subject?.text[0].trim();
   const caption=data.sections.contact.texts[4];
-  return previewCard(draft,lang)+(subject?`<div class="subject-sample">
+  return previewCard(draft,lang,heroOnly(state))+(subject?`<div class="subject-sample">
     <span>${esc(caption[lang]||caption[0])}</span><strong>${esc(title||'…')}</strong>
   </div>`:'');
 }
@@ -111,9 +112,9 @@ export function ctaForm(data,state) {
   const {field,action}=fields({...data,draft},lang);
   const title=editing?'Opslaan':path?'Opslaan en invoegen':'Opslaan in bibliotheek';
   const options={modal:slot?.modal||uses.some(s=>s.modal),box:draft.type==='cta',
-    newTopic:state.newTopic,subject:subjectField(data,state)};
+    heroOnly:heroOnly(state),newTopic:state.newTopic,subject:subjectField(data,state)};
   const choices=(cmd,choices,selected)=>`<div class="langs">${choices.map(([id,text])=>`<button type="button" data-cmd="${cmd}:${id}" aria-pressed="${selected===id}">${text}</button>`).join('')}</div>`;
-  const type=slot?.buttonOnly||editing?`<strong>${typeName(draft.type)}</strong>`:choices('cta-type',[['cta','CTA-blok'],['link','Knop']],draft.type);
+  const type=slot?.buttonOnly||slot?.heroCard||editing?`<strong>${typeName(draft.type)}</strong>`:choices('cta-type',[['cta','CTA-blok'],['link','Knop']],draft.type);
   return `<form id="cta-form" novalidate>
     <div class="cta-edit-grid">
       <div class="stack small">

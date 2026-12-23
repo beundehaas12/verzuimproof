@@ -1,10 +1,13 @@
 import {slotEditor} from './cta-ui.js';
+import {isHeroCard} from './ctas.js';
 import {groups,bindings,template,serviceTypes} from './content.js';
 import {fields,esc,btn,tool,link,panel,fold,hint,pill,row,cols,get,languageSwitch} from './fields.js';
 import {icon} from './icons.js';
 import {categoryKey,categoryOptions} from './categories.js';
 
 const original=new DOMParser().parseFromString(template,'text/html');
+// A legacy button still uses the section's quick_subtitle. A CTA block owns all its text.
+const replacedSubtitle=(id,section,index)=>id==='hero' && index===4 && section.actions[3]?.type==='cta';
 export const blockTypes={p:['Alinea','text'],h2:['Tussenkop','text'],blockquote:['Citaat','quote'],link:['CTA-knop','link'],cta:['CTA-blok','pointer']};
 export const archiveLabels={name:'Titel van het overzicht',description:'Metabeschrijving',more:'Knop naar overzicht',read:'Knop op artikelkaarten',next:'Volgend artikel',back:'Terug naar startpagina',sources:'Bronvermelding'};
 function dragGrip(index,length,label) {
@@ -58,11 +61,15 @@ export function editors(data,lang,blockLanguage=()=>lang) {
     const section=data.sections[id], path='sections.'+id;
     const {texts}=bindings(original,id);
     const copy=texts.map(({label},i)=>{
+      if(replacedSubtitle(id,section,i)) return '';
       const text=section.texts[i][0];
       const name=['Label','Link of knop'].includes(label)?text:label;
       return bi(path+'.texts.'+i,name,text.length>68?'area':'text');
     }).join('');
-    const actions=section.actions.map((a,i)=>panel(section.actions.length>1?'CTA '+(i+1):'CTA',action(path+'.actions.'+i),icon('pointer'))).join('');
+    const actions=section.actions.map((a,i)=>{
+      const title=isHeroCard(id,i)?'Gele kaart bij de foto':section.actions.length>1?'CTA '+(i+1):'CTA';
+      return panel(title,action(path+'.actions.'+i),icon('pointer'));
+    }).join('');
     const body=panel(groups[id][0],copy)+actions;
     const settings=(section.image?panel('Afbeelding',imageField(path+'.image')):'')+
       (data.order.includes(id)||'phone' in section?panel('Weergave',
@@ -207,6 +214,7 @@ export function editors(data,lang,blockLanguage=()=>lang) {
     return cols(panel('Talen',select('language','Standaardtaal',[['nl','Nederlands'],['en','Engels']])+toggle('single','Alleen de standaardtaal tonen')+
       hint('Gebruik de taalknop boven elke editor om de Nederlandse en Engelse tekst te beheren. Vul voor publicatie de verplichte teksten in voor elke actieve taal.'))+
       panel('Vertalingen van de website',Object.entries(data.sections).map(([id,section])=>fold(groups[id][0],section.texts.map((t,i)=>{
+        if(replacedSubtitle(id,section,i)) return '';
         const p='sections.'+id+'.texts.'+i;
         const size=t[0].length>52?'area':'text';
         return row(field(p+'.0','Nederlands',size),field(p+'.1','Engels',size));

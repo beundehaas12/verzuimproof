@@ -433,6 +433,28 @@ test('Een oude lege vertaling overschrijft een bestaande categorienaam niet',()=
   assert.throws(()=>changesFor(snapshot,local),/Engelse naam ‘Trainingen EN’/);
 });
 
+test('De dossierkaart bewaart titel, uitleg, knop en bestemming in één onafhankelijke CTA-revisie',()=>{
+  const snapshot=fixture(),local=assemble(snapshot);
+  const card={id:'review',name:'Dossiercheck',type:'cta',question:pair('Doe de dossiercheck'),
+    explanation:pair('Is je dossier compleet?'),label:pair('Bekijk tarieven'),target:'info:dossier',phone:false};
+  local.ctas.push(card);
+  local.sections.hero.actions[3]={type:'cta',ctaId:card.id,hidden:false};
+  const save=(data,route)=>itemPlan(snapshot,itemWork(snapshot,data,route),route);
+  applyPlan(snapshot,save(local,'ctas/review'));
+  applyPlan(snapshot,save(local,'paginas/hero'));
+  const fresh=assemble(snapshot);
+  assert.deepEqual(fresh.sections.hero.actions[3],local.sections.hero.actions[3]);
+  const edit=fresh.ctas.find(c=>c.id===card.id);
+  assert.deepEqual(edit,card);
+  edit.question[0]='Laat je dossier nakijken';
+  edit.label[1]='Ask for advice';
+  edit.target='contact:vragen';
+  const plan=save(fresh,'ctas/review');
+  assert.deepEqual(plan.changes.map(c=>c.data.stable_key),['cta.review']);
+  applyPlan(snapshot,plan);
+  assert.deepEqual(assemble(snapshot,false).ctas.find(c=>c.id===card.id),edit);
+});
+
 test('Een gedeelde CTA en haar plaatsing zijn afzonderlijk op te slaan',()=>{
   const snapshot=fixture(),local=assemble(snapshot);
   local.docs[0].body.push({...slot,ctaId:'extra'});

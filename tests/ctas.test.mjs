@@ -61,6 +61,23 @@ test('Bestaande knoppen en blokken migreren eenmalig en behouden hun tekst en be
   assert.deepEqual(expanded.sections.hero.actions[0].label,existing.sections.hero.actions[0].label);
 });
 
+test('De gele kaart gebruikt een volledig CTA-blok en de andere introductieknoppen blijven losse knoppen',()=>{
+  const content=legacyContent(),actions=content.sections.hero.actions;
+  actions.push(actions[0],actions[0],{...contactBlock(),target:'info:dossier',phone:false});
+  const data=withLibrary(content);
+  const card=data.ctas.find(c=>c.id==='original-section-hero-3');
+  const [slot]=usage(data).get(card.id);
+  assert.equal(slot.href,'paginas/hero');
+  assert.equal(slot.heroCard,true);
+  assert.equal(ctaError(card,[slot]),undefined);
+  assert.match(ctaError({...card,explanation:['','Test']},[slot]),/omschrijving/);
+  assert.throws(()=>connect(data,'sections.hero.actions.1',card),/past niet/);
+  assert.throws(()=>connect(data,slot.path,data.ctas.find(c=>c.type==='link')),/past niet/);
+  const other=data.ctas.find(c=>c.id===data.docs[0].contact.ctaId);
+  connect(data,slot.path,other);
+  assert.equal(resolveCtas(data).sections.hero.actions[3].id,other.id);
+});
+
 test('Eén wijziging werkt door naar tekst, afsluiting en concept met behoud van de herkomst',()=>{
   const data=withLibrary(legacyContent());
   const item={...contactBlock(),id:'advies',name:'Advies',target:'info:wia'};

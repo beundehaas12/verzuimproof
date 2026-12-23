@@ -42,6 +42,10 @@ export const pair = (node,attr='') => {
 export function actionOf(el) {
   const target = el.dataset.contact ? 'contact:'+el.dataset.contact :
     el.dataset.info ? 'info:'+el.dataset.info : el.getAttribute('href');
+  if (el.matches('.review-cta')) return {
+    question:pair(el.querySelector('strong')),explanation:pair(el.querySelector('.review-benefit')),
+    type:'cta',label:pair(el.querySelector('.review-ask [data-en]')),target,phone:false,hidden:false
+  };
   const label = el.querySelector('[data-en]') || el;
   return {label:pair(label),target:target.startsWith('artikelen/')?'doc:'+target.slice(10,-5):target,hidden:false};
 }
@@ -71,7 +75,8 @@ export function bindings(doc,id) {
   const texts = nodes('[data-en],[data-en-content],[data-en-alt],.foot-links button:not([data-en]),.foot-inner small')
     .filter(el=>!el.closest('[data-newsletter-privacy]'))
     .filter(el=>id==='cookies'||!el.closest(groups.cookies[1]))
-    .filter(el=>!buttons.some(button=>button.contains(el) && (!button.matches('.quick-link') || el.matches('strong'))) && !el.closest('[data-info]:is(.menu-services button,.nav-popup button)') &&
+    // Older hero revisions store the subtitle on the section, separately from the button.
+    .filter(el=>(el.matches('.review-benefit') || !buttons.some(button=>button.contains(el))) && !el.closest('[data-info]:is(.menu-services button,.nav-popup button)') &&
       !el.closest('.menu-services > a[href$="#trainingen"],.nav-popup > a[href$="#trainingen"]'))
     .map(el=>({el,attr:el.matches('meta')?'content':el.matches('img')?'alt':'',label:fieldTitle(el)}));
   return {texts,buttons,calls:nodes('[data-call]')};

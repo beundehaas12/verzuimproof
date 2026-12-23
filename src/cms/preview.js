@@ -21,7 +21,15 @@ function points(root,items) {
 }
 function mark(el,action) {
   if (action.hidden) { el.hidden=true; return; }
-  put(el.querySelector('[data-en]')||el,action.label);
+  if (el.matches('.review-cta')) {
+    const block=action.type==='cta';
+    put(el.querySelector('strong'),block?action.question:action.label);
+    el.querySelector('.review-ask').hidden=!block;
+    if (block) {
+      put(el.querySelector('.review-benefit'),action.explanation);
+      put(el.querySelector('.review-ask [data-en]'),action.label);
+    }
+  } else put(el.querySelector('[data-en]')||el,action.label);
   el.dataset.target=actionTarget(action);
 }
 function applyServices(doc,data) {
