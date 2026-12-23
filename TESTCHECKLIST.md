@@ -2,7 +2,7 @@
 
 [Dashboard openen](http://127.0.0.1:4174/admin/) · [Website openen](http://127.0.0.1:4174/) · [Roadmap](ROADMAP.md)
 
-**Voortgang** — 13 van 58 getest · 12 geslaagd · 1 wacht op hertest
+**Voortgang** — 21 van 58 getest · 20 geslaagd · 1 wacht op hertest
 
 Begin met onderdelen 1 t/m 4. Daarmee controleer je de aanmelding, het opslaan, de publicatie van concepten en het hergebruik van CTA’s.
 
@@ -34,15 +34,15 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 
 ## 3. Kennisbank en pagina’s
 
-- [x] **3.1** Dupliceer een bestaand artikel. Wacht op **Kopie opgeslagen als privéconcept** en ververs het dashboard. De kopie blijft als **Concept** staan met ‘(kopie)’ achter de volledige titel. **Probleem** · hertest nodig.
-- [ ] **3.2** Wijzig de titel en kies een uniek webadres. Het oorspronkelijke artikel blijft intact.
-- [ ] **3.3** Klik op **Concept opslaan**.
-- [ ] **3.4** Controleer of het concept buiten de kennisbank blijft en ook via het directe webadres nog niet te lezen is.
-- [ ] **3.5** Ververs het dashboard en open het concept opnieuw. De titel en het webadres zijn bewaard.
-- [ ] **3.6** Voeg met het plusje tussen twee bestaande blokken een alinea, een tussenkop en een CTA toe.
-- [ ] **3.7** Versleep de blokken, sla het concept op en controleer de volgorde na verversen.
-- [ ] **3.8** Open **Voorbeeld** en controleer de opmaak, volgorde en knoppen.
-- [ ] **3.9** Publiceer een artikel dat online mag staan met volledige Nederlandse en Engelse inhoud. Controleer beide taalversies.
+- [x] **3.1** Dupliceer een bestaand artikel. Wacht op **Kopie opgeslagen als privéconcept** en ververs het dashboard. De kopie blijft als **Concept** staan met ‘(kopie)’ achter de volledige titel.
+- [x] **3.2** Wijzig de titel en kies een uniek webadres. Het oorspronkelijke artikel blijft intact.
+- [x] **3.3** Klik op **Concept opslaan**.
+- [x] **3.4** Controleer of het concept buiten de kennisbank blijft en ook via het directe webadres nog niet te lezen is.
+- [x] **3.5** Ververs het dashboard en open het concept opnieuw. De titel en het webadres zijn bewaard.
+- [x] **3.6** Voeg met het plusje tussen twee bestaande blokken een alinea, een tussenkop en een CTA toe.
+- [x] **3.7** Versleep de blokken, sla het concept op en controleer de volgorde na verversen.
+- [x] **3.8** Open **Voorbeeld** en controleer de opmaak, volgorde en knoppen.
+- [x] **3.9** Publiceer een artikel dat online mag staan met volledige Nederlandse en Engelse inhoud. Controleer beide taalversies. **Probleem** · hertest nodig.
 - [ ] **3.10** Wijzig het online artikel en klik op **Opslaan**. Controleer of de wijziging meteen op de website staat.
 - [ ] **3.11** Kies **Offline halen** voor het testartikel en bevestig. Het verdwijnt van de website en blijft als concept in het dashboard staan.
 - [ ] **3.12** Herhaal met een nieuwe pagina het opslaan als concept, bekijken, publiceren, direct wijzigen en offline halen.
@@ -103,4 +103,5 @@ De bevestiging van het contactformulier is gesimuleerd. De daadwerkelijke e-mail
 | Test | Wat ging er mis of kan beter? | Apparaat en browser | Status | Hertest |
 | --- | --- | --- | --- | --- |
 | 2.3 | Op poort 4173 draaide een oudere, statische versie. De gewijzigde tekst stond in Supabase en op de gekoppelde website op poort 4174. | Lokaal | Gesloten | De tester bevestigde de nieuwe voettekst op 4174. |
-| 3.1 | Dupliceren lukte, maar ‘(kopie)’ stond midden in de titel en de kopie verdween bij verversen zonder handmatige opslag. | Lokaal | Aangepast en technisch getest | Opnieuw dupliceren, wachten op de bevestiging en verversen. Controleer de volledige titel en de conceptstatus. |
+| 3.1 | Dupliceren lukte, maar ‘(kopie)’ stond midden in de titel en de kopie verdween bij verversen zonder handmatige opslag. | Lokaal | Gesloten | De hertest op 23 december 2026 bevestigde dat de kopie na verversen als concept bewaard blijft en dat ‘(kopie)’ achter de volledige titel staat. |
+| 3.9 | De melding over blokken en CTA’s liet niet zien welke vertalingen ontbraken. De knop verwees naar de al geopende editor. | Onbekend | Aangepast en technisch getest | Kies **Publiceren** met een ontbrekende vertaling. Controleer of de melding het juiste veld opent, vul de teksten aan en publiceer zodra het artikel online mag. Controleer beide talen. |

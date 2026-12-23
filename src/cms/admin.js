@@ -1,6 +1,6 @@
 import {previewAuth} from './preview-auth.js';
 import {enableBlockDrag,insertAt,moveBlock} from './blocks.js';
-import {assets,groups,initial,fullTitle,slugify,uid,createDocument,duplicateDocument,validate,serviceTypes} from './content.js';
+import {assets,groups,initial,fullTitle,slugify,uid,createDocument,duplicateDocument,publicationGaps,validate,serviceTypes} from './content.js';
 import {itemWork,itemPlan,retainEdits} from './item-save.js';
 import {assemble,changesFor,cmsError,normalizeLegacy} from './workspace.js';
 import {imageData} from './media.js';
@@ -239,6 +239,11 @@ async function saveItem(route=editorRoute(),action='save',{local=data,due=null,g
   document.body.inert=true;
   try {
     const submitted=itemWork(snapshot,local,route,edited);
+    const doc=submitted.docs.find(d=>routeFor(d)===route);
+    if(doc && (action==='publish'||(action==='save'&&doc.status==='published'))) {
+      const gaps=publicationGaps(doc,submitted);
+      if(gaps.length) return showPublicationGaps(gaps,submitted.single,due?'inplannen':action==='publish'?'publiceren':'opslaan');
+    }
     const {next,changes,ids,draft,hide}=itemPlan(snapshot,submitted,route,action);
     if(!check(undefined,next)) return;
     if(!changes.length && !ids.length && !hide.length) {
@@ -479,7 +484,7 @@ function content() {
       return heading(nameOf(data.docs[i]),'De volledige artikeltekst wordt opgehaald…');
     }
     if (i>=0) return header(section==='paginas'?'Pagina bewerken':'Artikel bewerken',
-      data.docs[i].status==='draft'?'Alleen jij ziet dit concept tot je het publiceert.':'Na opslaan zien bezoekers je wijzigingen direct.',
+      data.docs[i].status==='draft'?'Dit concept is privé.'+(data.single?'':' Nederlands en Engels gaan samen online.'):'Na opslaan zien bezoekers je wijzigingen direct.',
       docStatus(data.docs[i]))+ui.article(i);
   }
   if (section==='contact') return header('Contact','Beheer de belknoppen, onderwerpen en formulierteksten.')+ui.contact();
@@ -598,6 +603,68 @@ async function exportData(){
   el.href=URL.createObjectURL(blob); el.download='verzuimproof-inhoud.json';
   el.click(); setTimeout(()=>URL.revokeObjectURL(el.href),5000);
 }
+const languageNames=['Nederlands','Engels'];
+function showPublicationGaps(gaps,single,action) {
+  const count=gaps.length;
+  const language=gaps.every(g=>g.lang===gaps[0].lang)?languageNames[gaps[0].lang]+'e ':'';
+  const rows=gaps.map(g=>{
+    const sample=g.source.length>85?g.source.slice(0,82)+'…':g.source;
+    return `<button type="button" class="gap-link"><span><strong>${g.label}</strong>
+      ${sample?'<small>'+esc(sample)+'</small>':''}</span><b>${languageNames[g.lang]} invullen</b>${icon('right',16)}</button>`;
+  }).join('');
+  dialog('Nog '+count+' '+language+(count===1?'tekst nodig':'teksten nodig'),
+    hint((single?'':'Nederlands en Engels gaan samen online. ')+'Kies een veld om het in te vullen. Daarna kun je opnieuw '+action+'.')+
+    '<div class="gap-list">'+rows+'</div>');
+  const modal=$('#modal');
+  modal.scrollTop=0;
+  modal.querySelectorAll('.gap-link').forEach((button,index)=>{
+    button.addEventListener('click',()=>openGap(gaps,index));
+  });
+}
+function openGap(gaps,index) {
+  const gap=gaps[index];
+  const prefix='docs.'+docIndex()+'.';
+  $('#modal')?.close();
+  lang=gap.lang;
+  render();
+  const field=$('[data-field="'+prefix+gap.field+'"]');
+  const label=field.closest('.field');
+  const group=document.createElement('div');
+  group.className='gap-editor';
+  label.replaceWith(group);
+  group.append(label);
+  const remaining=gaps.filter(g=>g!==gap&&!get(data,prefix+g.field).trim());
+  const reference=gap.source?'<p lang="'+(lang?'nl':'en')+'"><b>'+languageNames[1-lang]+'</b> '+esc(gap.source)+'</p>':'';
+  label.insertAdjacentHTML('beforebegin',`<div class="gap-help" id="translation-help">
+    <strong>${gap.label} · ${languageNames[lang]} invullen</strong>${reference}</div>`);
+  field.setAttribute('aria-describedby','translation-help');
+  field.setAttribute('aria-label',gap.label+' · '+languageNames[lang]);
+  field.lang=lang?'en':'nl';
+  field.setAttribute('aria-invalid','true');
+  field.addEventListener('input',()=>field.setAttribute('aria-invalid',String(!field.value.trim())));
+  if(remaining.length) {
+    const next=document.createElement('button');
+    next.type='button';
+    next.className='button plain gap-next';
+    next.textContent='Volgend veld · '+remaining[0].label+' ('+languageNames[remaining[0].lang]+')';
+    next.addEventListener('click',()=>openGap(gaps,gaps.indexOf(remaining[0])));
+    label.after(next);
+  }
+  field.focus({preventScroll:true});
+  field.scrollIntoView({block:'center'});
+}
+function correction(path,message,selector) {
+  if(path!==editorRoute()) return dialog('Controleer de inhoud',hint(message)+link(path,'Open de editor','arrow','primary'));
+  const target=selector && $(selector);
+  dialog('Controleer de inhoud',hint(message)+
+    (target?btn('close','Bekijk de blokken','arrow','primary'):btn('close','Verder bewerken','','primary')));
+  if(target) $('#modal .primary').addEventListener('click',()=>{
+    $('#modal').close();
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  });
+}
 function check(id,work=data) {
   const index=usage(work);
   for(const item of work.ctas) {
@@ -611,7 +678,7 @@ function check(id,work=data) {
   }
   const error=validate(resolveCtas(work),id);
   if (!error) return true;
-  dialog('Controleer de inhoud',hint(error[1])+link(error[0],'Naar dit onderdeel','arrow','primary'));
+  correction(error[0],error[1]);
   return false;
 }
 function preview() {
@@ -1068,8 +1135,8 @@ function failure(e) {
   const target=loggedIn&&e.key&&problemTarget(e.key);
   if(target) {
     const language={nl:'Nederlands',en:'Engels'}[e.language];
-    return dialog('Controleer de inhoud',hint(target[0]+(language?' · '+language:''))+hint(message)+
-      link(target[1],'Naar dit onderdeel','arrow','primary'));
+    return correction(target[1],(target[1]===editorRoute()?'':target[0]+' · ')+(language?language+' · ':'')+message,
+      e.code==='cms.block_invalid'?(e.language==='end'?'#part-final':'#part-blocks'):null);
   }
   if ($('#modal')?.open) dialog('Controleer de wijziging',hint(message)+btn('close','Sluiten'));
   else toast(message,true);

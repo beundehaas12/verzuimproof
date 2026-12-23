@@ -194,7 +194,7 @@ export function cmsError(problem) {
     'cms.document_incomplete':'Controleer het webadres, de datum, categorie, foto en eerste alinea.',
     'cms.service_incomplete':'Controleer de dienst, de pakketprijzen en de vertalingen.',
     'cms.action_invalid':'Een knop verwijst naar een ontbrekend of ongepubliceerd onderdeel.',
-    'cms.block_invalid':'Controleer de gekoppelde blokken en CTA’s.',
+    'cms.block_invalid':'Een inhoudsblok kan niet online. Controleer of elk zichtbaar blok tekst heeft in de actieve talen en of de gekoppelde CTA’s beschikbaar zijn.',
     'cms.missing_label':'Controleer de teksten, bronvermeldingen en beschrijvingen van foto’s in beide talen.',
     'cms.permission_error':'De database weigerde deze actie. Je bent nog ingelogd en je invoer blijft hier staan.',
     'cms.access_denied':'Je sessie is verlopen. Log opnieuw in.',

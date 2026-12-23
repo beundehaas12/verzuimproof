@@ -44,6 +44,8 @@ De [handmatige testchecklist](TESTCHECKLIST.md) houdt de resultaten van je eigen
 - [x] De uitgestelde databasecontrole voor opslaan in Supabase hersteld en met de rol van de aanroeper getest.
 - [x] Per onderdeel opslaan en direct online zetten. Nieuwe artikelen en pagina’s krijgen in de editor een aparte concept- en publicatieknop.
 - [x] Duplicaten van artikelen en pagina’s direct als privéconcept opslaan. De positie van ‘(kopie)’ in beide talen en het opnieuw openen na verversen zijn in een gesimuleerde beheersessie getest.
+- [x] De beheerder bevestigde bij tests 3.1 t/m 3.8 dat dupliceren, privé opslaan, blokken invoegen en verslepen en het artikelvoorbeeld werken.
+- [x] Bij publicatie van artikelen en pagina’s ontbrekende teksten per taal tonen. De taalwissel, focus op het juiste veld en navigatie tussen velden zijn met een geïsoleerd testartikel in de browser gecontroleerd.
 - [x] Afzonderlijk opslaan bij gedeelde actieteksten, diensten, navigatie, formulieren en vertalingen getest. Ook het behoud van onvoltooid werk op andere schermen is gecontroleerd.
 - [x] Alleen voor de beheerder gegevens uit het privéschema ophalen.
 - [x] Behoud van een niet-opgeslagen tekst bij verlopen sessie, opnieuw inloggen en nogmaals opslaan controleren in de simulatie.

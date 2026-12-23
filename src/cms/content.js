@@ -190,6 +190,34 @@ export function destinations(data) {
 export function validSource(url) {
   try {return new URL(url).protocol==='https:';} catch {return false;}
 }
+// Publication needs real copy in every active language. Drafts and previews
+// can still use the renderer's fallback while the translation is in progress.
+export function publicationGaps(doc,settings) {
+  const gaps=[];
+  if(!doc || doc.compact) return gaps;
+  const kinds={p:'Alinea',h2:'Tussenkop',blockquote:'Citaat'};
+  const languages=settings.single?[settings.language==='en'?1:0]:[0,1];
+  for(const lang of languages) {
+    function requireText(path,label,pair,offset=0) {
+      if(!pair[lang+offset]?.trim()) gaps.push({
+        field:path+'.'+(lang+offset),lang,label,source:pair[1-lang+offset]?.trim()||''
+      });
+    }
+    requireText('title','Titel',doc.title);
+    if(doc.kind==='article') requireText('summary','Inleiding',doc.summary);
+    doc.body.forEach((block,index)=>{
+      if(!block.hidden && kinds[block.type])
+        requireText('body.'+index+'.text','Blok '+(index+1)+' · '+kinds[block.type],block.text);
+    });
+    doc.sources.forEach((source,index)=>{
+      if(source[0]) requireText('sources.'+index,'Bron '+(index+1)+' · Linktekst',source,1);
+    });
+    if(doc.kind==='article' || doc.category[0].trim())
+      requireText('category',doc.kind==='article'?'Categorie':'Boventitel',doc.category);
+    if(doc.kind==='article' && doc.image) requireText('alt','Artikelkaart · Alternatieve tekst',doc.alt);
+  }
+  return gaps;
+}
 export function validate(data,previewId) {
   if (data.sections?.cookies?.texts.some(([nl])=>!nl.trim())) return ['paginas/cookies','Vul alle Nederlandse teksten voor de cookiekeuze in.'];
   if (!/^\+?[\d\s().-]+$/.test(data.phone) || !/^\d{7,15}$/.test(data.phone.replace(/\D/g,''))) return ['contact','Controleer het telefoonnummer.'];

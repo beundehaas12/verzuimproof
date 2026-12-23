@@ -126,6 +126,41 @@ test('Een losse pagina verschijnt buiten de kennisbank',()=>{
   assert.doesNotMatch(html,/class="story-time"|class="read-next"/);
   assert.doesNotMatch(pages.get('artikelen/overzicht.html').html,/onze-mensen/);
 });
+test('Publicatie benoemt de ontbrekende vertalingen op hun plek tussen de andere blokken',()=>{
+  const article=content.createDocument('article');
+  Object.assign(article,{title:['Oefenen','Practice'],summary:['Intro','Intro'],category:['Training','Training'],
+    alt:['Een groep','A group'],body:[
+      {type:'p',text:['Start','Start']},{type:'link',ctaId:'library'},
+      {type:'h2',text:['Voorbereiden',' ']},{type:'p',text:['Vervolg','Next']},
+      {type:'cta',ctaId:'extra'},{type:'blockquote',text:['Citaat','']},
+      {type:'p',text:['Slot','']},{type:'h2',hidden:true,text:['','']}
+    ]});
+  const before=structuredClone(article);
+  const gaps=content.publicationGaps(article,{single:false});
+  assert.deepEqual(gaps.map(g=>[g.label,g.field,g.lang]),[
+    ['Blok 3 · Tussenkop','body.2.text.1',1],
+    ['Blok 6 · Citaat','body.5.text.1',1],
+    ['Blok 7 · Alinea','body.6.text.1',1]
+  ]);
+  assert.equal(gaps[0].source,'Voorbereiden');
+  assert.deepEqual(content.publicationGaps(article,{single:true,language:'nl'}),[]);
+  assert.deepEqual(content.publicationGaps(article,{single:true,language:'en'}),gaps);
+  assert.deepEqual(article,before);
+  for(const block of article.body) if(block.text) block.text[1]='Complete';
+  assert.deepEqual(content.publicationGaps(article,{}),[]);
+});
+
+test('De publicatiecontrole volgt de taal van de velden en slaat optionele tekst over',()=>{
+  const doc=content.createDocument('page');
+  Object.assign(doc,{title:['','Team'],body:[{type:'p',text:['Team','Team']}],
+    sources:[['https://example.org','Bron','']]});
+  assert.deepEqual(content.publicationGaps(doc,{}).map(g=>g.field),['title.0','sources.0.2']);
+  doc.kind='article';
+  assert.deepEqual(content.publicationGaps(doc,{single:true,language:'en'}).map(g=>g.field),
+    ['summary.1','sources.0.2','category.1','alt.1']);
+  assert.deepEqual(content.publicationGaps({...doc,compact:true},{}),[]);
+});
+
 test('Validatie bewaart onvoltooide concepten en weigert ongeldige publicatie',()=>{
   const doc=content.createDocument('article');
   const data={phone:'085-8008533',email:'',topics:{},faq:[],services:[],docs:[doc]};
