@@ -108,7 +108,7 @@ export function enableBlockDrag(move) {
       const ghost=document.createElement('div');
       ghost.className='block-ghost';
       ghost.setAttribute('aria-hidden','true');
-      const summary=drag.block.querySelector('summary');
+      const summary=drag.block.querySelector('summary, .sort a');
       const text=drag.block.querySelector('textarea,input[type=text]')?.value ||
         drag.block.querySelector('.cta-meta b')?.textContent;
       ghost.textContent=summary?summary.textContent:drag.block.querySelector('h3').textContent+(text?' · '+text:'');

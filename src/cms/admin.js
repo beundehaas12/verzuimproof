@@ -5,7 +5,7 @@ import {itemWork,itemPlan,retainEdits} from './item-save.js';
 import {assemble,changesFor,cmsError,normalizeLegacy} from './workspace.js';
 import {imageData} from './media.js';
 import {prepareImage,uploadTypes} from './prepare.js';
-import {read,imageUrl,rememberImage,clearImages} from './repository.js';
+import {read,imageUrl,rememberImage,forgetImage,clearImages} from './repository.js';
 import {icon} from './icons.js';
 import {esc,logo,src,photoSource,btn,tool,link,panel,hint,pill,cols,date,get,set,languageSwitch} from './fields.js';
 import {editors,categoryPicker,categoryForm} from './editors.js';
@@ -215,7 +215,7 @@ function loadPhoto(name,el) {
     const file=snapshot.assets.find(a=>!a.archived && a.name===name && a.path.startsWith('uploads/'));
     if(!file) return;
     const response=await account('media',{mode:'read',stock:false,id:file.id});
-    if(!loggedIn) return;
+    if(!loggedIn || !data.uploads.includes(name)) return;
     if(!response.image) throw Error('Je sessie is verlopen. Log opnieuw in.');
     rememberImage(name,response.image);
     return response.image;
@@ -278,6 +278,7 @@ async function enter(resume=false) {
     if(!document.hidden && lastActivity>lastVerified && Date.now()-lastVerified>=sessionInterval) verifySession();
   },sessionInterval);
   render();
+  if(queuedPhotos().length) await finishPhotoDeletes();
   syncStock(snapshot.assets).catch(()=>toast('De meegeleverde foto’s werken lokaal. Bij de volgende aanmelding proberen we de kopie in Supabase opnieuw te maken.',true));
 }
 const editorRoute=()=>locationParts().slice(0,2).join('/');
@@ -529,7 +530,8 @@ function content() {
   const header=(name,desc='',extra='')=>heading(name,desc,extra+editLanguage());
   if (section==='overzicht') return overview();
   if (section==='publicatie') return publication();
-  if (section==='media') return heading('Media','Kies een foto voor een artikel of een paginasectie.',upload)+gallery();
+  if (section==='media') return heading('Media','Kies een foto voor een artikel of een paginasectie.',upload)+
+    (queuedPhotos().length?panel('Verwijdering nog niet bevestigd',hint('De geselecteerde bestanden zijn uit de bibliotheek gehaald. Controleer of ze ook uit de opslag zijn verwijderd.')+btn('retry-delete','Verwijderen afronden','trash','soft')):'')+gallery();
   if (section==='diensten') {
     if (!id) return services();
     if (id==='trainingen') return header('Trainingen')+ui.section('trainingen');
@@ -641,7 +643,57 @@ function showMedia(name) {
   for(const [id,s] of Object.entries(data.sections)) if(s.image===name) usage.push(link('paginas/'+id,esc(labels[id]),'page'));
   for(const d of data.docs) if(d.image===name) usage.push(link(routeFor(d),esc(nameOf(d)),'book'));
   dialog('Afbeelding',`<img class="large-photo" ${photoSource(name)} alt="">`+hint(usage.length?'Gebruikt in':'Nog niet in gebruik')+usage.join('')+
-    (!usage.length&&data.uploads.includes(name)?btn('unlist:'+name,'Uit bibliotheek verwijderen','trash','plain danger'):''));
+    (!usage.length&&data.uploads.includes(name)?btn('unlist:'+name,'Foto verwijderen','trash','plain danger'):''));
+}
+function queuedPhotos() {
+  return snapshot.assets.filter(a=>a.deleting && a.archived && a.bucket==='vp-images' && a.path==='uploads/'+a.id+'.webp');
+}
+async function finishPhotoDeletes() {
+  const queue=queuedPhotos();
+  if(!queue.length) return;
+  busy=true;
+  document.body.inert=true;
+  try {
+    toast('Foto’s uit de opslag verwijderen…');
+    while(queue.length && loggedIn) {
+      const batch=queue.splice(0,50);
+      const {deleted}=await account('media',{mode:'delete',stock:false,ids:batch.map(a=>a.id)});
+      if(!loggedIn) return;
+      if(!deleted) throw Error('Log opnieuw in om het verwijderen af te ronden.');
+      for(const file of batch) if(deleted.includes(file.id)) {
+        forgetImage(file.name);
+        snapshot.assets=snapshot.assets.filter(a=>a.id!==file.id);
+      }
+    }
+    if(current()==='media') render();
+    if(queuedPhotos().length) throw Error('De verwijdering is nog niet bevestigd. Ververs Media en probeer het opnieuw.');
+    toast('Definitief verwijderd uit de bibliotheek en opslag.');
+  } catch(error) {
+    if(loggedIn) toast(error.message,true);
+  } finally {busy=false;document.body.inert=false;}
+}
+async function deletePhoto(name) {
+  const file=snapshot.assets.find(a=>a.name===name && !a.archived && a.path==='uploads/'+a.id+'.webp');
+  if(!file || !data.uploads.includes(name)) return;
+  busy=true;
+  document.body.inert=true;
+  try {
+    const next=await request('delete_image',{version:snapshot.version,id:file.id});
+    if(!loggedIn) return;
+    const result=next.assets.find(a=>a.id===file.id);
+    if(result && (!result.deleting || !result.archived)) throw Error('De foto is niet vrijgegeven voor verwijdering.');
+    // This command only changes media. Preserve unsaved fields and any expanded articles.
+    snapshot.version=next.version;
+    snapshot.assets=next.assets;
+    for(const work of [data,live.work]) work.uploads=work.uploads.filter(n=>n!==name);
+    forgetImage(name);
+    render();
+    if(result) await finishPhotoDeletes();
+    else toast('De foto is verwijderd.');
+  } catch(error) {
+    $('#modal')?.close();
+    failure(error);
+  } finally {busy=false;document.body.inert=false;}
 }
 async function uploadImage(input) {
   const file=input.files[0];
@@ -948,8 +1000,8 @@ function switchBlockLanguage(index,language) {
 }
 function reorder(from,gap) {
   if(busy||pending()) return;
-  const faq=current()==='vragen';
-  const list=faq?data.faq:data.docs[docIndex()].body;
+  const faq=current()==='vragen',home=editorRoute()==='paginas/home';
+  const list=home?data.order:faq?data.faq:data.docs[docIndex()].body;
   const to=moveBlock(list,from,gap);
   if (to<0) return;
   mark();
@@ -957,7 +1009,7 @@ function reorder(from,gap) {
   const grip=$('.block-grip[data-index="'+to+'"]');
   grip.scrollIntoView({block:'nearest'});
   grip.focus({preventScroll:true});
-  toast((faq?'Vraag':'Blok')+' verplaatst naar plek '+(to+1)+' van '+list.length);
+  toast((home?'Sectie':faq?'Vraag':'Blok')+' verplaatst naar plek '+(to+1)+' van '+list.length);
 }
 const cancelDrag=enableBlockDrag(reorder);
 
@@ -1295,9 +1347,17 @@ function execute(command) {
   }
   if (cmd==='choose') return mediaPicker(arg);
   if (cmd==='view') return showMedia(arg);
-  if (cmd==='pick'||cmd==='unlist') {
-    if (cmd==='pick') set(data,picker,arg);
-    else return saveItem('media','save',{local:{...data,uploads:data.uploads.filter(name=>name!==arg)},message:'Foto uit de bibliotheek verwijderd'});
+  if(cmd==='unlist') {
+    const file=snapshot.assets.find(a=>a.name===arg);
+    if(!file || !data.uploads.includes(arg)) return;
+    return confirmAction('delete-photo:'+arg,'Foto definitief verwijderen?',
+      'De foto verdwijnt uit de mediabibliotheek en uit Supabase. Dit kun je niet ongedaan maken.'+
+      (file.history?' Een eerdere versie gebruikt deze foto en kan daarna niet meer volledig worden hersteld.':''),'Definitief verwijderen');
+  }
+  if(cmd==='delete-photo') return deletePhoto(arg);
+  if(cmd==='retry-delete') return finishPhotoDeletes();
+  if (cmd==='pick') {
+    set(data,picker,arg);
     picker=''; mark();render();return;
   }
   if(cmd==='add') return addItem(arg,num,position===undefined?undefined:Number(position));

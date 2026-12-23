@@ -81,9 +81,12 @@ export function editors(data,lang,blockLanguage=()=>lang) {
     return settings ? cols(body,settings):`<div class="stack readable">${body}</div>`;
   }
   function homeEditor(){
-    return cols(panel('Secties',data.order.map((id,i)=>`<div class="line sort"><span class="index">${String(i+1).padStart(2,'0')}</span>
+    const gap='<div class="block-gap" aria-hidden="true"></div>';
+    const rows=data.order.map((id,i)=>`<div class="line sort" data-sort-item>
+      ${dragGrip(i,data.order.length,'Sectie')}<span class="index">${String(i+1).padStart(2,'0')}</span>
       <a href="#${id==='trainingen'?'diensten':'paginas'}/${id}">${groups[id][0]}${icon('right',16)}</a>
-      ${toggle('sections.'+id+'.visible','Zichtbaar')}${controls('order',i,data.order.length)}</div>`).join(''),'', 'flush'),section('meta',true));
+      ${toggle('sections.'+id+'.visible','Zichtbaar')}</div>`);
+    return cols(panel('Secties',`<div class="section-order" data-sort-list>${gap}${rows.join(gap)}${gap}</div>`,'','flush'),section('meta',true));
   }
   function archive(){
     return cols(panel('Overzicht',Object.entries(archiveLabels).map(([id,label])=>bi('archive.'+id,label,id==='description'?'area':'text')).join('')),

@@ -1,6 +1,7 @@
 // Legacy exports only. The current dashboard keeps private photos in this tab's memory.
 const images=new Map();
 export const rememberImage=(name,data)=>images.set(name,data);
+export const forgetImage=name=>images.delete(name);
 export const clearImages=()=>images.clear();
 const key = name => 'vp.'+name+'.v1';
 export function read(name) {

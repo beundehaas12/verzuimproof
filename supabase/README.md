@@ -15,7 +15,7 @@ order by tablename;
 
 ## Wat staat er al?
 
-- Twintig migraties in `migrations/`. De versies, bestandsnamen en SHA-256-controlesommen komen overeen met de geregistreerde migraties. Bij een nieuwe omgeving moeten ze in numerieke volgorde worden toegepast.
+- 21 migraties in `migrations/`. De versies, bestandsnamen en SHA-256-controlesommen komen overeen met de geregistreerde migraties. Bij een nieuwe omgeving moeten ze in numerieke volgorde worden toegepast.
 - 28 tabellen met 62 vreemde sleutels. De taalcodes `nl` en `en` zijn voorbereid. Het ene handmatig aangemaakte beheerdersaccount is gekoppeld. Na de proefimport is de eerste publicatie vastgelegd met 91 onderdelen, 16 routes, zes artikelen, 38 CTA-plaatsingen, vijf pakketten en negen verwijzingen naar afbeeldingen.
 - Het model ondersteunt één actieve beheerder met alle rechten. De migratie voor één beheerder vervangt de oorspronkelijke opzet met meerdere rollen. Er is geen uitnodigingsfunctie. Een tweede actieve beheerder wordt geweigerd. De technische aanduiding voor het account is `owner`.
 - Alle tabellen hebben Row Level Security. `anon` en `authenticated` hebben geen directe schema- of tabeltoegang in `cms`. De drie technische databaserollen kunnen niet zelf inloggen. De aanmeldroute gebruikt een afzonderlijke toegangscontrole. De functies voor bewerken en vastleggen van media controleren de actieve Supabase-sessie en de gekoppelde eigenaar.
@@ -80,11 +80,15 @@ De eerste publieke basis staat sinds 22 december 2026 in de database. De standaa
 
 De eigenaar kan opslaan, wijzigingen verwerpen, publiceren, een tijdstip kiezen en de planning annuleren. Tijdens een geplande publicatie blijft de editie bevroren. De vorige uitgave kan worden heropend als werkversie wanneer er geen openstaande concepten zijn. Daarmee blijft de website ongewijzigd totdat de eigenaar opnieuw publiceert.
 
-De artikellijst laadt maximaal 30 rijen in beeld. Van ongewijzigde oudere artikelen komen de verwijzingen en kaartgegevens in delen van maximaal 400. De editor haalt de volledige tekst op bij openen, dupliceren, bekijken en exporteren. De twaalf meest recente artikelen en openstaande wijzigingen worden direct geladen. Foto’s in de privébibliotheek worden momenteel vooraf opgehaald. Bij grote aantallen foto’s is laden per zichtbare kaart de volgende optimalisatie.
+De artikellijst laadt maximaal 30 rijen in beeld. Van ongewijzigde oudere artikelen komen de verwijzingen en kaartgegevens in delen van maximaal 400. De editor haalt de volledige tekst op bij openen, dupliceren, bekijken en exporteren. De twaalf meest recente artikelen en openstaande wijzigingen worden direct geladen. De editor haalt privéfoto’s op zodra ze nodig zijn voor een zichtbare kaart, een voorbeeld of een export.
 
 ## Foto’s
 
-De privébucket `vp-images` accepteert WebP tot 2 MB. De beheerder kan nieuwe, unieke objecten toevoegen. Overschrijven en verwijderen zijn niet toegestaan via de app. De leesregel voor bezoekers vereist een koppeling met een actieve publicatie. Voor nieuwe uploads verwerkt het dashboard de afbeelding tot maximaal 1800 pixels. Voor de negen standaardfoto’s probeert het dashboard bij de eerste aangemelde sessie de originele bestanden via de Storage API te kopiëren. Een fout laat de meegeleverde foto’s beschikbaar. Voor verificatie moet de waarde van `count(*)` hieronder negen zijn.
+Na bevestiging controleert `vp_cms('delete_image', payload)` onder dezelfde schrijfvergrendeling als bij opslaan de versie en het gebruik in concepten, live en geplande publicaties. De registratie krijgt `archived_at` en `delete_requested_at`. De Storage-regel toetst de actieve eigenaarsessie, het exacte uploadpad, het verwijderverzoek en de verwijzingen opnieuw. De client verwijdert het object via de Storage-API en controleert de teruggegeven bestandsnaam. Bij een onderbreking ziet de eigenaar alleen de openstaande opdrachten waarvan het object nog bestaat. Deze worden bij de volgende aanmelding hervat. Archiveren zonder bevestigde verwijderopdracht verwijdert nooit een object.
+
+De historische registratie blijft bestaan voor revisies en het activiteitenlogboek. Oude versies met ontbrekende bestanden zijn uitgesloten van herstel. De gecomprimeerde foto zelf verdwijnt uit de opslag. Objectversies zijn voor deze bucket uitgeschakeld. Controleer de regels met `tests/delete_images.sql`.
+
+De privébucket `vp-images` accepteert WebP tot 2 MB. De beheerder kan nieuwe, unieke objecten toevoegen. Overschrijven blijft geblokkeerd. Alleen de eigenaar kan ongebruikte eigen uploads definitief verwijderen. De leesregel voor bezoekers vereist een koppeling met een actieve publicatie. Voor nieuwe uploads verwerkt het dashboard de afbeelding tot maximaal 1800 pixels. Voor de negen standaardfoto’s probeert het dashboard bij de eerste aangemelde sessie de originele bestanden via de Storage API te kopiëren. Een fout laat de meegeleverde foto’s beschikbaar. Voor verificatie moet de waarde van `count(*)` hieronder negen zijn.
 
 ```sql
 select count(*) from cms.assets a

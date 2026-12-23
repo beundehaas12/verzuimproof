@@ -63,6 +63,8 @@ De [handmatige testchecklist](TESTCHECKLIST.md) houdt de resultaten van je eigen
 - [x] De negen meegeleverde foto’s in de privéopslag gekoppeld aan hun registraties en op aanwezigheid gecontroleerd.
 - [x] JPG, PNG en WebP in de browser verkleinen en als WebP versturen. De extra encoder, transparante PNG’s, limieten en foutmeldingen zijn lokaal getest.
 - [x] Een nieuwe upload via de ingelogde browser controleren. De tester bevestigde op 23 december dat het uploaden werkt. Drie nieuwe bestanden zijn in Supabase opgeslagen en geregistreerd.
+- [x] Secties op de startpagina met dezelfde sleepbediening als de vragen verplaatsen. De witruimte volgt de zichtbare volgorde.
+- [x] Na bevestiging ongebruikte uploads via de Storage-API verwijderen, met controle van verwijzingen en hervatten na een onderbreking.
 - [ ] De foto op een opgeslagen artikelkaart na verversen controleren (6.4).
 - [x] Alleen gepubliceerde gegevens aan de website leveren.
 - [x] De lokale website en het dashboard standaard op poort 4174 openen. Ook op een automatisch gekozen poort laden beide dezelfde Supabase-publicatie. De tester bevestigde dat de gewijzigde voettekst na verversen zichtbaar blijft.
@@ -91,7 +93,7 @@ De [handmatige testchecklist](TESTCHECKLIST.md) houdt de resultaten van je eigen
 - [x] De editor opdelen in een artikelindex, volledige teksten op aanvraag en 30 zichtbare regels per scherm. De simulatie met 10.000 artikelen ging van 84,6 naar 19,3 MB voor de gegevens over alle verzoeken samen.
 - [ ] De volledige laadtijd meten met representatieve hosting, afbeeldingen en netwerk.
 - [x] Alle zes artikelen in NL en EN in gesimuleerde mobiele en desktopweergave doorlopen, met CTA’s, dienstenvensters en terugnavigatie.
-- [x] Alle 20 migraties vergeleken met Supabase. Bestandsnamen, versienummers en SHA-256-controlesommen komen overeen.
+- [x] Alle 21 migraties vergeleken met Supabase. Bestandsnamen, versienummers en SHA-256-controlesommen komen overeen.
 - [x] De waarschuwing voor gelekte wachtwoorden beoordelen. Deze organisatie gebruikt Free. [Supabase biedt de controle vanaf Pro aan](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). Er is geen abonnement gewijzigd.
 
 ## 10. Adressen en livegang

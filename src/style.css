@@ -221,7 +221,7 @@ p.small{font-size:.89rem;line-height:1.5;color:var(--muted)}
 .ask .icon{width:1rem;height:1rem;stroke-width:2.3}
 .ask:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:.25rem}
 /* Werkwijze */
-.method{display:grid;grid-template-columns: .99fr 1fr;gap:clamp(3rem,7vw,8rem);align-items:center;padding-bottom:var(--gap);scroll-margin-top:2.5rem}
+.method{display:grid;grid-template-columns: .99fr 1fr;gap:clamp(3rem,7vw,8rem);align-items:center;padding-block:var(--gap);scroll-margin-top:2.5rem}
 .method>img{width:100%;height:100%;max-height:660px;object-fit:cover;object-position:center;border-radius:1.5rem}
 .process{display:grid;gap:1.5rem;margin:2.25rem 0 1.35rem}
 .process>div{position:relative;padding-left:3.65rem}
@@ -232,8 +232,12 @@ p.small{font-size:.89rem;line-height:1.5;color:var(--muted)}
 /* Trainingen */
 .training{
   display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,6rem);
-  align-items:start;padding-block:var(--gap);border-top:1px solid var(--border);
+  align-items:start;padding-block:var(--gap);
 }
+/* White home sections share one gap. Coloured sections keep their own inset. */
+#inhoud>section.wrap:not([hidden])+section.wrap{padding-top:0}
+#inhoud>section.wrap:has(+.training){padding-bottom:calc(var(--gap)/2)}
+#inhoud>section.wrap:not([hidden])+.training.wrap{padding-top:calc(var(--gap)/2);border-top:1px solid var(--border)}
 .training-intro h2{margin-bottom:1.35rem}
 .training-intro h2 em{display:block}
 .training-intro p+p{margin-top:.85rem}

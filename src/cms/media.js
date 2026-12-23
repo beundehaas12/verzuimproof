@@ -3,14 +3,28 @@ export const webpPrefix='data:image/webp;base64,';
 export class MediaError extends Error {}
 
 // Same Storage requests from the local preview or the hosted same-origin endpoint.
-// The caller supplies its short-lived session. No privileged key, overwrite or deletion.
+// The caller supplies its short-lived session. Storage checks each requested
+// deletion against the owner's confirmed queue, including on direct API calls.
+const validId=id=>typeof id==='string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id);
 export async function mediaRequest({project,apikey,token,transport=fetch},input) {
   const {id,stock,mode}=input;
-  if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)||typeof stock!=='boolean') throw new MediaError('Ongeldige afbeelding.');
-  const path='vp-images/'+(stock?'stock':'uploads')+'/'+id+'.webp';
   const headers={apikey,authorization:'Bearer '+token};
   const send=(url,options)=>transport(project+url,{credentials:'omit',cache:'no-store',redirect:'error',
     referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000),...options});
+  if(mode==='delete') {
+    const {ids}=input;
+    if(stock!==false || !Array.isArray(ids) || !ids.length || ids.length>50 || !ids.every(validId))
+      throw new MediaError('Ongeldige selectie voor verwijderen.');
+    const prefixes=ids.map(value=>'uploads/'+value+'.webp');
+    const response=await send('/storage/v1/object/vp-images',{method:'DELETE',
+      headers:{...headers,'content-type':'application/json'},body:JSON.stringify({prefixes})});
+    const files=response.ok && await response.json().catch(()=>null);
+    if(!Array.isArray(files)) throw new MediaError('Supabase kon het verwijderen niet bevestigen.');
+    // RLS can skip individual objects even on HTTP 200.
+    return {deleted:ids.filter((_,index)=>files.some(f=>f?.name===prefixes[index]))};
+  }
+  if(!validId(id)||typeof stock!=='boolean') throw new MediaError('Ongeldige afbeelding.');
+  const path='vp-images/'+(stock?'stock':'uploads')+'/'+id+'.webp';
   if(mode==='read') {
     const response=await send('/storage/v1/object/authenticated/'+path,{headers});
     if(!response.ok) throw new MediaError('Afbeelding ophalen mislukt.');

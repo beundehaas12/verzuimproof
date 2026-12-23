@@ -214,8 +214,10 @@ function applyDocument(doc,data,docs,slug) {
   for (const el of all(doc,'.article-card .reading-link span')) put(el,archive.read);
   if (onHome) for (const id of data.order) {
     const section=get(groups[id][1].split(',')[0]).closest('section');
-    get('main').append(section);
     section.hidden=!data.sections[id].visible || (id==='artikelen'&&!docs.some(d=>d.kind==='article'));
+    // Keep visible sections adjacent even if an intermediate one is hidden.
+    if(section.hidden) get('main').prepend(section);
+    else get('main').append(section);
   }
   if (data.single) {
     get('#language').hidden=true;

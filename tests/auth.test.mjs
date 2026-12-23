@@ -263,3 +263,29 @@ test('Ingetrokken, beschadigde of te oude lokale sessies worden opgeruimd',async
   assert.equal((await expired.account('session')).authenticated,false);
   assert.equal(raw,null);
 });
+
+test('Alleen bevestigde uploads worden als verwijderd gemeld, ook bij gedeeltelijke Storage-antwoorden',async()=>{
+  const ids=[crypto.randomUUID(),crypto.randomUUID()];
+  const paths=ids.map(id=>'uploads/'+id+'.webp');
+  const body={action:'media',mode:'delete',stock:false,ids};
+  const headers={cookie:'vp-access=access-value'};
+  const {send,calls}=fixture([[200,true],[200,[{name:paths[0]},{name:'stock/'+ids[1]+'.webp'}]]]);
+  const result=await send(body,headers);
+  assert.deepEqual(result.data,{authenticated:true,deleted:[ids[0]]});
+  assert.equal(calls.length,2);
+  assert.equal(calls[1][0],'/storage/v1/object/vp-images');
+  assert.equal(calls[1][1].method,'DELETE');
+  assert.deepEqual(JSON.parse(calls[1][1].body),{prefixes:paths});
+  for(const changes of [{stock:true},{ids:[]},{ids:['../stock/photo.webp']},{ids:[ids[0],null]},{ids:Array(51).fill(ids[0])}]) {
+    const bad=fixture([[200,true]]);
+    assert.equal((await bad.send({...body,...changes},headers)).status,400);
+    assert.equal(bad.calls.length,1);
+  }
+  const denied=fixture([[200,false]]);
+  assert.equal((await denied.send(body,headers)).data.authenticated,false);
+  assert.equal(denied.calls.length,1);
+  const failed=fixture([[200,true],[403,{error:'private'}]]);
+  assert.equal((await failed.send(body,headers)).status,400);
+  const skipped=fixture([[200,true],[200,[]]]);
+  assert.deepEqual((await skipped.send(body,headers)).data.deleted,[]);
+});

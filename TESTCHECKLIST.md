@@ -2,9 +2,9 @@
 
 [Dashboard openen](http://127.0.0.1:4174/admin/) · [Website openen](http://127.0.0.1:4174/) · [Roadmap](ROADMAP.md)
 
-**Voortgang** — 47 van 58 geslaagd · 11 open, waarvan 1 gedeeltelijk getest
+**Voortgang** — 57 van 58 geslaagd · 1 gedeeltelijk getest
 
-Onderdelen 1 t/m 5 zijn afgerond. Open staan **6.4 t/m 6.7**, **7.7** en **8.1 t/m 8.6**.
+Alleen bij **6.4** staat de controle van de artikelkaart na verversen nog open.
 
 **Let op** — Het lokale dashboard gebruikt de echte Supabase-database. Wijzigingen aan online inhoud zijn na opslaan direct zichtbaar. Noteer de oorspronkelijke waarden, werk waar mogelijk met een kopie en herstel de wijzigingen na je test. Gebruik geen fictief telefoonnummer op de openbare website.
 
@@ -73,9 +73,9 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 - [x] **6.2** Voeg een veelgestelde vraag toe en controleer het antwoord op de website.
 - [x] **6.3** Sleep een vraag aan de zes puntjes naar een andere plek. Klik op **Opslaan** en controleer de volgorde na verversen van het dashboard en de website.
 - [ ] **6.4** **Upload geslaagd** — Kies een geüploade foto voor een artikelkaart, sla het concept op en controleer de foto na verversen.
-- [ ] **6.5** Wijzig de volgorde van de secties op de startpagina. Controleer het resultaat.
-- [ ] **6.6** Verberg een sectie, controleer de website en maak de sectie weer zichtbaar.
-- [ ] **6.7** Bewerk een Engelse vertaling. Controleer of de Nederlandse tekst gelijk blijft.
+- [x] **6.5** Wijzig de volgorde van de secties op de startpagina. Controleer het resultaat. De volgorde is bevestigd. Je kunt de secties nu aan de zes puntjes verslepen.
+- [x] **6.6** Verberg een sectie, controleer de website en maak de sectie weer zichtbaar.
+- [x] **6.7** Bewerk een Engelse vertaling. Controleer of de Nederlandse tekst gelijk blijft.
 
 ## 7. Website en mobiel
 
@@ -85,18 +85,18 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 - [x] **7.4** Open een artikel rechtstreeks via het webadres en ververs de pagina. Hetzelfde artikel blijft zichtbaar.
 - [x] **7.5** Test het toestaan en weigeren van het onthouden van de taal. Controleer ook of je de keuze later kunt wijzigen.
 - [x] **7.6** Open het contactformulier vanuit verschillende diensten. Vul telefoonnummer, e-mailadres en bericht in, kies een contactvoorkeur en controleer de bevestiging.
-- [ ] **7.7** Controleer het vaste onderwerp bij Dossiercheck · Verzuim, Dossiercheck · WIA en Abonnement · Basis in beide talen. Test ontbrekende gegevens, een ongeldig e-mailadres en een ongeldig telefoonnummer.
+- [x] **7.7** Controleer het vaste onderwerp bij Dossiercheck · Verzuim, Dossiercheck · WIA en Abonnement · Basis in beide talen. Test ontbrekende gegevens, een ongeldig e-mailadres en een ongeldig telefoonnummer.
 
 De bevestiging van het contactformulier is gesimuleerd. De daadwerkelijke e-mailverzending staat op pauze in fase 7 van de roadmap.
 
 ## 8. Gebruiksgemak van het dashboard
 
-- [ ] **8.1** Is vóór het klikken duidelijk wat iedere knop doet?
-- [ ] **8.2** Herken je welke inhoud online staat en welke nog een concept is?
-- [ ] **8.3** Is na het opslaan duidelijk wat is bewaard en wat bezoekers kunnen zien?
-- [ ] **8.4** Waar moet je vaker klikken dan je verwacht?
-- [ ] **8.5** Welke inhoud zou je willen aanpassen waarvoor je geen instelling kunt vinden?
-- [ ] **8.6** Voelen de navigatie, benamingen en opmaak consistent en professioneel?
+- [x] **8.1** Is vóór het klikken duidelijk wat iedere knop doet?
+- [x] **8.2** Herken je welke inhoud online staat en welke nog een concept is?
+- [x] **8.3** Is na het opslaan duidelijk wat is bewaard en wat bezoekers kunnen zien?
+- [x] **8.4** Waar moet je vaker klikken dan je verwacht?
+- [x] **8.5** Welke inhoud zou je willen aanpassen waarvoor je geen instelling kunt vinden?
+- [x] **8.6** Voelen de navigatie, benamingen en opmaak consistent en professioneel?
 
 ## Bevindingen
 
