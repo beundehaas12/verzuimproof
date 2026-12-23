@@ -9,7 +9,7 @@ export function newsletterPanel(heading) {
       <div class="filters">
         <h2 aria-live="polite">Inschrijvingen</h2>
         <div class="inline">
-          <label class="search">${icon('search',17)}<input type="search" aria-label="Zoeken op naam of e-mailadres" maxlength="254" placeholder="Naam of e-mailadres"></label>
+          <label class="search">${icon('search',17)}<input type="search" aria-label="Zoeken op e-mailadres" maxlength="254" placeholder="E-mailadres zoeken"></label>
           <select aria-label="Filter op taal"><option value="">Alle talen</option><option value="nl">Nederlands</option><option value="en">Engels</option></select>
           <button type="button" class="tool" aria-label="Lijst vernieuwen" title="Lijst vernieuwen" data-reload>${icon('refresh',17)}</button>
         </div>
@@ -21,10 +21,9 @@ const dates=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short',year:'n
 const names={nl:'Nederlands',en:'Engels'};
 function list(rows) {
   return `<table>
-    <thead><tr><th>Voornaam</th><th>E-mailadres</th><th>Taal</th><th>Ingeschreven op</th><th><span class="sr">Actie</span></th></tr></thead>
+    <thead><tr><th>E-mailadres</th><th>Taal</th><th>Ingeschreven op</th><th><span class="sr">Actie</span></th></tr></thead>
     <tbody>${rows.map((row,i)=>`<tr>
-      <th scope="row">${esc(row.first_name)}</th>
-      <td>${esc(row.email)}</td>
+      <th scope="row">${esc(row.email)}</th>
       <td><span class="subscriber-lang" title="${names[row.language]}">${esc(row.language.toUpperCase())}</span></td>
       <td>${dates.format(new Date(row.subscribed_at))}</td>
       <td><button type="button" class="tool danger" aria-label="${esc(row.email)} uitschrijven" title="Uitschrijven" data-remove="${i}">${icon('trash',17)}</button></td>

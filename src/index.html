@@ -412,29 +412,22 @@
   <section class="newsletter" id="nieuwsbrief" data-source="Nieuwsbrief" aria-labelledby="newsletter-title">
     <div class="wrap newsletter-inner">
       <div>
-        <p class="eyebrow" data-en="Newsletter">Nieuwsbrief</p>
-        <h2 id="newsletter-title"><span data-en="Stay">Blijf</span> <em data-en="informed.">op de hoogte.</em></h2>
-        <p data-en="Get practical tips on managing sick leave and supporting employees as they return to work.">Ontvang praktische tips over verzuim en re‑integratie in je inbox.</p>
+        <h2 id="newsletter-title"><span data-en="Our">Onze</span> <em data-en="newsletter">nieuwsbrief</em></h2>
+        <p data-en="Practical tips on sick leave and returning to work, straight to your inbox.">Praktische tips over verzuim en re‑integratie, direct in je inbox.</p>
       </div>
       <form id="newsletter-form" method="post" action="/api/newsletter" novalidate>
         <div class="newsletter-fields">
-          <label>
-            <span data-en="First name">Voornaam</span>
-            <input name="firstName" required autocomplete="given-name" maxlength="80" aria-describedby="newsletter-name-error">
-            <span class="field-error" id="newsletter-name-error" hidden data-en="Enter your first name.">Vul je voornaam in.</span>
-          </label>
-          <label>
-            <span data-en="Email address">E-mailadres</span>
-            <input name="email" type="email" required autocomplete="email" maxlength="254" aria-describedby="newsletter-email-error">
-            <span class="field-error" id="newsletter-email-error" hidden data-en="Enter a valid email address.">Vul een geldig e-mailadres in.</span>
-          </label>
-          <input class="newsletter-trap" name="website" tabindex="-1" aria-hidden="true" autocomplete="off">
-          <button type="submit" class="btn">
-            <span data-idle data-en="Subscribe">Inschrijven</span><span data-sending hidden data-en="Signing up…">Bezig…</span>
-            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-          </button>
+          <div class="newsletter-entry">
+            <input name="email" type="email" required autocomplete="email" maxlength="254" aria-describedby="newsletter-email-error"
+              aria-label="E-mailadres" data-en-label="Email address" placeholder="Je e-mailadres" data-en-placeholder="Your email address">
+            <input class="newsletter-trap" name="website" tabindex="-1" aria-hidden="true" autocomplete="off">
+            <button type="submit" class="btn">
+              <span data-idle data-en="Subscribe">Inschrijven</span><span data-sending hidden data-en="Signing up…">Bezig…</span>
+            </button>
+          </div>
+          <p class="field-error" id="newsletter-email-error" hidden data-en="Enter a valid email address.">Vul een geldig e-mailadres in.</p>
           <p class="small">
-            <span data-en="You can unsubscribe at any time.">Je kunt je altijd afmelden.</span>
+            <span data-en="Unsubscribe anytime.">Afmelden kan altijd.</span>
             <button type="button" data-info="privacy" aria-haspopup="dialog" data-en="Privacy policy">Privacyverklaring</button>
           </p>
         </div>
@@ -447,7 +440,7 @@
           </div>
         </div>
         <p class="field-error" role="alert" hidden>
-          <span data-notice="invalid" hidden data-en="Check your first name and email address.">Controleer je voornaam en e-mailadres.</span>
+          <span data-notice="invalid" hidden data-en="Check your email address.">Controleer je e-mailadres.</span>
           <span data-notice="limited" hidden data-en="Too many attempts. Please wait a minute.">Te veel pogingen. Probeer het over een minuut opnieuw.</span>
           <span data-notice="unavailable" hidden data-en="We couldn’t confirm your subscription. Please try again later.">We konden je inschrijving niet bevestigen. Probeer het later opnieuw.</span>
           <span data-notice="preview" hidden data-en="Subscriptions are only saved on the website.">In dit voorbeeld worden inschrijvingen niet opgeslagen.</span>
@@ -617,7 +610,7 @@
         <p data-en="Your details stay in this browser and are cleared when you submit or close the form.">Je gegevens blijven in deze browser. Zodra je het formulier verstuurt of sluit, wissen we de ingevulde gegevens.</p>
         <div data-newsletter-privacy>
           <h3 data-en="Newsletter">Nieuwsbrief</h3>
-          <p data-en="When you subscribe, we store your first name, email address, language and signup date in Supabase for our newsletter. We share your contact details with our mailing provider to send it. You can call us to unsubscribe or have your details removed.">Als je je inschrijft, bewaren we je voornaam, e-mailadres, taal en inschrijfdatum in Supabase voor onze nieuwsbrief. Voor de verzending delen we je contactgegevens met onze nieuwsbriefdienst. Je kunt ons bellen om je af te melden of je gegevens te laten verwijderen.</p>
+          <p data-en="When you subscribe, we store your email address, language and signup date in Supabase for our newsletter. We share your contact details with our mailing provider to send it. You can call us to unsubscribe or have your details removed.">Als je je inschrijft, bewaren we je e-mailadres, taal en inschrijfdatum in Supabase voor onze nieuwsbrief. Voor de verzending delen we je contactgegevens met onze nieuwsbriefdienst. Je kunt ons bellen om je af te melden of je gegevens te laten verwijderen.</p>
         </div>
         <h3 data-en="Employee privacy">Privacy van medewerkers</h3>
         <p data-en="Please leave employee names and medical information out of any initial enquiry.">Deel bij een eerste contact geen namen of medische gegevens van medewerkers.</p>

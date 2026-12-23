@@ -15,7 +15,7 @@ order by tablename;
 
 ## Wat staat er al?
 
-- 23 migraties in `migrations/`. De versies, bestandsnamen en SHA-256-controlesommen komen overeen met de geregistreerde migraties. Bij een nieuwe omgeving moeten ze in numerieke volgorde worden toegepast.
+- 24 migraties in `migrations/`. De versies, bestandsnamen en SHA-256-controlesommen komen overeen met de geregistreerde migraties. Bij een nieuwe omgeving moeten ze in numerieke volgorde worden toegepast.
 - 30 tabellen met 62 vreemde sleutels. De taalcodes `nl` en `en` zijn voorbereid. Het ene handmatig aangemaakte beheerdersaccount is gekoppeld. Na de proefimport is de eerste publicatie vastgelegd met 91 onderdelen, 16 routes, zes artikelen, 38 CTA-plaatsingen, vijf pakketten en negen verwijzingen naar afbeeldingen.
 - Het model ondersteunt één actieve beheerder met alle rechten. De migratie voor één beheerder vervangt de oorspronkelijke opzet met meerdere rollen. Er is geen uitnodigingsfunctie. Een tweede actieve beheerder wordt geweigerd. De technische aanduiding voor het account is `owner`.
 - Alle tabellen hebben Row Level Security. `anon` en `authenticated` hebben geen directe schema- of tabeltoegang in `cms`. De drie technische databaserollen kunnen niet zelf inloggen. De aanmeldroute gebruikt een afzonderlijke toegangscontrole. De functies voor bewerken en vastleggen van media controleren de actieve Supabase-sessie en de gekoppelde eigenaar.
@@ -25,7 +25,7 @@ order by tablename;
 
 De tabel `cms.newsletter_subscribers` staat los van de inhoud, versies en back-ups in het beheer. Alleen de gekoppelde beheerder met een actieve sessie kan de lijst ophalen en uitschrijven via de opdrachten `newsletter` en `newsletter_remove` van `vp_cms`. Het dashboard laadt de gegevens pas bij het openen van Nieuwsbrief. Het haalt maximaal 30 inschrijvingen per pagina en 500 per exportverzoek op.
 
-De website stuurt voornaam, e-mailadres en taal naar `POST /api/newsletter`. De database bewaart ook het moment van inschrijving en de versie van het formulier. De openbare inschrijffunctie geeft alleen terug of een nieuw adres is toegevoegd. Het unieke adres wordt bij een conflict nooit overschreven. De melding bij een dubbel adres maakt het wel mogelijk om te controleren of een gegeven adres al is ingeschreven. Het lokveld en de tijdelijke aanvraaglimiet per serverinstantie gelden uitsluitend voor de webroute.
+De website stuurt e-mailadres en taal naar `POST /api/newsletter`. De database bewaart ook het moment van inschrijving en de versie van het formulier. De openbare inschrijffunctie geeft alleen terug of een nieuw adres is toegevoegd. Het unieke adres wordt bij een conflict nooit overschreven. De melding bij een dubbel adres maakt het wel mogelijk om te controleren of een gegeven adres al is ingeschreven. Het lokveld en de tijdelijke aanvraaglimiet per serverinstantie gelden uitsluitend voor de webroute.
 
 De rechten en de dubbele inschrijving zijn te testen met `tests/newsletter_rollback.sql`. Het script draait de transactie terug.
 
@@ -87,7 +87,7 @@ De eerste publieke basis staat sinds 22 december 2026 in de database. De standaa
 
 | Functie | Toegang en taak |
 |---|---|
-| `public.vp_newsletter_signup(address,given_name,locale)` | Slaat één aanmelding op en retourneert een boolean. |
+| `public.vp_newsletter_signup(address,locale)` | Slaat één aanmelding op en retourneert een boolean. |
 | `public.vp_admin_session()` | Controleert de gekoppelde beheerder en de actieve Auth-sessie. |
 | `public.vp_cms(command,payload)` | Leest of bewerkt de werkruimte na controle. Alle wijzigingen in een opslagactie vormen één transactie. Een verouderde versie wordt geweigerd. |
 | `public.vp_register_image(asset,w,h,stock)` | Verifieert dat de afbeelding in de privéopslag staat voordat de verwijzing wordt vastgelegd. |

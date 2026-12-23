@@ -54,7 +54,7 @@ const languages = [...languageMenu.querySelectorAll('button')];
 const mobileLanguages = document.querySelectorAll('.mobile-languages button');
 const defaultLanguage = settings.language || 'nl';
 const translations = [];
-for (const [source, attribute] of [['data-en', null], ['data-en-label', 'aria-label'], ['data-en-alt', 'alt'], ['data-en-content', 'content']]) {
+for (const [source, attribute] of [['data-en', null], ['data-en-label', 'aria-label'], ['data-en-placeholder', 'placeholder'], ['data-en-alt', 'alt'], ['data-en-content', 'content']]) {
   for (const element of document.querySelectorAll('[' + source + ']')) {
     const nl = attribute ? element.getAttribute(attribute) : element.textContent;
     translations.push({element, attribute, nl, en: element.getAttribute(source)});

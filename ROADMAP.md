@@ -6,7 +6,7 @@ Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHE
 
 ## Nieuwsbrief
 
-- [x] Nederlandstalig en Engelstalig inschrijfformulier met verplichte voornaam en e-mailadres boven de footer.
+- [x] Nederlandstalig en Engelstalig inschrijfformulier met alleen een e-mailadres boven de footer.
 - [x] Afzonderlijke Supabase-tabel met unieke e-mailadressen. Dubbele inschrijvingen en toegangsrechten gecontroleerd in een teruggedraaide transactie.
 - [x] Beheerlijst met zoekfunctie, taalfilter, paginering en uitschrijven. De browserproef gebruikte fictieve contacten.
 - [x] CSV-export met kolommen voor Mailchimp, Brevo en algemene import. Export over meerdere pagina’s lokaal gecontroleerd.

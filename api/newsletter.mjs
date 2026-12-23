@@ -1,5 +1,5 @@
 import {project,apikey} from './admin.mjs';
-import {newsletterFields} from '../src/newsletter.js';
+import {newsletterEmail} from '../src/newsletter.js';
 
 const maxBytes=2048;
 async function body(req) {
@@ -47,12 +47,12 @@ export function newsletterApi(transport=fetch) {
     if(limited(req)) return send(429,'limited');
     const input=await body(req).catch(()=>null);
     if(!input || input.website || !['nl','en'].includes(input.language)) return send(400,'invalid');
-    const {firstName,email,errors}=newsletterFields(input.firstName,input.email);
-    if(errors.length) return send(400,'invalid');
+    const email=newsletterEmail(input.email);
+    if(!email) return send(400,'invalid');
     try {
       const result=await transport(project+'/rest/v1/rpc/vp_newsletter_signup',{
         method:'POST',headers:{apikey,'content-type':'application/json'},
-        body:JSON.stringify({address:email,given_name:firstName,locale:input.language}),
+        body:JSON.stringify({address:email,locale:input.language}),
         redirect:'error',signal:AbortSignal.timeout(9000)
       });
       if(result.status===429) return send(429,'limited');

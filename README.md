@@ -14,17 +14,17 @@ De functie `sendRequest` simuleert een geslaagde verzending. Er gaat geen e-mail
 
 ## Nieuwsbrief
 
-Op de gewone website staat het inschrijfformulier boven de footer. Voornaam en e-mailadres zijn verplicht. In de editorpreview worden geen inschrijvingen opgeslagen. De draaiende website gebruikt ook lokaal de gekoppelde Supabase-database.
+Op de gewone website staat het inschrijfformulier boven de footer. Alleen het e-mailadres is nodig. In de editorpreview worden geen inschrijvingen opgeslagen. De draaiende website gebruikt ook lokaal de gekoppelde Supabase-database.
 
-Open **Website → Nieuwsbrief** in het beheer. Zoek op naam of e-mailadres, filter op taal en kies **CSV exporteren**. Zonder filters krijg je alle inschrijvingen. Een export bevat alle pagina’s van de selectie en gebruikt UTF-8 met komma’s als scheidingsteken.
+Open **Website → Nieuwsbrief** in het beheer. Zoek op e-mailadres, filter op taal en kies **CSV exporteren**. Zonder filters krijg je alle inschrijvingen. Een export bevat alle pagina’s van de selectie en gebruikt UTF-8 met komma’s als scheidingsteken.
 
 | Keuze | Kolommen |
 |---|---|
-| Mailchimp | `Email Address`, `First Name` |
-| Brevo | `EMAIL`, `FIRSTNAME` |
-| Algemene CSV | `email`, `first_name`, `language`, `subscribed_at` |
+| Mailchimp | `Email Address` |
+| Brevo | `EMAIL` |
+| Algemene CSV | `email`, `language`, `subscribed_at` |
 
-Controleer bij import de veldkoppeling voor e-mailadres en voornaam. De website verstuurt geen nieuwsbrieven of bevestigingsmails. Verwerk afmeldingen in beide lijsten. Uitschrijven in het dashboard verwijdert het adres uit Supabase en toekomstige exports. Bewaar afmeldingen in de verzenddienst bij volgende imports.
+Controleer bij import de veldkoppeling voor e-mailadres. De website verstuurt geen nieuwsbrieven of bevestigingsmails. Verwerk afmeldingen in beide lijsten. Uitschrijven in het dashboard verwijdert het adres uit Supabase en toekomstige exports. Bewaar afmeldingen in de verzenddienst bij volgende imports.
 
 ## De site bekijken
 

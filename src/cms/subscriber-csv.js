@@ -1,7 +1,7 @@
 export const formats={
-  mailchimp:{label:'Mailchimp',columns:['Email Address','First Name']},
-  brevo:{label:'Brevo',columns:['EMAIL','FIRSTNAME']},
-  general:{label:'Algemene CSV',columns:['email','first_name','language','subscribed_at']}
+  mailchimp:{label:'Mailchimp',columns:['Email Address']},
+  brevo:{label:'Brevo',columns:['EMAIL']},
+  general:{label:'Algemene CSV',columns:['email','language','subscribed_at']}
 };
 
 function cell(value) {
@@ -20,10 +20,10 @@ export async function subscriberCsv(load,filters,format,expected) {
     if(!before && total!==expected) break;
     for(const row of rows) {
       if(!Number.isSafeInteger(row.id) || row.id<1 || (before!==null && row.id>=before) ||
-        !row.email || !row.first_name || !['nl','en'].includes(row.language) || !row.subscribed_at)
+        !row.email || !['nl','en'].includes(row.language) || !row.subscribed_at)
         throw Error('Onvolledige inschrijving ontvangen. Vernieuw de lijst.');
       before=row.id;
-      const fields=[row.email,row.first_name,row.language,row.subscribed_at];
+      const fields=[row.email,row.language,row.subscribed_at];
       lines.push(fields.slice(0,columns.length).map(cell).join(','));
     }
     if(!more && lines.length===expected+1) return lines.join('\r\n')+'\r\n';

@@ -12,12 +12,12 @@ set local role anon;
 do $$
 declare address text:=gen_random_uuid()::text||'@example.invalid';
 begin
-  if public.vp_newsletter_signup(' '||upper(address)||' ',' Zoë ','nl') is not true or
-     public.vp_newsletter_signup(address,'Tom','en') is not false
+  if public.vp_newsletter_signup(' '||upper(address)||' ','nl') is not true or
+     public.vp_newsletter_signup(address,'en') is not false
   then raise exception 'duplicate check failed'; end if;
   begin
-    perform public.vp_newsletter_signup(address,'   ','nl');
-    raise exception 'empty first name accepted';
+    perform public.vp_newsletter_signup('   ','nl');
+    raise exception 'empty email accepted';
   exception when invalid_parameter_value then
     if sqlerrm<>'newsletter.invalid' then raise; end if;
   end;
