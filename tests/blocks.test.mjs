@@ -1,6 +1,42 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {gapAt,insertAt,moveBlock} from '../src/cms/blocks.js';
+import {createBlockLanguages,gapAt,insertAt,moveBlock} from '../src/cms/blocks.js';
+
+test('De taal hoort bij het blok en verandert de inhoud of andere blokken niet',()=>{
+  const languages=createBlockLanguages();
+  const first={type:'p',text:['Voorbeeld','Example']};
+  const second={type:'cta',ctaId:'gedeeld'};
+  const before=structuredClone(first);
+  const blocks=[first,second];
+  languages.set(first,1);
+  assert.equal(languages.get(second,0),0);
+  moveBlock(blocks,0,2);
+  insertAt(blocks,{type:'p',text:['','']},0);
+  assert.equal(languages.get(blocks[2],0),1);
+  assert.equal(languages.get(blocks[1],0),0);
+  assert.deepEqual(blocks[2],before);
+  languages.clear();
+  assert.equal(languages.get(first,0),0);
+  assert.equal(languages.get(second,1),1);
+});
+
+test('Taalkeuzes blijven bij het opslaan behouden en gaan niet mee naar een ander artikel',()=>{
+  const languages=createBlockLanguages();
+  const doc={id:'een',body:[{blockId:'a'},{type:'h2'}],contact:{ctaId:'contact'}};
+  languages.set(doc.body[0],0);
+  languages.set(doc.body[1],1);
+  languages.set(doc.contact,1);
+  const saved=structuredClone(doc);
+  saved.body[1].blockId='nieuw';
+  languages.transfer(doc,saved);
+  assert.equal(languages.get(saved.body[0],1),0);
+  assert.equal(languages.get(saved.body[1],0),1);
+  assert.equal(languages.get(saved.contact,0),1);
+  const other={...structuredClone(saved),id:'twee'};
+  languages.transfer(saved,other);
+  assert.equal(languages.get(other.body[1],0),0);
+  assert.equal(languages.get(other.contact,0),0);
+});
 
 test('Blokken invoegen op de eerste, tussenliggende en laatste plek',()=>{
   const body=[];

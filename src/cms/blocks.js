@@ -1,3 +1,22 @@
+// Keep editor choices outside the document, including blocks without a database ID.
+export function createBlockLanguages() {
+  let choices=new WeakMap();
+  return {
+    get:(block,fallback)=>choices.get(block)??fallback,
+    set:(block,language)=>choices.set(block,language),
+    clear(){choices=new WeakMap();},
+    // A clone or a freshly saved document has new objects in the submitted order.
+    transfer(from,to) {
+      if(!from || !to || from===to || from.id!==to.id || from.body.length!==to.body.length) return;
+      function copy(a,b) {
+        if(choices.has(a) && b && (!a.blockId || a.blockId===b.blockId)) choices.set(b,choices.get(a));
+      }
+      from.body.forEach((block,i)=>copy(block,to.body[i]));
+      copy(from.contact,to.contact);
+    }
+  };
+}
+
 // An insertion point is a gap in the original sequence, including both ends.
 export function insertAt(list,item,index=list.length) {
   if (!Number.isInteger(index)||index<0||index>list.length) throw Error('Deze plek bestaat niet meer.');

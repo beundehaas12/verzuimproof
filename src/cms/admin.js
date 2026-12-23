@@ -1,12 +1,12 @@
 import {previewAuth} from './preview-auth.js';
-import {enableBlockDrag,insertAt,moveBlock} from './blocks.js';
+import {createBlockLanguages,enableBlockDrag,insertAt,moveBlock} from './blocks.js';
 import {assets,groups,initial,fullTitle,slugify,uid,createDocument,duplicateDocument,publicationGaps,validate,serviceTypes} from './content.js';
 import {itemWork,itemPlan,retainEdits} from './item-save.js';
 import {assemble,changesFor,cmsError,normalizeLegacy} from './workspace.js';
 import {imageData} from './media.js';
 import {read,imageUrl,rememberImage,clearImages} from './repository.js';
 import {icon} from './icons.js';
-import {esc,logo,src,btn,tool,link,panel,hint,pill,cols,date,get,set} from './fields.js';
+import {esc,logo,src,btn,tool,link,panel,hint,pill,cols,date,get,set,languageSwitch} from './fields.js';
 import {editors} from './editors.js';
 import {placements,usage,routeFor,withLibrary,resolveCtas,slotFor,connect,ctaError,templateCta} from './ctas.js';
 import {ctaRows,ctaForm,previewCard,usesList} from './cta-ui.js';
@@ -67,7 +67,9 @@ function activeChanges(previous=live?.work||base,data=workingContent()) {
   return result;
 }
 const searchBox=`<label class="search">${icon('search',17)}<input type="search" placeholder="Zoeken…" aria-label="Zoeken"></label>`;
-const editLanguage=()=>`<div class="langs" role="group" aria-label="Taal van de inhoud">${['NL','EN'].map((l,i)=>`<button data-cmd="lang:${i}" aria-pressed="${i===lang}">${l}</button>`).join('')}</div>`;
+const editLanguage=()=>languageSwitch('lang',lang,'Taal van de inhoud');
+const blockLanguages=createBlockLanguages();
+const blockLanguage=block=>blockLanguages.get(block,lang);
 const upload=`<label class="button primary">${icon('publish',17)}Afbeelding uploaden<input class="sr" type="file" accept="image/webp,image/png,image/jpeg" id="upload"></label>`;
 const newDoc=kind=>btn('new:'+kind,kind==='article'?'Nieuw artikel':'Nieuwe pagina','plus','primary');
 const publicLink=`<a href="/" class="button plain" target="_blank" rel="noopener" title="Bekijk website">Website ${icon('go',16)}</a>`;
@@ -261,6 +263,7 @@ async function saveItem(route=editorRoute(),action='save',{local=data,due=null,g
     const remaining=new Map(edited);
     await applySnapshot(result);
     dirty=retainEdits(data,submitted,local);
+    blockLanguages.transfer(local.docs.find(d=>d.id===selected()),data.docs[docIndex()]);
     if(dirty) for(const [field,owner] of remaining) if(owner!==route) edited.set(field,owner);
     if(copyKey) {
       lang=0;
@@ -463,7 +466,7 @@ function publication() {
 }
 function content() {
   const section=current(), id=selected();
-  const ui=editors(data,lang);
+  const ui=editors(data,lang,blockLanguage);
   const header=(name,desc='',extra='')=>heading(name,desc,extra+editLanguage());
   if (section==='overzicht') return overview();
   if (section==='publicatie') return publication();
@@ -625,23 +628,25 @@ function openGap(gaps,index) {
   const gap=gaps[index];
   const prefix='docs.'+docIndex()+'.';
   $('#modal')?.close();
-  lang=gap.lang;
+  const block=gap.field.match(/^body\.(\d+)\.text\./);
+  if(block) blockLanguages.set(data.docs[docIndex()].body[block[1]],gap.lang);
+  else lang=gap.lang;
+  const language=gap.lang;
   render();
   const field=$('[data-field="'+prefix+gap.field+'"]');
   const label=field.closest('.field');
   const group=document.createElement('div');
   group.className='gap-editor';
+  group.dataset.language=language;
   label.replaceWith(group);
   group.append(label);
   const remaining=gaps.filter(g=>g!==gap&&!get(data,prefix+g.field).trim());
-  const reference=gap.source?'<p lang="'+(lang?'nl':'en')+'"><b>'+languageNames[1-lang]+'</b> '+esc(gap.source)+'</p>':'';
+  const reference=gap.source?'<p lang="'+(language?'nl':'en')+'"><b>'+languageNames[1-language]+'</b> '+esc(gap.source)+'</p>':'';
   label.insertAdjacentHTML('beforebegin',`<div class="gap-help" id="translation-help">
-    <strong>${gap.label} · ${languageNames[lang]} invullen</strong>${reference}</div>`);
-  field.setAttribute('aria-describedby','translation-help');
-  field.setAttribute('aria-label',gap.label+' · '+languageNames[lang]);
-  field.lang=lang?'en':'nl';
-  field.setAttribute('aria-invalid','true');
-  field.addEventListener('input',()=>field.setAttribute('aria-invalid',String(!field.value.trim())));
+    <strong>${gap.label} · ${languageNames[language]} invullen</strong>${reference}</div>`);
+  field.setAttribute('aria-label',gap.label+' · '+languageNames[language]);
+  field.lang=language?'en':'nl';
+  describeGap(field);
   if(remaining.length) {
     const next=document.createElement('button');
     next.type='button';
@@ -652,6 +657,12 @@ function openGap(gaps,index) {
   }
   field.focus({preventScroll:true});
   field.scrollIntoView({block:'center'});
+}
+function describeGap(field) {
+  field.setAttribute('aria-describedby','translation-help');
+  const validate=()=>field.setAttribute('aria-invalid',String(!field.value.trim()));
+  validate();
+  field.addEventListener('input',validate);
 }
 function correction(path,message,selector) {
   if(path!==editorRoute()) return dialog('Controleer de inhoud',hint(message)+link(path,'Open de editor','arrow','primary'));
@@ -753,6 +764,36 @@ function toggleInsert(button) {
   menu.hidden=false;
   menu.scrollIntoView({block:'nearest'});
 }
+function switchBlockLanguage(index,language) {
+  const final=index==='contact';
+  const path='docs.'+docIndex()+'.'+(final?'contact':'body.'+index);
+  const block=get(data,path);
+  if(blockLanguage(block)===language) return;
+  const root=$(final?'#part-final':'#block-'+index);
+  const control=root.querySelector('.langs');
+  const top=control.getBoundingClientRect().top;
+  blockLanguages.set(block,language);
+  for(const [i,button] of [...control.querySelectorAll('button')].entries())
+    button.setAttribute('aria-pressed',String(i===language));
+  // Only replace the edited field or CTA. The surrounding document stays put.
+  const editor=root.querySelector('.field,.cta-slot');
+  editor.outerHTML=editors(data,lang,blockLanguage).blockField(path,block);
+  const input=root.querySelector('[data-field]');
+  const guide=root.querySelector('.gap-editor');
+  if(guide) {
+    const help=guide.querySelector('.gap-help');
+    help.hidden=Number(guide.dataset.language)!==language;
+    if(!help.hidden) {
+      describeGap(input);
+      const source=help.querySelector('p');
+      if(source) source.lastChild.textContent=' '+block.text[1-language];
+    }
+  }
+  if(input && pending()) input.disabled=true;
+  else if(block.text) input.focus({preventScroll:true});
+  const shift=control.getBoundingClientRect().top-top;
+  if(shift) window.scrollBy(0,shift);
+}
 function reorder(from,gap) {
   const list=data.docs[docIndex()].body;
   const to=moveBlock(list,from,gap);
@@ -818,7 +859,7 @@ function showCtaForm() {
   dialog(ctaState.editing?'CTA bewerken':'Nieuwe CTA',ctaForm(data,ctaState),true);
   el.scrollTop=top;
 }
-function editCta(path,item,copy=false,position) {
+function editCta(path,item,copy=false,position,language=lang) {
   const editing=!!item&&!copy;
   const slot=placements(data).find(s=>s.path===path);
   const uses=editing?usage(data).get(item.id):[];
@@ -833,7 +874,7 @@ function editCta(path,item,copy=false,position) {
     draft.name+=' (kopie)';
     draft.id=uid();
   }
-  ctaState={draft,path,slot,position,editing,uses,lang:item?lang:0};
+  ctaState={draft,path,slot,position,editing,uses,lang:item?language:0};
   showCtaForm();
   $('#modal').scrollTop=0;
 }
@@ -873,6 +914,7 @@ function submitCta() {
     if(item[field] && !item[field][1].trim()) item[field]=[item[field][0],item[field][0]];
   }
   const local=structuredClone(data);
+  blockLanguages.transfer(data.docs[docIndex()],local.docs[docIndex()]);
   const target=connect(local,path,item,ctaState.position);
   if(editing) local.ctas[local.ctas.findIndex(entry=>entry.id===item.id)]=item;
   else local.ctas.push(item);
@@ -884,9 +926,9 @@ function submitCta() {
       element?.querySelector('button')?.focus({preventScroll:true});
     });
 }
-function ctaCommand(cmd,arg,position) {
-  if (cmd==='cta-choose') return chooseCta(arg,position);
-  if (cmd==='cta-new') return editCta(arg,null,false,position);
+function ctaCommand(cmd,arg,option) {
+  if (cmd==='cta-choose') return chooseCta(arg,option);
+  if (cmd==='cta-new') return editCta(arg,null,false,option);
   if (cmd==='cta-clear') return finishCta('Losgekoppeld. De CTA blijft in de bibliotheek.',connect(data,arg,null));
   if (cmd==='cta-filter') {
     if ($('#modal').open) {
@@ -906,7 +948,7 @@ function ctaCommand(cmd,arg,position) {
   const item=data.ctas.find(c=>c.id===arg);
   if (!item) throw Error('De CTA is niet meer beschikbaar.');
   if (cmd==='cta-pick') return finishCta('CTA gekoppeld',connect(data,ctaState.path,item,ctaState.position));
-  if (cmd==='cta-edit'||cmd==='cta-copy') return editCta('',item,cmd==='cta-copy');
+  if (cmd==='cta-edit'||cmd==='cta-copy') return editCta('',item,cmd==='cta-copy',undefined,option);
   const uses=usage(data).get(item.id);
   if (cmd==='cta-uses') return dialog(item.name,usesList(uses)+btn('cta-edit:'+item.id,'CTA bewerken','edit','soft'));
   if (uses.length) return dialog('Deze CTA is nog gekoppeld',
@@ -927,7 +969,7 @@ function updateCta(el,value) {
 function execute(command) {
   if(busy) return;
   const [cmd,arg,num,position]=command.split(':');
-  if(pending() && !['menu','lang','preview','cancel-job','unschedule','close','leave','logout','refresh','export','filter','scroll'].includes(cmd))
+  if(pending() && !['menu','lang','block-lang','preview','cancel-job','unschedule','close','leave','logout','refresh','export','filter','scroll'].includes(cmd))
     return dialog('Publicatie ingepland',hint('Annuleer eerst de planning om deze versie te bewerken.')+link('publicatie','Bekijk planning','arrow','primary'));
   if (cmd.startsWith('cta-')) return ctaCommand(cmd,arg,num===undefined?undefined:Number(num));
   if (cmd==='menu') {
@@ -954,7 +996,8 @@ function execute(command) {
     document.body.replaceChildren(); return;
   }
   if (cmd==='close') {ctaState=null;picker=''; $('#modal').close(); return;}
-  if (cmd==='lang') {lang=Number(arg);render();return;}
+  if (cmd==='lang') {lang=Number(arg);blockLanguages.clear();render();return;}
+  if (cmd==='block-lang') return switchBlockLanguage(arg,Number(num));
   if(cmd==='list-prev'||cmd==='list-next') {listPage=Math.max(1,listPage+(cmd==='list-next'?1:-1));searchRows();$('.search input')?.focus();return;}
   if (cmd==='filter') {listPage=1;filter=arg;render();return;}
   if (cmd==='preview') return preview();
@@ -1105,6 +1148,7 @@ function execute(command) {
     if (cmd==='removeNow') list.splice(i,1);
     else if (cmd==='copy') {
       const clone=structuredClone(list[i]);
+      if(arg.endsWith('.body')) blockLanguages.set(clone,blockLanguage(list[i]));
       if(clone.blockId) delete clone.blockId;
       if(arg==='faq') clone.id=uid();
       list.splice(i+1,0,clone);

@@ -19,13 +19,13 @@ export function previewCard(item,lang) {
   return `<div class="cta-sample ${box?'box':''}">
     ${box?`<h3>${local(item.question,'Titel van het blok')}</h3><p>${local(item.explanation,'')}</p>`:''}
     <div><span>${local(item.label,'Knoptekst')}${box?'':icon('arrow',16)}</span>
-    ${box&&item.phone?`<b>${icon('phone',15)}Bellen</b>`:''}</div>
+    ${box&&item.phone?`<b>${icon('phone',15)}${lang?'Call':'Bellen'}</b>`:''}</div>
   </div>`;
 }
 
 export function slotEditor(data,lang) {
   const {toggle}=fields(data,lang),index=usage(data),names=destinationNames(data);
-  return path=>{
+  return (path,language=lang)=>{
     const ref=get(data,path);
     const item=data.ctas.find(entry=>entry.id===ref.ctaId);
     const choose=btn('cta-choose:'+path,item?'Vervangen':'CTA kiezen','book','soft');
@@ -34,8 +34,8 @@ export function slotEditor(data,lang) {
     return `<div class="cta-slot" data-slot="${path}">
       <div class="cta-meta"><div><b>${esc(item.name)}</b><small>${esc(destination(item,names))}</small></div>
         ${btn('cta-uses:'+item.id,count(uses.length),'link','plain')}</div>
-      ${previewCard(item,lang)}
-      <div class="inline">${btn('cta-edit:'+item.id,'Bewerken','edit','soft')}${choose}${newButton(path)}</div>
+      ${previewCard(item,language)}
+      <div class="inline">${btn('cta-edit:'+item.id+':'+language,'Bewerken','edit','soft')}${choose}${newButton(path)}</div>
       <div class="cta-meta">${toggle(path+'.hidden','Hier tonen',true)}
         ${path.endsWith('.contact')?btn('cta-clear:'+path,'Loskoppelen','','plain'):''}</div>
       ${uses.length>1?hint('Bewerk je deze CTA, dan verandert hij op alle gekoppelde plekken.'):''}

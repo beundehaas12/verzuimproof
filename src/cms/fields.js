@@ -11,6 +11,8 @@ export const link=(href,label,symbol='',style='soft')=>`<a href="#${href}" class
 export const panel=(name,body,aside='',style='')=>`<section class="panel ${style}">${name?`<div class="panel-head"><h2>${esc(name)}</h2>${aside}</div>`:''}<div class="panel-body">${body}</div></section>`;
 export const fold=(title,body,opened=false,aside='')=>`<details class="fold" ${opened?'open':''}><summary><span>${esc(title)}</span>${aside}${icon('down',17)}</summary><div class="stack">${body}</div></details>`;
 export const hint=text=>`<p class="hint">${esc(text)}</p>`;
+export const languageSwitch=(command,lang,label)=>`<div class="langs" role="group" aria-label="${esc(label)}">${['NL','EN'].map((code,i)=>
+  `<button type="button" data-cmd="${command}:${i}" aria-pressed="${i===lang}" title="${i?'Engels':'Nederlands'}">${code}</button>`).join('')}</div>`;
 export const pill=(text,quiet=false)=>`<span class="pill ${quiet?'quiet':''}">${esc(text)}</span>`;
 export const row=(...items)=>`<div class="row">${items.join('')}</div>`;
 export const cols=(left,right)=>`<div class="columns"><div class="stack">${left}</div><aside class="stack side">${right}</aside></div>`;

@@ -1,14 +1,16 @@
 import {slotEditor} from './cta-ui.js';
 import {groups,bindings,template,serviceTypes} from './content.js';
-import {fields,esc,btn,tool,link,panel,fold,hint,pill,row,cols,get} from './fields.js';
+import {fields,esc,btn,tool,link,panel,fold,hint,pill,row,cols,get,languageSwitch} from './fields.js';
 import {icon} from './icons.js';
 
 const original=new DOMParser().parseFromString(template,'text/html');
 export const blockTypes={p:['Alinea','text'],h2:['Tussenkop','text'],blockquote:['Citaat','quote'],link:['CTA-knop','link'],cta:['CTA-blok','pointer']};
 export const archiveLabels={name:'Titel van het overzicht',description:'Metabeschrijving',more:'Knop naar overzicht',read:'Knop op artikelkaarten',next:'Volgend artikel',back:'Terug naar startpagina',sources:'Bronvermelding'};
-export function editors(data,lang) {
+export function editors(data,lang,blockLanguage=()=>lang) {
   const {field,bi,toggle,select,tools,points,imageField}=fields(data,lang);
-  const action=slotEditor(data,lang);
+  // Switching a text block shouldn't rebuild the CTA usage index.
+  let slots;
+  const action=(path,language)=>(slots??=slotEditor(data,lang))(path,language);
   const cta=path=>panel('CTA',action(path));
   const controls=(path,i,length)=>`<div class="tools">${tool('up:'+path+':'+i,'Omhoog','up',i===0)}${tool('down:'+path+':'+i,'Omlaag','down',i===length-1)}</div>`;
   function section(id,stacked=false) {
@@ -86,6 +88,13 @@ export function editors(data,lang) {
     }
     return nav+cols(body,side);
   }
+  function blockField(path,block) {
+    const language=blockLanguage(block);
+    if(!block.text) return action(path,language);
+    const [name]=blockTypes[block.type];
+    return field(path+'.text.'+language,name,block.type==='h2'?'text':block.type==='p'?'long':'area',
+      `lang="${language?'en':'nl'}" aria-label="${name} · ${language?'Engels':'Nederlands'}"`);
+  }
   function article(index) {
     const doc=data.docs[index],p='docs.'+index,article=doc.kind==='article';
     const templates=article && doc.body.length===1 && doc.body[0].type==='p' && !doc.body[0].text.some(t=>t.trim()) ?
@@ -109,17 +118,17 @@ export function editors(data,lang) {
     const blocks=doc.body.map((block,i)=>{
       const base=p+'.body.'+i;
       const [name]=blockTypes[block.type];
-      const editor=['link','cta'].includes(block.type)?action(base):
-        bi(base+'.text',name,block.type==='h2'?'text':block.type==='p'?'long':'area');
+      const languages=languageSwitch('block-lang:'+i,blockLanguage(block),'Taal van blok '+(i+1)+' · '+name);
       const grip=`<button type="button" class="block-grip" data-index="${i}" aria-label="Blok ${i+1} verplaatsen" aria-keyshortcuts="ArrowUp ArrowDown" title="Versleep dit blok of gebruik de pijltjestoetsen" ${doc.body.length<2?'disabled':''}>${icon('grip',22)}</button>`;
       return gap(i)+`<section class="block" id="block-${i}"><div class="block-head"><div class="block-label">${grip}<h3>${name}</h3></div>
-        ${tools(p+'.body',i,doc.body.length,true)}</div>${editor}</section>`;
+        ${languages}${tools(p+'.body',i,doc.body.length,true)}</div>${blockField(base,block)}</section>`;
     }).join('');
     const body=`<div class="block-list">${blocks}<div class="block-gap end-gap"></div></div>
       <div class="block-add">${addButtons()}</div>`;
     const refs=doc.sources.map((_,i)=>`<div class="line">${row(field(p+'.sources.'+i+'.0','HTTPS-link','url'),field(p+'.sources.'+i+'.'+(lang+1),'Linktekst'))}${tools(p+'.sources',i,doc.sources.length)}</div>`).join('');
     const sourceEditor=panel('Bronnen',refs+btn('add:'+p+'.sources:source','Bron toevoegen','plus','plain'));
-    const final=panel('Afsluitende CTA',action(p+'.contact'),icon('pointer'));
+    const final=panel('Afsluitende CTA',blockField(p+'.contact',doc.contact),doc.contact.ctaId?
+      languageSwitch('block-lang:contact',blockLanguage(doc.contact),'Taal van de afsluitende CTA'):icon('pointer'));
     const settings=panel('Publicatie',
       field(p+'.slug','Webadres','text','spellcheck="false" placeholder="korte-titel"')+
       (article?field(p+'.date','Artikeldatum','date'):toggle(p+'.footer','Link in voettekst'))+
@@ -152,5 +161,5 @@ export function editors(data,lang) {
         return row(field(p+'.0','Nederlands',size),field(p+'.1','Engels',size));
       }).join(''))).join('')),panel('Content in twee talen',link('kennisbank','Artikelen','book')+link('diensten','Diensten','layers')+link('ctas','CTA’s','pointer')));
   }
-  return {section,homeEditor,archive,faq,serviceEditor,article,contact,languages};
+  return {section,homeEditor,archive,faq,serviceEditor,article,blockField,contact,languages};
 }
