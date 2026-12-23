@@ -79,6 +79,7 @@ export function assemble(snapshot,editing=true,onlyIds) {
   });
   const result={
     sections,order,phone:config.phone_display,email:config.email||'',
+    ...(snapshot.delivery?{recipient:snapshot.delivery.recipient||''}:{}),
     categories:rows('category').map(r=>copy(r,'title')),
     language:site.site_languages.find(l=>l.is_default).locale,single:site.site_languages.length===1,
     topics:Object.fromEntries(rows('topic').sort((a,b)=>a.stable_key.localeCompare(b.stable_key)).map(r=>[short(r.stable_key),copy(r,'title')])),

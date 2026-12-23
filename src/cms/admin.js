@@ -68,7 +68,7 @@ function activeChanges(previous=live?.work||base,data=workingContent()) {
   if(differs(data.services.map(s=>s.id),previous.services.map(s=>s.id))) add('Dienstkaarten','diensten');
   for(const [keys,label,path] of [
     [['faq'],'Veelgestelde vragen','vragen'],[['archive'],'Kennisbankoverzicht','paginas/archive'],
-    [['phone','email'],'Contactgegevens','contact'],[['topics','errors','responses'],'Formulierteksten','contact'],
+    [['phone','email','recipient'],'Contactgegevens','contact'],[['topics','errors','responses'],'Formulierteksten','contact'],
     [['single','language'],'Talen','talen'],[['uploads'],'Media','media']
   ]) if (keys.some(key=>differs(previous[key],data[key]))) add(label,path);
   return result;
@@ -159,7 +159,7 @@ async function verifySession() {
     else login(error.message);
   } finally {checking=false;}
 }
-let snapshot,busy=false;
+let snapshot,busy=false,mailConfigured=false;
 const maintenanceActive=()=>snapshot?.maintenance?.enabled===true;
 const publishedState=()=>maintenanceActive()?'In onderhoud':'Direct online';
 const pending=()=>snapshot?.jobs?.find(job=>job.state==='pending');
@@ -176,7 +176,7 @@ async function request(command,payload={}) {
     const error=Error(cmsError({message:code}));
     throw Object.assign(error,{code,key,language});
   }
-  if(command==='newsletter'||command==='newsletter_remove') return result.workspace;
+  if(['newsletter','newsletter_remove','contact_key'].includes(command)) return result.workspace;
   if(command==='maintenance') {
     const state=result.workspace?.maintenance;
     if(typeof state?.enabled!=='boolean'||!Number.isSafeInteger(state.revision))
@@ -184,6 +184,7 @@ async function request(command,payload={}) {
     return result.workspace;
   }
   if(!result.workspace?.items?.length) throw Error('Het ophalen van de inhoud is mislukt. Probeer het opnieuw.');
+  if(typeof result.mailConfigured==='boolean') mailConfigured=result.mailConfigured;
   const next=result.workspace;
   if(next.compact) {
     let count=0,after=null;
@@ -329,9 +330,10 @@ async function saveItem(route=editorRoute(),action='save',{local=data,due=null,g
       const gaps=publicationGaps(doc,submitted);
       if(gaps.length) return showPublicationGaps(gaps,submitted.single,due?'inplannen':action==='publish'?'publiceren':'opslaan');
     }
-    const {next,changes,ids,draft,hide}=itemPlan(snapshot,submitted,route,action);
+    const {next,changes,ids,draft,hide,delivery}=itemPlan(snapshot,submitted,route,action);
+    if(delivery && !delivery.recipient?.trim()) return toast('Vul de ontvanger van de contactaanvragen in.',true);
     if(!check(undefined,next)) return;
-    if(!changes.length && !ids.length && !hide.length) {
+    if(!changes.length && !ids.length && !hide.length && !delivery) {
       $('#modal')?.close();
       if(!activeChanges(assemble(snapshot),data).length) dirty=false;
       if($('.save-state')) $('.save-state').textContent=draft?'Privé':publishedState();
@@ -339,7 +341,9 @@ async function saveItem(route=editorRoute(),action='save',{local=data,due=null,g
     }
     if(copyKey && (!draft || ids.length)) throw Error('De kopie kan alleen als concept worden opgeslagen.');
     toast(copyKey?'Kopie als concept opslaan…':'Opslaan…');
-    const result=await request('commit',{version:snapshot.version,base:snapshot.base,request:crypto.randomUUID(),changes,ids,hide,due});
+    const result=await request('commit',{version:snapshot.version,base:snapshot.base,request:crypto.randomUUID(),changes,ids,hide,due,delivery});
+    if(delivery && result.delivery?.recipient!==delivery.recipient.trim().toLowerCase())
+      throw Error('De ontvanger is niet bevestigd. Ververs de pagina en controleer het adres.');
     if(!loggedIn) return;
     if(copyKey && !result.items.some(row=>row.key===copyKey && row.draft && row.intent==='keep' && !row.live))
       throw Error('De kopie is niet bevestigd. Controleer het overzicht voordat je opnieuw dupliceert.');
@@ -353,7 +357,7 @@ async function saveItem(route=editorRoute(),action='save',{local=data,due=null,g
       history.pushState(null,'','#'+route);
     } else if(goTo) history.replaceState(null,'','#'+goTo);
     render(Boolean(copyKey||goTo));
-    toast(message || (due?'Publicatie ingepland':draft?'Concept opgeslagen · Alleen zichtbaar in beheer':
+    toast(message || (delivery && !changes.length?'Ontvanger opgeslagen · Alleen zichtbaar in beheer':due?'Publicatie ingepland':draft?'Concept opgeslagen · Alleen zichtbaar in beheer':
       action==='offline'?'Offline gehaald en bewaard als concept':maintenanceActive()?'Opgeslagen · Website in onderhoud':action==='publish'?'Gepubliceerd':'Opgeslagen · Direct online'));
     return true;
   } catch(error) {
@@ -637,7 +641,8 @@ function content() {
       data.docs[i].status==='draft'?'Dit concept is privé.'+(data.single?'':' Nederlands en Engels gaan samen online.'):maintenanceActive()?'De wijzigingen worden zichtbaar zodra je onderhoud uitschakelt.':'Na opslaan zien bezoekers je wijzigingen direct.',
       docStatus(data.docs[i]))+ui.article(i);
   }
-  if (section==='contact') return header('Contact','Beheer de belknoppen, onderwerpen en formulierteksten.')+ui.contact();
+  if (section==='contact') return header('Contact','Beheer de ontvanger van alle aanvragen, je telefoonnummer en de formulierteksten.')+
+    ui.contact(live.work.recipient,mailConfigured);
   if (section==='talen') return heading('Talen','Stel de standaardtaal in en controleer de vertalingen.')+ui.languages();
   if (section==='ctas') return header('CTA-bibliotheek','Maak knoppen en blokken die je op meerdere plekken kunt gebruiken.',
     btn('cta-new','Nieuwe CTA','plus','primary'))+ctaRows(data,lang,filter);
@@ -825,7 +830,8 @@ async function exportData(){
   await loadArticles(data.docs.filter(d=>d.compact).map(d=>d.id));
   for(const name of data.uploads) if(!await loadPhoto(name)) throw Error('Een foto ontbreekt in de export. Probeer het opnieuw.');
   const media=Object.fromEntries(data.uploads.map(name=>[name,imageUrl(name,assets)]));
-  const blob=new Blob([JSON.stringify({version:2,content:data,media},null,2)],{type:'application/json'});
+  const {recipient,...content}=data;
+  const blob=new Blob([JSON.stringify({version:2,content,media},null,2)],{type:'application/json'});
   const el=document.createElement('a');
   el.href=URL.createObjectURL(blob); el.download='verzuimproof-inhoud.json';
   el.click(); setTimeout(()=>URL.revokeObjectURL(el.href),5000);
@@ -994,7 +1000,10 @@ function preview() {
     if(event.data?.type!=='ready') return;
     const target=data.docs.find(d=>d.slug===event.data.slug && d.compact);
     if(target) try {await loadArticles([target.id]);} catch(e) {failure(e);return;}
-    if(loggedIn) channel.postMessage({work:data,selected:doc?.id});
+    if(loggedIn) {
+      const {recipient,...work}=data;
+      channel.postMessage({work,selected:doc?.id});
+    }
   };
   setTimeout(()=>channel.close(),30*60*1000);
   const url=new URL('/',location.href);
@@ -1269,9 +1278,41 @@ function updateCta(el,value) {
 }
 
 
+async function copyContactKey() {
+  try {
+    const key=request('contact_key').then(result=>{
+      if(!result?.key || !loggedIn) throw Error();
+      return result.key;
+    });
+    if(window.ClipboardItem && navigator.clipboard?.write) {
+      const text=key.then(value=>new Blob([value],{type:'text/plain'}));
+      await navigator.clipboard.write([new ClipboardItem({'text/plain':text})]);
+    } else {
+      const value=await key;
+      await navigator.clipboard.writeText(value);
+    }
+    toast('Koppelsleutel gekopieerd. Plak deze als VP_CONTACT_KEY in Vercel.');
+  } catch {toast('Kopiëren mislukt. Controleer of je browser toegang tot het klembord toestaat.',true);}
+}
+async function testMail() {
+  const button=$('[data-cmd="test-mail"]'),feedback=$('#test-mail-status');
+  if(!button || button.disabled || !mailConfigured || !live.work.recipient) return;
+  if(data.recipient!==live.work.recipient) return toast('Sla het gewijzigde adres eerst op.',true);
+  button.disabled=true;
+  feedback.textContent='Testmail versturen…';
+  try {
+    const result=await account('test-mail',{expected:live.work.recipient});
+    if(!result.authenticated || !result.sent) throw Error('Log opnieuw in om een testmail te versturen.');
+    feedback.textContent='STRATO heeft de testmail geaccepteerd. Controleer je inbox en spammap.';
+  } catch(error) {
+    feedback.textContent=error.message;
+  } finally {button.disabled=data.recipient!==live.work.recipient;}
+}
 function execute(command) {
   if(busy) return;
   const [cmd,arg,num,position]=command.split(':');
+  if(cmd==='test-mail') return testMail();
+  if(cmd==='contact-key') return copyContactKey();
   if(cmd==='maintenance') return confirmMaintenance();
   if(cmd==='apply-maintenance') return changeMaintenance(Number(arg));
   if(pending() && !['menu','lang','block-lang','preview','cancel-job','unschedule','close','leave','logout','refresh','export','filter','scroll'].includes(cmd))
@@ -1549,6 +1590,11 @@ function update(event) {
   if(!loggedIn||!path) return;
   const value=el.type==='checkbox'?el.checked!==el.hasAttribute('data-invert'):el.value;
   if (el.closest('#cta-form')) return updateCta(el,value);
+  if(path==='recipient' && $('[data-cmd="test-mail"]')) {
+    const changed=value!==live.work.recipient;
+    $('[data-cmd="test-mail"]').disabled=changed;
+    $('#test-mail-status').textContent=changed?'Sla het nieuwe adres op voordat je een testmail stuurt.':'';
+  }
   if(get(data,path)===value)return;
   if (/^docs\.\d+\.date$/.test(path)) data.docs[docIndex()].time='';
   if (/^docs\.\d+\.title\.0$/.test(path)) {

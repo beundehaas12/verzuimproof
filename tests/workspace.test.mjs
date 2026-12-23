@@ -489,3 +489,35 @@ test('Vertalingen, zichtbaarheid en gedeelde contactvelden respecteren de editor
   assert.deepEqual(itemPlan(snapshot,contact,'contact').changes.map(c=>c.data.stable_key).sort(),['menu.main','site.main']);
   assert.equal(itemWork(snapshot,work,'paginas/home',edited).sections.hero.visible,false);
 });
+
+test('De privéontvanger blijft buiten openbare inhoud, revisies en andere bewerkingen',()=>{
+  const snapshot=fixture();
+  snapshot.delivery={recipient:null,revision:1};
+  const work=assemble(snapshot);
+  work.recipient='private@example.org';
+  const plan=itemPlan(snapshot,itemWork(snapshot,work,'contact'),'contact');
+  assert.deepEqual(plan.delivery,{revision:1,recipient:work.recipient});
+  assert.deepEqual(plan.changes,[]);
+  assert.deepEqual(plan.ids,[]);
+  assert.equal(itemPlan(snapshot,itemWork(snapshot,work,'talen'),'talen').delivery,undefined);
+  snapshot.delivery={recipient:work.recipient,revision:2};
+  assert.equal(assemble(snapshot).recipient,work.recipient);
+  assert.equal(assemble(snapshot).email,'');
+  work.email='other@example.org';
+  const change=itemPlan(snapshot,itemWork(snapshot,work,'contact'),'contact');
+  assert.equal(change.delivery,undefined);
+  assert.doesNotMatch(JSON.stringify(change.changes),/private@example/);
+});
+
+test('Contact bewaart het openbare e-mailadres en de publieke voettekst samen, los van andere wijzigingen',()=>{
+  const snapshot=fixture(),work=assemble(snapshot);
+  work.email='info@example.org';
+  work.sections.hero.texts[1][0]='Nog niet opslaan';
+  const plan=itemPlan(snapshot,itemWork(snapshot,work,'contact'),'contact');
+  assert.deepEqual(plan.changes.map(c=>c.data.stable_key).sort(),['menu.footer','site.main']);
+  applyPlan(snapshot,plan);
+  const fresh=assemble(snapshot,false);
+  assert.equal(fresh.email,work.email);
+  assert.notEqual(fresh.sections.hero.texts[1][0],work.sections.hero.texts[1][0]);
+  assert.deepEqual(changesFor(snapshot,fresh),[]);
+});

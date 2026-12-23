@@ -1,4 +1,6 @@
 import {mediaRequest,MediaError} from '../src/cms/media.js';
+import {deliver,mailConfigured} from '../src/server/contact-mail.mjs';
+import {burstLimit} from '../src/server/forms.mjs';
 // Only the project's publishable API key. Privileged credentials are never needed here.
 export const project = 'https://nosdxjvxfibcbcsjchms.supabase.co';
 export const apikey = 'sb_publishable_7bnzzp457iRP24CanvqwLQ_ZxRSwz3i';
@@ -45,7 +47,8 @@ export function sessionCookies(session,local=false) {
 }
 
 // No session cookies or passwords are returned to JavaScript. No public registration URL.
-export function adminApi({transport=fetch,preview=false}={}) {
+export function adminApi({transport=fetch,preview=false,env=process.env,createTransport}={}) {
+  const limitTests=burstLimit(3);
   async function post(path,body,access) {
     const response=await transport(project+path,{
       method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
@@ -110,13 +113,29 @@ export function adminApi({transport=fetch,preview=false}={}) {
         }
         return;
       }
-      if(op==='cms'||op==='media') {
+      if(op==='cms'||op==='media'||op==='test-mail') {
         let session;
         if(!access && refresh) {
           const updated=await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:refresh});
           if(updated.ok) {session=updated.data; access=session.access_token;}
         }
         if(!access) return send(200,locked,null);
+        if(op==='test-mail') {
+          if(!await allowed(access)) return send(200,locked,null);
+          if(limitTests(req)) return send(429,{message:'Wacht een minuut voor de volgende test.'},session);
+          if(!mailConfigured(env)) return send(503,{message:'De mailserver is nog niet ingesteld.'},session);
+          const route=await post('/rest/v1/rpc/vp_contact_route',{topic_key:'algemeen',route_token:env.VP_CONTACT_KEY},access);
+          if(!route.ok || !route.data?.recipient)
+            return send(503,{message:'Controleer de koppelsleutel in Vercel en het opgeslagen e-mailadres.'},session);
+          if(route.data.recipient!==data.expected)
+            return send(409,{message:'Controleer het opgeslagen e-mailadres en ververs de pagina.'},session);
+          try {
+            await deliver(env,route.data,null,createTransport);
+            return send(200,{authenticated:true,sent:true},session);
+          } catch {
+            return send(503,{message:'STRATO heeft de testmail niet bevestigd. Controleer de mailbox en de instellingen in Vercel.'},session);
+          }
+        }
         if(op==='media') {
           if(!await allowed(access)) return send(200,locked,null);
           try {
@@ -132,7 +151,7 @@ export function adminApi({transport=fetch,preview=false}={}) {
         }
         const message=result.data?.message;
         const body=result.ok?{workspace:result.data}:{error:{message:typeof message==='string'&&message.startsWith('cms.')?message.slice(0,180):''}};
-        return send(200,{authenticated:true,...body},session);
+        return send(200,{authenticated:true,mailConfigured:mailConfigured(env),...body},session);
       }
       if(op==='session' && !access && !refresh) return send(200,locked);
       let session;

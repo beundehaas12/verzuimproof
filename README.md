@@ -10,7 +10,16 @@ De Dossier Check biedt een verzuimdossiercheck (€ 249) en een WIA-dossiercheck
 
 Het contactformulier toont bovenaan een vast onderwerp. Bij verzending bevat het formulier het onderwerp (`topic`), de plek van de oorspronkelijke knop (`source`), de naam, het e-mailadres, het telefoonnummer, de contactvoorkeur (`channel`) en een optioneel bericht (`message`). Elk artikel koppelt een eigen contactonderwerp aan de titel van het artikel als herkomst. Ook via een tussenstap in een dienstvenster blijft die titel bewaard.
 
-De functie `sendRequest` simuleert een geslaagde verzending. Er gaat geen e-mail uit en er is geen database aangesloten. De gegevens worden na de bevestiging of bij sluiten gewist. Het formulier toont fouten per veld. Bij een verzendfout blijft de invoer beschikbaar voor een nieuwe poging.
+## Contact via STRATO
+
+Onder **Beheer → Contact** stel je de ontvanger van alle contactaanvragen in. Opslaan wijzigt de bestemming direct, ook tijdens onderhoud. De ontvanger blijft buiten openbare pagina’s, de inhoudsexport en publicatieversies. Het aparte adres onder **Openbare contactgegevens** verschijnt in de footer en is voor iedereen leesbaar. Vul daar alleen een werkend adres in, bijvoorbeeld een apart alias.
+
+1. Sla de ontvanger op. Kies onder **STRATO koppelen** voor **Koppelsleutel kopiëren**.
+2. Open in Vercel het project en ga naar **Settings → Environment Variables**. Gebruik uitsluitend **Production**. Stel `VP_CONTACT_KEY` in als Secret met de gekopieerde sleutel. Deze sleutel geeft de server toegang tot het bezorgadres en het gekozen onderwerp.
+3. Vul voor `VP_SMTP_USER` het volledige aanmeldadres van de verzendende STRATO-mailbox in. Gebruik bij voorkeur een aparte mailbox voor de website. Zet het bijbehorende mailboxwachtwoord als Secret in `VP_SMTP_PASSWORD`. Deel geen wachtwoord of sleutel via Git of chat.
+4. Kies **Redeploy**. Klik in **Beheer → Contact** op **Testmail sturen** en controleer de inbox en spammap. De bevestiging geeft aan dat STRATO de mail heeft geaccepteerd. Controleer de ontvangst ook met een echte formulieraanvraag.
+
+De Vercel-functie `/api/contact` verzendt via TLS naar `smtp.strato.de` op poort 465. De bezoeker staat in Reply-To. Het CMS bewaart geen aanvragen. Bij een verzendfout blijft de invoer staan tot de bezoeker het formulier sluit. Zonder configuratie toont de website de openbare contactmogelijkheden. Lokale en redactionele voorbeelden versturen geen mail.
 
 ## Nieuwsbrief
 
@@ -93,7 +102,7 @@ Op de tweetalige website verschijnt de banner bij het eerste bezoek. Sluiten laa
 - **src/cms/ctas.js** zet bestaande knoppen en contactblokken bij het openen om naar afzonderlijke bibliotheekitems. De JSON-export gebruikt versie 2 met definities in `content.ctas`. Een plaatsing bewaart alleen `ctaId`, `type` en `hidden`. De koppelingen worden bij weergave ingevuld door `resolveCtas`. Bewaar de verwijzingen in de backend en controleer bij verwijderen ook de koppelingen in concepten.
 - De JSON-export heeft velden `version`, `content` en `media`. Vertalingen zijn paren in volgorde Nederlands en Engels. CTA’s verwijzen naar stabiele dienst-, pakket- en document-ID’s. De vaste secties gebruiken de veldvolgorde van de selectors in `bindings`. Geef die velden bij structurele sjabloonwijzigingen vaste sleutels of migreer bestaande waarden.
 - **src/cms/preview.js** en **src/render.js** verzorgen de website en voorbeelden. Het voorbeeld gebruikt een tijdelijk kanaal met het geopende beheertabblad. **src/cms/website.js** laadt uitsluitend een gepubliceerde versie.
-- **api/admin.mjs** verzorgt de online beheersessie en **api/page.mjs** de metadata en paginaroutes. **api/site.mjs** levert de openbare gegevens, foto's en sitemap. Zie [Supabase](supabase/README.md) voor de controles en de resterende stappen. Het contactformulier simuleert nog steeds verzending.
+- **api/admin.mjs** verzorgt de online beheersessie en **api/page.mjs** de metadata en paginaroutes. **api/site.mjs** levert de openbare gegevens, foto's en sitemap. Zie [Supabase](supabase/README.md) voor de controles en de resterende stappen.
 
 ## Op je telefoon via wifi
 
@@ -144,4 +153,4 @@ Kopieer een bestand uit **src/artikelen** en geef het een unieke naam met kleine
 
 Gebruik de projectmap met package.json en vercel.json als hoofdmap. De build maakt dist en de serverfuncties staan in api. De Vercel-build gebruikt `VP_SITE=server`. De serverfunctie haalt gepubliceerde inhoud op uit Supabase. Het basisadres voor de sitemap en canonieke links komt uit `SITE_URL` of het door Vercel ingestelde productiedomein.
 
-Indexering blijft standaard uitgeschakeld. Pas na controle van inhoud, prijzen, contactmail en privacy kan `VP_INDEX=1` worden gezet voor de productieomgeving. De e-mailkoppeling staat op pauze.
+Indexering blijft standaard uitgeschakeld. Pas na controle van inhoud, prijzen, contactmail en privacy kan `VP_INDEX=1` worden gezet voor de productieomgeving.

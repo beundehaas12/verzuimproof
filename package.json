@@ -15,6 +15,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@stacksjs/ts-webp": "0.1.7"
+    "@stacksjs/ts-webp": "0.1.7",
+    "nodemailer": "11.1.0"
   }
 }

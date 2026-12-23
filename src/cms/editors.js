@@ -199,9 +199,22 @@ export function editors(data,lang,blockLanguage=()=>lang) {
     return shortcuts+cols(part('intro',intro)+templates+part('blocks',panel('Inhoud',body,pill(doc.body.length===1?'1 blok':doc.body.length+' blokken',true),'blocks'))+
       part('sources',sourceEditor)+part('final',final),part('settings',settings)+media+manage);
   }
-  function contact() {
-    return cols(panel('Contactgegevens',row(field('phone','Telefoonnummer','tel'),field('email','E-mailadres (optioneel)','email'))+
-      hint('Het telefoonnummer geldt voor alle belknoppen. Een ingevuld e-mailadres verschijnt in de voettekst.'))+
+  function contact(recipient,configured) {
+    const ready=configured && !!recipient;
+    const status=!recipient?'Geen ontvanger':configured?'Ingesteld':'Verzending uit';
+    const mail=panel('Contactaanvragen',
+      field('recipient','Ontvanger van alle contactformulieren','email','maxlength="254" autocomplete="off" required')+
+      hint('Dit adres blijft privé. Nieuwsbriefinschrijvingen staan apart onder Nieuwsbrief.')+
+      `<div class="mail-route">
+        <div>${icon('mail',20)}<div><small>Opgeslagen ontvanger</small><strong>${esc(recipient||'Nog geen adres')}</strong></div></div>
+        ${ready?btn('test-mail','Testmail sturen','mail','soft',data.recipient===recipient?'':'disabled')+
+          '<p id="test-mail-status" class="hint" role="status"></p>':hint(!recipient?'Vul een adres in en sla het op.':
+          'De mailserver is hier nog niet ingesteld. Bezoekers zien de openbare contactgegevens als alternatief.')}
+      </div>`+fold('STRATO koppelen',hint('Kopieer de koppelsleutel naar VP_CONTACT_KEY in Vercel. Stel daar ook VP_SMTP_USER en VP_SMTP_PASSWORD in voor Production. Bewaar de sleutel en het wachtwoord als geheim. Maak daarna een nieuwe deployment en stuur een testmail.')+
+        btn('contact-key','Koppelsleutel kopiëren','copy','soft')),pill(status,!ready));
+    return cols(mail+panel('Openbare contactgegevens',
+      field('phone','Telefoonnummer','tel')+field('email','E-mailadres in de footer (optioneel)','email','maxlength="254" autocomplete="off"')+
+      hint('Alle bezoekers kunnen dit adres zien. Gebruik bijvoorbeeld een apart alias dat al e-mail ontvangt. Laat het veld leeg om alleen je telefoonnummer te tonen.'))+
       panel('Formulieronderwerpen',hint('Deze teksten gelden voor alle CTA’s met hetzelfde onderwerp. Je kunt ook een nieuw onderwerp aanmaken bij het bewerken van een CTA.')+
         Object.keys(data.topics).sort((a,b)=>data.topics[a][0].localeCompare(data.topics[b][0],'nl'))
           .map(key=>bi('topics.'+key,data.topics[key][0]||key)).join(''))+

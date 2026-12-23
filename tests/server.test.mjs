@@ -329,7 +329,7 @@ test('De vaste keuze boven het scrollgebied koppelt elke tab aan de juiste prijs
   assert.match(html,/class="offer freelance".*?Op aanvraag/s);
   assert.doesNotMatch(html,/op zzp-basis|€\s?(295|495)\b/i);
 });
-test('Contact met vast onderwerp, herkomst, validatie en lokale bevestiging',async()=>{
+test('Contact met vast onderwerp, herkomst, validatie en verzending via de eigen website',async()=>{
   const html=(await request('/')).body.toString();
   const js=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
   const [,form]=html.match(/<form method="dialog" novalidate>(.*?)<\/form>/s);
@@ -358,6 +358,8 @@ test('Contact met vast onderwerp, herkomst, validatie en lokale bevestiging',asy
   assert.doesNotMatch(confirmation,/<button|<h2/);
   assert.doesNotMatch(html+js,/data-plan=|bookingUrl|planner|type="(?:time|date)"/i);
   assert.match(js,/form\.addEventListener\('submit', async \(event\) => \{\s*event\.preventDefault\(\)/);
-  assert.doesNotMatch(js,/fetch\(|sendBeacon\(|XMLHttpRequest|localStorage/);
+  assert.match(js,/settings\.delivery==='send' && !settings\.preview[\s\S]+fetch\('\/api\/contact'/);
+  assert.match(js,/!response\.ok \|\| \(await response\.json\(\)\)\.status!=='sent'/);
+  assert.doesNotMatch(js,/sendBeacon\(|XMLHttpRequest|localStorage|smtp\.strato|VP_SMTP/);
   assert.doesNotMatch(html,/<script[^>]+src="https?:/);
 });

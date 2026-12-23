@@ -14,7 +14,7 @@ Dit ontwerp beschrijft één website per omgeving. Het [overzicht van de databas
 | Contact in de navigatie | Twee afzonderlijk beheerbare plaatsingen voor desktop en mobiel | Beide verwijzen nu naar Algemene vraag. De twee plaatsingen blijven apart te verbergen. |
 | Rollen | Eén beheerder met alle rechten | Geen uitnodigingen, registratie of rollenbeheer in het dashboard. |
 | Kennisbank | Drie meest recente artikelen op de homepage, negen per overzichtspagina | Het overzicht blijft bereikbaar zodra er één artikel is. |
-| Contactaanvragen | Fase 7 blijft geparkeerd voor e-mail | Wel formulierteksten, onderwerpen en contactgegevens van Verzuimproof. Geen bezoeker, bericht, lead, verzendlog of inbox in het CMS. |
+| Contactaanvragen | Verzending via STRATO | De privéontvanger in `cms.contact_delivery` staat los van versiebeheer en het publieke adres in `cms.site_versions`. Alleen het beheer en de verzendfunctie hebben toegang tot de ontvanger. Geen bezoeker, bericht, lead, verzendlog of inbox in het CMS. |
 
 ## 2. Het model in één oogopslag
 

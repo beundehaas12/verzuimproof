@@ -1,9 +1,4 @@
-export function newsletterEmail(address) {
-  const email=typeof address==='string'?address.trim().toLowerCase():'';
-  if(email.length>254 || email.split('@')[0].length>64 || /\.\.|\.@/.test(email) ||
-    !/^[a-z0-9_][a-z0-9_.+%'-]*@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(email)) return null;
-  return email;
-}
+import {emailAddress} from './cms/email.js';
 
 export function startNewsletter(form,preview,onUnsubscribe) {
   if(!form) return;
@@ -54,7 +49,7 @@ export function startNewsletter(form,preview,onUnsubscribe) {
     event.preventDefault();
     if(submit.disabled) return;
     message();
-    const address=newsletterEmail(email.value);
+    const address=emailAddress(email.value);
     invalid(!address);
     if(!address) return email.focus();
     if(preview || location.protocol==='file:') return message('preview');

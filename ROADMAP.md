@@ -1,6 +1,6 @@
 # Verzuimproof · Roadmap
 
-Deze lijst volgt de overstap van de lokale website naar Supabase. Een vinkje betekent dat de stap is uitgevoerd en gecontroleerd. De volgorde hieronder geeft ook de afhankelijkheden aan. Fase 7 staat op pauze en blokkeert de andere fasen niet.
+Deze lijst volgt de overstap van de lokale website naar Supabase. Een vinkje betekent dat de stap is uitgevoerd en gecontroleerd. De volgorde hieronder geeft ook de afhankelijkheden aan.
 
 Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHECKLIST.md) geslaagd.
 
@@ -84,9 +84,13 @@ Op 23 december 2026 zijn alle 58 tests van de [handmatige testchecklist](TESTCHE
 - [x] De lokale website en het dashboard standaard op poort 4174 openen. Ook op een automatisch gekozen poort laden beide dezelfde Supabase-publicatie. De tester bevestigde dat de gewijzigde voettekst na verversen zichtbaar blijft.
 - [x] De taak voor geplande publicaties iedere minuut laten draaien en het eerste geslaagde taakresultaat controleren. De site vraagt de actuele versie op bij het openen.
 
-## 7. Contact per e-mail · gepauzeerd
+## 7. Contact per e-mail · in uitvoering
 
-- [ ] Na hervatting de mailverzending aansluiten met vast onderwerp, herkomst en contactvoorkeur. Geen opslag van inzendingen in het CMS.
+- [x] Een privéontvanger in beheer scheiden van het openbare adres en de nieuwsbrief.
+- [x] Verzending via STRATO bouwen met vast onderwerp, herkomst, contactvoorkeur en antwoordadres. De afhandeling van fouten en de mailinhoud zijn lokaal getest zonder echte e-mail.
+- [ ] Koppelsleutel en STRATO-mailbox in Vercel instellen en opnieuw uitrollen.
+- [ ] Ontvangst van testmail en echte aanvraag controleren, inclusief Beantwoorden.
+- [ ] Een werkend openbaar contactadres controleren voor de site uit onderhoud gaat.
 
 ## 8. Gebruiksgemak
 

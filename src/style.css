@@ -450,7 +450,8 @@ details p{font-size:1rem;margin-top:.3rem;max-width:94%}
 footer{padding-bottom:env(safe-area-inset-bottom, 0px)}
 .foot-inner{padding-block:3.75rem;justify-content:space-between;gap:2rem;flex-wrap:wrap}
 .foot-top{display:none}
-.foot-links{gap:2rem}
+.foot-links{gap:0 2rem;flex-wrap:wrap}
+.foot-links a[href^="mailto:"]{overflow-wrap:anywhere;color:var(--teal);font-weight:600}
 .foot-links>*{display:inline-flex;align-items:center;min-height:44px}
 footer .brand{font-size:1.75rem}
 .foot-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 1.25rem;color:var(--muted);font-size:.89rem}
@@ -728,6 +729,8 @@ dialog p+.btn{margin-top:1.6rem}
 .field-error,.form-error{font-size:.9rem;line-height:1.45;color:#a52a26;font-weight:500}
 .field-error:not(:empty){margin-top:.45rem}
 .form-error{background:#fff3f1;border-radius:.75rem;padding:.85rem 1rem}
+.contact-notice{margin:0;color:var(--text);line-height:1.55}
+.contact-notice a{font-weight:650;color:var(--teal);text-decoration:underline;text-underline-offset:.18em;overflow-wrap:anywhere}
 #contact .btn{width:100%;margin-top:.25rem}
 #contact [aria-busy=true] .btn{cursor:progress;color:white;background:var(--deep)}
 @media(max-width:600px){
@@ -932,6 +935,7 @@ dialog p+.btn{margin-top:1.6rem}
     grid-template-columns:.9fr 1.1fr;gap:0 1rem;
   }
   .foot-links>*{font-size:.96rem;font-weight:530;letter-spacing:-.012em;line-height:1.4;text-align:left}
+  .foot-links a[href^="mailto:"]{grid-column:1/-1;grid-row:3}
   .foot-meta{grid-column:1/-1;border-top:1px solid var(--border);padding-top:.75rem;font-size:.84rem;column-gap:.6rem}
 }
 @media(max-width:600px){

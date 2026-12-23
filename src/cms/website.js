@@ -81,5 +81,6 @@ export async function publishedSite(url,config) {
   if(result.library) params.set('pagina','overzicht'+(result.number>1?'-'+result.number:''));
   else if(result.slug) params.set('pagina',result.slug);
   const settings=mount(params,{work,publication:result});
-  return {...settings,translatePath,locale:result.language};
+  const delivery=preview?'preview':config.mail==='enabled'?'send':'off';
+  return {...settings,translatePath,locale:result.language,delivery,email:work.email};
 }

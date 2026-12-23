@@ -363,6 +363,22 @@ const fields = [...form.querySelectorAll('.field input')];
 const channels = [...form.querySelectorAll('[name=channel]')];
 const translate = (nl, en) => document.documentElement.lang === 'en' ? en : nl;
 let pendingRequest;
+const unavailable=settings.delivery==='off';
+if (unavailable) {
+  const notice=document.createElement('p');
+  notice.className='contact-notice';
+  notice.setAttribute('role','status');
+  const message=document.createElement('span');
+  notice.append(message);
+  if(settings.email) {
+    const link=document.createElement('a');
+    link.href='mailto:'+settings.email;
+    link.textContent=settings.email;
+    notice.append(' ',link);
+  }
+  $('.contact-subject',form).after(notice);
+  for(const el of form.querySelectorAll('.field,.contact-details,fieldset,button[type=submit]')) el.hidden=true;
+}
 
 function showConfirmation(sent) {
   form.hidden = sent;
@@ -377,8 +393,16 @@ function showConfirmation(sent) {
 function openContact(topic, source) {
   showConfirmation(false);
   $('#subject').textContent = translate(...topics[topic]);
-  form.elements.topic.value = topics[topic][0];
+  form.elements.topic.value = topic;
   form.elements.source.value = source;
+  if(unavailable) {
+    $('#contact-title span:last-child').textContent=translate(settings.email?'Mail of bel ons':'Bel ons','Get in touch');
+    $('.contact-notice span',form).textContent=settings.email
+      ? translate('Het formulier is tijdelijk niet beschikbaar. Mail ons op','The form is temporarily unavailable. Email us at')
+      : translate('Het formulier is tijdelijk niet beschikbaar. Bel ons gerust.','The form is temporarily unavailable. Please call us.');
+  }
+  const fallback=$('.contact-notice a',form);
+  if(fallback) fallback.href='mailto:'+settings.email+'?subject='+encodeURIComponent(topics[topic][0]+' · '+source);
   openDialog(contact);
 }
 
@@ -389,7 +413,7 @@ function validationMessage(input) {
   }
   if (input.name === 'email') {
     if (!value) return translate(...errors.email);
-    if (input.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    if (input.validity.typeMismatch || !emailAddress(value)) {
       return translate(...errors.invalidEmail);
     }
   }
@@ -448,14 +472,21 @@ function clearContact() {
   form.elements.source.value = '';
 }
 
-// Gesimuleerde verzending. De formuliergegevens blijven in deze browser.
 async function sendRequest(request) {
-  await new Promise(resolve => setTimeout(resolve, 450));
+  // Only a published page with a configured mail server can submit personal data.
+  if(settings.delivery==='send' && !settings.preview) {
+    const response=await fetch('/api/contact',{
+      method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
+      headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(30000),
+      body:JSON.stringify({...Object.fromEntries(request),language:document.documentElement.lang})
+    });
+    if(!response.ok || (await response.json()).status!=='sent') throw Error('contact.unavailable');
+  }
   return request.get('channel');
 }
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (pendingRequest) return;
+  if (pendingRequest || unavailable) return;
   let firstInvalid;
   for (const input of fields) {
     input.value = input.value.trim();
@@ -479,7 +510,8 @@ form.addEventListener('submit', async (event) => {
     const channel = await sendRequest(request);
     if (!contact.open || pendingRequest !== request) return;
     clearContact();
-    $('#sent-message').textContent = translate(...responses[channel]);
+    $('#sent-message').textContent = settings.delivery==='send' && !settings.preview ? translate(...responses[channel]) :
+      translate('Voorbeeld van de bevestiging. Er is geen e-mail verstuurd.','Preview of the confirmation. No email was sent.');
     showConfirmation(true);
     $('.dialog-body', contact).scrollTop = 0;
     $('#sent-title').focus({preventScroll:true});

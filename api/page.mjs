@@ -4,6 +4,7 @@ import {isCanonicalPath,routeForURL,translatePath} from '../src/cms/routes.js';
 import {missingPage,missingHTML} from '../src/cms/missing.js';
 import {maintenancePage} from '../src/cms/maintenance.js';
 import {publicOrigin} from '../src/site-config.mjs';
+import {mailConfigured} from '../src/server/contact-mail.mjs';
 
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const getShell=()=>readFile(new URL('../dist/site-shell.html',import.meta.url),'utf8');
@@ -69,7 +70,7 @@ export function publicHTML(shell,page,env) {
     '<meta property="og:title" content="'+escape(full.title)+'">',
     '<meta property="og:description" content="'+escape(full.description)+'">',
     '<meta name="twitter:card" content="summary_large_image">',
-    '<meta name="vp-site" data-mode="embedded">'
+    '<meta name="vp-site" data-mode="embedded" data-mail="'+(mailConfigured(env)?'enabled':'off')+'">'
   ];
   if(domain) {
     const site=page.items.find(i=>i.key==='site.main').live;

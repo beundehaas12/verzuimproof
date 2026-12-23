@@ -60,6 +60,7 @@ export function itemWork(snapshot,local,route,edited=new Map(),subjectKey) {
   else if(route==='media') take('uploads');
   else if(route==='contact') {
     take('phone','email','errors','responses');
+    if(snapshot.delivery) take('recipient');
     section('contact');
     for(const key of Object.keys(view.topics))
       if(owned('topics.'+key) && local.topics[key]) view.topics[key]=local.topics[key];
@@ -108,7 +109,9 @@ export function itemPlan(snapshot,work,route,action='save') {
       if(!row.live && row.draft && row.intent==='publish' && required.has(row.key)) ids.add(row.id);
   }
   const hide=route==='media'?snapshot.assets.filter(a=>!a.archived && a.path.startsWith('uploads/') && !next.uploads.includes(a.name)).map(a=>a.name):[];
-  return {next,changes,ids:[...ids],draft,hide};
+  const delivery=route==='contact' && snapshot.delivery && next.recipient!==(snapshot.delivery.recipient||'')
+    ? {recipient:next.recipient,revision:snapshot.delivery.revision}:undefined;
+  return {next,changes,ids:[...ids],draft,hide,delivery};
 }
 
 // Reapply only outstanding UI edits to the refreshed server snapshot. Match rows

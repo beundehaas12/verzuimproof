@@ -85,7 +85,12 @@ Een vinkje betekent dat je de test hebt uitgevoerd. Bij een afwijking krijgt het
 - [x] **7.6** Open het contactformulier vanuit verschillende diensten. Vul telefoonnummer, e-mailadres en bericht in, kies een contactvoorkeur en controleer de bevestiging.
 - [x] **7.7** Controleer het vaste onderwerp bij Dossiercheck · Verzuim, Dossiercheck · WIA en Abonnement · Basis in beide talen. Test ontbrekende gegevens, een ongeldig e-mailadres en een ongeldig telefoonnummer.
 
-De bevestiging van het contactformulier is gesimuleerd. De daadwerkelijke e-mailverzending staat op pauze in fase 7 van de roadmap.
+### Contactmail na het koppelen van STRATO
+
+- [ ] **7.8** Controleer in Contact of de opgeslagen ontvanger na verversen klopt en alleen het openbare adres in de footer staat.
+- [ ] **7.9** Klik op Testmail sturen en controleer de ontvangst in de juiste mailbox.
+- [ ] **7.10** Dien op de website vanuit een dienst een aanvraag met eigen testgegevens in. Controleer onderwerp, herkomst, voorkeur en bericht. Klik op Beantwoorden en controleer het antwoordadres zonder te verzenden.
+- [ ] **7.11** Controleer dat een aanvraag vanuit het editorvoorbeeld geen echte mail verstuurt.
 
 ## 8. Gebruiksgemak van het dashboard
 

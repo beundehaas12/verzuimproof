@@ -1,3 +1,4 @@
+import {emailAddress} from './email.js';
 import seed from './seed.js';
 import {topics,responses,errors} from './labels.js';
 
@@ -238,7 +239,8 @@ export function publicationGaps(doc,settings) {
 export function validate(data,previewId) {
   if (data.sections?.cookies?.texts.some(([nl])=>!nl.trim())) return ['paginas/cookies','Vul alle Nederlandse teksten voor de cookiekeuze in.'];
   if (!/^\+?[\d\s().-]+$/.test(data.phone) || !/^\d{7,15}$/.test(data.phone.replace(/\D/g,''))) return ['contact','Controleer het telefoonnummer.'];
-  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return ['contact','Controleer het e-mailadres.'];
+  if (data.email && (!emailAddress(data.email) || data.email!==data.email.trim())) return ['contact','Controleer het openbare e-mailadres.'];
+  if (data.recipient && !emailAddress(data.recipient)) return ['contact','Controleer het e-mailadres voor contactaanvragen.'];
   for(const s of data.services) {
     if (!s.name[0].trim() || s.plans.some(p=>!p.name[0].trim() || !/^\d{1,7}$/.test(p.price))) return ['diensten/'+s.id,'Vul de dienstnaam, pakketnamen en prijzen in hele euro’s in.'];
   }
