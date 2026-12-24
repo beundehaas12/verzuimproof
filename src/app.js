@@ -40,10 +40,19 @@ if (statusColor?.offsetHeight) {
   for (const modal of [mobileMenu, info, contact, privacyDialog]) modal.addEventListener('close', refreshStatusColor);
 }
 
-// Alle belopties gebruiken dezelfde link en toegankelijke naam als de bovenbalk.
+// Ook bij een kort knoplabel blijft het nummer beschikbaar voor schermlezers.
 const callLink = $('.head-actions .call-link');
 for (const slot of document.querySelectorAll('[data-call]')) {
-  slot.replaceWith(callLink.cloneNode(true));
+  const link = callLink.cloneNode(true);
+  if (slot.dataset.call) {
+    const label = $('span', link);
+    const number = label.textContent;
+    label.textContent = slot.dataset.call;
+    label.dataset.en = slot.dataset.enCall;
+    link.setAttribute('aria-label', label.textContent + ' op ' + number);
+    link.dataset.enLabel = label.dataset.en + ' on ' + number;
+  }
+  slot.replaceWith(link);
 }
 
 // Een gedeelde link gaat voor de onthouden taal, daarna volgt de standaardtaal.

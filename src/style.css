@@ -146,10 +146,12 @@ p.small{font-size:.89rem;line-height:1.5;color:var(--muted)}
 }
 .call-alternative{gap:0 .8rem;font-size:.95rem;color:var(--muted);margin-top:1rem}
 #contact .call-alternative{margin-top:-.6rem}
-.menu-contact{display:flex;align-items:center;gap:.75rem}
-.menu-contact>*{flex:1 1 0;min-width:max-content}
-.menu-contact .call-link{border-radius:4rem;background:var(--mint);min-height:3.25rem}
-.menu-contact .btn{padding-inline:.75rem;gap:.5rem}
+.menu-contact{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.75rem}
+.menu-contact :is(.call-link,.btn){
+  min-height:3.25rem;padding-inline:.75rem;gap:.5rem;
+  font-size:1rem;font-weight:625;line-height:1.2;letter-spacing:-.02em;white-space:normal
+}
+.menu-contact .call-link{border-radius:4rem;background:var(--mint)}
 @media(min-width:1141px) and (max-width:1320px){
   .head-inner{gap:1rem}
   .head-actions{gap:.9rem}
@@ -888,7 +890,6 @@ dialog > .dialog-body[inert]{visibility:hidden}
 .menu-services .icon:last-child{width:1.1rem;height:1.1rem;margin-left:auto;color:var(--muted)}
 .menu-sections a{min-height:44px;font-size:clamp(1.08rem,4.55vw,1.23rem);font-weight:510;letter-spacing:-.02em}
 .menu-actions{display:grid;gap:var(--menu-gap);border-top:1px solid var(--border);padding-top:var(--menu-gap)}
-.menu-actions .btn{min-height:3.25rem}
 .menu-language-row,#menu-language-title{display:flex;align-items:center}
 .menu-language-row{justify-content:space-between;gap:1rem}
 #menu-language-title{gap:.55rem;color:var(--text);font-size:1rem;font-weight:530;letter-spacing:-.015em}
@@ -907,10 +908,6 @@ dialog > .dialog-body[inert]{visibility:hidden}
   .menu-content{max-width:56rem}
   .menu-links,.menu-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5vw}
   .menu-sections .menu-heading{min-height:44px}
-}
-@media(min-width:680px) and (max-width:820px) and (orientation:landscape){
-  .menu-contact .btn .icon{display:none}
-  .menu-contact .call-link{font-size:.9rem;gap:.35rem}
 }
 @media(min-width:1800px){
   .hero-image img{object-position:center 25%}
@@ -1032,12 +1029,8 @@ dialog > .dialog-body[inert]{visibility:hidden}
   .head-actions .call-link span{display:none}
   .head-btn{padding-inline:.9rem}
   .closing .contact-options{flex-direction:column;gap:.75rem}
-  .menu-contact .call-link{font-size:.94rem;gap:.38rem}
 }
 @media(max-width:390px){
-  .menu-contact .btn .icon{display:none}
-  .menu-contact .call-link{font-size:.89rem;gap:.32rem}
-  .menu-contact .call-link .icon{width:1rem}
   .menu-contact{gap:.55rem}
 }
 @media(max-width:365px){
@@ -1045,7 +1038,6 @@ dialog > .dialog-body[inert]{visibility:hidden}
   .head-actions{gap:.15rem}
   .head-inner{gap:.2rem}
   .brand{font-size:min(5.8vw,1.25rem)}
-  .menu-contact .call-link{font-size:.85rem}
 }
 @media(max-width:520px){
   .credential{font-size:.92rem;gap:.4rem}

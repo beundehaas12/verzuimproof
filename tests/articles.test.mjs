@@ -117,6 +117,7 @@ test('Elk artikel koppelt een geschikte dienst en contactonderwerp aan de herkom
 test('Het telefoonnummer kan direct worden gebeld vanaf startpagina en kennisbank', async () => {
   for(const path of ['/','/artikelen/overzicht.html','/artikelen/verzuimtraining.html']) {
     const page=await get(path);
+    assert.match(page,/<div class="menu-contact">\s*<span data-call="Bel ons" data-en-call="Call us"><\/span>/);
     assert.match(page,/<a class="call-link" href="tel:\+31858008533"[^>]*>.*?<span>085-8008533<\/span>/s);
     assert.doesNotMatch(page,/0800-XXX|Telefoonnummer volgt/);
   }
