@@ -45,6 +45,13 @@ for (const slot of document.querySelectorAll('[data-call]')) {
   slot.replaceWith(callLink.cloneNode(true));
 }
 
+// Alleen de extra navigatielinks klappen op mobiel in. Contact en privacy blijven direct bereikbaar.
+const footDisclosure=$('.foot-disclosure');
+footDisclosure.addEventListener('click',()=>{
+  footDisclosure.setAttribute('aria-expanded',String(footDisclosure.getAttribute('aria-expanded')!=='true'));
+});
+footDisclosure.hidden=false;
+
 // Een gedeelde link gaat voor de onthouden taal, daarna volgt de standaardtaal.
 const cookieSettings = cookieChoice(document, location.protocol, settings.preview);
 const measurementId=measurementFor(settings,location);

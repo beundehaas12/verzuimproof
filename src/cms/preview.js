@@ -211,7 +211,8 @@ function applyLegal(doc,data) {
   const footer=get('.foot-legal');
   const terms=termsLink(data.company.terms_url);
   if(terms) {
-    const link=node('a',companyFields.terms_url);
+    const link=node('a');
+    link.append(node('span',companyFields.terms_url),get('.foot-top .icon').cloneNode(true));
     link.href=terms;
     link.target='_blank';
     link.rel='noopener noreferrer';

@@ -462,7 +462,11 @@
         <svg class="icon" aria-hidden="true"><use href="#lucide-arrow-up"/></svg>
       </a>
       <nav class="foot-links" aria-label="Voettekst" data-en-label="Footer">
-        <div class="foot-primary">
+        <button type="button" class="foot-disclosure" aria-controls="foot-primary" aria-expanded="false" hidden>
+          <span data-en="Explore Verzuimproof">Ontdek Verzuimproof</span>
+          <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-down"/></svg>
+        </button>
+        <div class="foot-primary" id="foot-primary">
           <h2 class="foot-heading" data-en="Explore">Ontdek</h2>
           <a href="#diensten" data-en="Services">Diensten</a>
           <a href="#vragen" data-en="FAQs">Vragen</a>

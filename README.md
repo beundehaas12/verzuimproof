@@ -86,7 +86,7 @@ Log in met het e-mailadres en wachtwoord van het handmatig aangemaakte, bevestig
 
 Open **Website → Contact** voor je openbare telefoonnummer en e-mail. De ontvanger van het contactformulier blijft een aparte, interne instelling.
 
-De voettekst groepeert contactgegevens, navigatie en informatie. Vul je KVK-nummer en btw-id in om ze direct naast de copyrightregel te tonen. De link naar de voorwaarden verschijnt onder **Informatie**. Op de onderhoudspagina staan deze gegevens ook buiten de uitklapbare secties. Lege nummers en links blijven verborgen.
+De voettekst groepeert contactgegevens, navigatie en informatie. Op mobiel klap je de navigatie open met **Ontdek Verzuimproof**. Bedrijfsgegevens, privacy en voorwaarden blijven direct bereikbaar. Vul je KVK-nummer en btw-id in om ze bij de copyrightregel te tonen. Op de onderhoudspagina staan deze nummers en de link naar de voorwaarden buiten de uitklapbare secties. Lege nummers en links blijven verborgen.
 
 - **Bedrijfsgegevens** bevat de geregistreerde naam, handelsnaam, rechtsvorm, statutaire zetel, KVK-nummer, btw-id en vestigingsadres. Hier staan ook de contactadressen voor privacy, FG en klachten, de datum van de privacyverklaring en de HTTPS-link naar de voorwaarden. Onder de uitklapbare koppen beheer je de dienstverlening, beroepsinformatie en klachtenprocedure.
 - **Privacyverklaring** opent dezelfde editor als **Pagina’s → Privacy**. Per onderwerp kun je de doelen, grondslagen, bewaartermijnen, gegevensstromen en rechten beschrijven. De korte teksten voor contact en nieuwsbrief staan ook bij hun formulier. De toelichting bij de expertpool staat ook in het aanmeldformulier. Bewerk alleen de uitleg. De technische bewaartermijnen en de toestemmingszin veranderen hiermee niet.
