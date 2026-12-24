@@ -271,8 +271,11 @@ function applyLegal(doc,data) {
     else if(key==='cookies'||key==='analytics') get('#cookie-details').append(p);
     else general.append(node('h3',[nl,en]),p);
   }
-  // Open the policy separately so reading it cannot reset a partly completed form.
-  for(const [selector,key] of [['#contact .form-error','contact_summary'],['#newsletter-form .form-success','newsletter_summary'],['#expert-form [data-privacy-copy]',null]]) {
+  // The newsletter sits directly above the footer's privacy button.
+  const signupNotice=notice('newsletter_summary');
+  if(signupNotice) get('#newsletter-form .newsletter-fields').append(signupNotice);
+  // Open the policy separately from the other dialogs to keep entered data intact.
+  for(const [selector,key] of [['#contact .form-error','contact_summary'],['#expert-form [data-privacy-copy]',null]]) {
     const block=node('div');
     block.className='policy-link';
     const summary=key&&notice(key);

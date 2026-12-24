@@ -495,7 +495,7 @@ footer{padding-bottom:env(safe-area-inset-bottom, 0px)}
 .public-details dd{margin:0}
 .public-details a,.policy-link a{text-decoration:underline;text-underline-offset:.2em;color:var(--teal)}
 .policy-link,.public-notice{overflow-wrap:anywhere;white-space:pre-line}
-.policy-link{font-size:.92rem;margin-block:.6rem;line-height:1.5}
+.policy-link,.newsletter .public-notice{font-size:.92rem;margin-block:.6rem;line-height:1.5}
 .policy-link p{font-size:inherit;margin:0 0 .4rem}
 .public-notice{margin:.65rem 0}
 @media(max-width:550px){
