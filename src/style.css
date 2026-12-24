@@ -478,7 +478,6 @@ footer{padding-bottom:env(safe-area-inset-bottom, 0px)}
   font-size:1rem;line-height:1.35;font-weight:520;letter-spacing:-.015em;overflow-wrap:anywhere;text-wrap:pretty
 }
 .foot-links :is(a,button):hover,.foot-email:hover span{text-decoration:underline;text-underline-offset:.25em}
-.foot-links .foot-disclosure{display:none}
 .foot-legal a .icon{display:none}
 .foot-meta{
   grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
@@ -1023,22 +1022,19 @@ dialog > .dialog-body[inert]{visibility:hidden}
   .foot-contact :is(.call-link,.foot-email){font-size:.95rem;gap:.5rem}
   .foot-contact .icon{width:1rem;height:1rem}
   .foot-top{grid-column:2;width:44px;height:44px;z-index:1}
-  .foot-links{grid-column:1/-1;display:block;margin-top:1rem}
-  .foot-links .foot-heading,.foot-links .foot-disclosure:not([hidden])[aria-expanded="false"]+.foot-primary{display:none}
-  .foot-links .foot-disclosure,.foot-legal :is(a,button){
-    display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:54px;
-    padding:.75rem 0;border-radius:0;border-top:1px solid var(--border);color:var(--ink);font-weight:550
+  .foot-links{grid-column:1/-1;grid-template-columns:minmax(0,1fr);gap:1.55rem;margin:1.35rem 0 1.05rem}
+  .foot-heading{min-height:1.5rem;margin-bottom:.6rem}
+  .foot-links :is(a,button){
+    justify-content:space-between;gap:1rem;width:100%;min-height:48px;
+    padding:.6rem 0;border-radius:0;border-top:1px solid var(--border);color:var(--ink);font-weight:550
   }
   .foot-links .icon{width:1.16rem;height:1.16rem;color:var(--teal);margin-right:.2rem}
-  .foot-disclosure[aria-expanded="true"] .icon{transform:rotate(180deg)}
-  .foot-legal [data-info]::after{
+  .foot-primary :is(a,button)::after,.foot-legal [data-info]::after{
     content:"";flex:none;width:.43rem;height:.43rem;margin-right:.65rem;
     border:solid var(--teal);border-width:1.6px 1.6px 0 0;transform:rotate(45deg)
   }
   .foot-legal a .icon{display:block;transform:rotate(45deg)}
   .foot-legal .cookie-settings .icon{order:1}
-  .foot-links .foot-primary{padding:0 0 .75rem 1rem}
-  .foot-primary :is(a,button){width:100%;color:var(--text);font-size:.96rem}
   .foot-meta{margin-top:0;padding-block:1.2rem 1.6rem;font-size:.84rem;gap:.35rem 1rem}
 }
 @media(max-width:380px){
