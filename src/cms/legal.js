@@ -141,6 +141,10 @@ export function registrationNumbers(company={}) {
   if(company.vat_id) rows.push(['Btw-id '+company.vat_id,'VAT ID '+company.vat_id]);
   return rows;
 }
+// The optional (0) in a displayed +31 (0)85 number is not part of the dial string.
+export function publicPhone(value) {
+  return value.replace(/[^\d+]/g,'').replace(/^00/,'+').replace(/^\+310/,'+31').replace(/^0/,'+31');
+}
 export function publicRows(work,privacy=false) {
   const c=work.company;
   const rows=[];
@@ -152,7 +156,7 @@ export function publicRows(work,privacy=false) {
     if(!privacy||!['registered_seat','vat_id'].includes(key)) add(companyFields[key],c[key]);
   const join=(...fields)=>fields.filter(Boolean).join(' ');
   add(['Vestigingsadres','Business address'],[join(c.street,c.house_number),join(c.postal_code,c.city),c.country].filter(Boolean).join(', '));
-  add(['Telefoon','Phone'],work.phone,'tel:'+work.phone?.replace(/[^\d+]/g,'').replace(/^00/,'+').replace(/^0/,'+31'));
+  if(work.phone) add(['Telefoon','Phone'],work.phone,'tel:'+publicPhone(work.phone));
   mail(['E-mail','Email'],work.email);
   if(!privacy) {
     mail(companyFields.complaints_email,c.complaints_email);

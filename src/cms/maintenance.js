@@ -1,5 +1,5 @@
 import {illustration} from './missing.js';
-import {readLegal,legalColumns,publicRows,fieldsOf,businessGroups,privacyGroups,translated} from './legal.js';
+import {readLegal,legalColumns,publicRows,publicPhone,fieldsOf,businessGroups,privacyGroups,translated} from './legal.js';
 import {renderFooter,companyLabel,privacyLabel} from './footer.js';
 
 // Keep previews limited to the exact subset selected by cms.website_access.
@@ -7,7 +7,7 @@ const visibleDuringMaintenance=new Set(['controller','maintenance','phone','cont
   'log_retention','recipients','transfers','rights','withdrawal','authority']);
 
 export function maintenancePreview(url,work) {
-  const phone=work.phone,tel=phone.replace(/[^\d+]/g,'').replace(/^00/,'+').replace(/^0/,'+31');
+  const phone=work.phone,tel=publicPhone(phone);
   const site={phone,tel,languages:work.single?[work.language]:['nl','en'],details:{...legalColumns(work),email:work.email}};
   return maintenancePage(url,site);
 }
@@ -55,11 +55,12 @@ export function maintenancePage(url,site) {
     ? `<span aria-current="true" lang="${locale}" aria-label="${name}">${locale.toUpperCase()}</span>`
     : `<a href="${locale==='en'?'/en/':'/'}${preview}" lang="${locale}" hreflang="${locale}" aria-label="${name}">${locale.toUpperCase()}</a>`;
   const phone=/^\+[1-9]\d{6,14}$/.test(site.tel)&&/^[+\d ().-]{6,30}$/.test(site.phone);
+  const tel=phone?publicPhone(site.tel):'';
   const title=en?'Website maintenance':'Website in onderhoud';
   const work={...readLegal(site.details),email:site.details?.email};
   const panels=legalInfo(work,en);
   const footer=renderFooter({language,mode:'maintenance',company:work.company,email:work.email,
-    phone:phone?site.phone:'',tel:phone?site.tel:'',showCompany:!!panels.company,showPrivacy:!!panels.privacy});
+    phone:phone?site.phone:'',tel,showCompany:!!panels.company,showPrivacy:!!panels.privacy});
   const body=`
   <div class="missing maintenance" id="top">
     <header class="masthead">
@@ -79,7 +80,7 @@ export function maintenancePage(url,site) {
             ${phone?(en?'Have a question about sickness absence? Give us a call.':'Heb je een vraag over verzuim? Je kunt ons gewoon bellen.'):
               (en?'Please try again later.':'Probeer het later nog eens.')}</p>
           ${phone?`<div class="actions">
-            <a class="btn" href="tel:${site.tel}">
+            <a class="btn" href="tel:${tel}">
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h4l1 5-2 2c1 3 3 5 6 6l2-2 5 1v4q0 3-4 2C10 20 4 14 3 7Q2 3 5 3Z"/></svg>
               ${en?'Call':'Bel'} ${site.phone}
             </a>

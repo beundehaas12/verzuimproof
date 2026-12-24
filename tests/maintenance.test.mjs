@@ -47,6 +47,16 @@ test('Dezelfde voettekst toont bij onderhoud alleen werkende links en informatie
   assert.doesNotMatch(empty,/foot-links|foot-legal|call-link|foot-email|popovertarget/);
 });
 
+test('De belknop en footer behouden de schrijfwijze en bellen zonder de optionele nul na +31',()=>{
+  const url=new URL('https://example.org/');
+  const phone='+31 (0)85 800 8533';
+  for(const {body} of [maintenancePage(url,{...paused,phone,tel:'+310858008533'}),
+      maintenancePreview(url,{phone}),maintenancePreview(url,{phone:'0031 (0)85 800 8533'})]) {
+    assert.deepEqual([...body.matchAll(/href="tel:([^"]+)"/g)].map(m=>m[1]),['+31858008533','+31858008533']);
+    assert.match(footerOf(body),/\(0\)85 800 8533/);
+  }
+});
+
 test('Het onderhoudsvoorbeeld toont de bewerkte selectie en behoudt de voorbeeldsleutel bij een taalwissel',()=>{
   const url=new URL('https://example.org/?voorbeeld=1234&venster=onderhoud&lang=en');
   const work={phone:paused.phone,email:'public@example.org',recipient:'internal@example.org',

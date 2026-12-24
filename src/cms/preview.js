@@ -3,7 +3,7 @@ import {resolveCtas} from './ctas.js';
 import {pageTemplate,groups,assets,bindings,initial,asEntry,serviceTypes,value,actionTarget,validSource} from './content.js';
 import {imageUrl,rememberImage} from './repository.js';
 import {renderPages} from './render.js';
-import {businessGroups,privacyGroups,fieldsOf,publicRows,translated,privacyDefaults} from './legal.js';
+import {businessGroups,privacyGroups,fieldsOf,publicRows,publicPhone,translated,privacyDefaults} from './legal.js';
 import {companyLabel} from './footer.js';
 
 const all=(root,sel)=>[...root.querySelectorAll(sel)];
@@ -272,8 +272,7 @@ function applyDocument(doc,data,docs,slug) {
     }
   }
   const phone=get('.head-actions .call-link');
-  const tel=data.phone.replace(/[^\d+]/g,'').replace(/^00/,'+').replace(/^0/,'+31');
-  phone.href='tel:'+tel;
+  phone.href='tel:'+publicPhone(data.phone);
   phone.querySelector('span').textContent=data.phone;
   phone.setAttribute('aria-label','Bel Verzuimproof op '+data.phone);
   phone.setAttribute('data-en-label','Call Verzuimproof on '+data.phone);
