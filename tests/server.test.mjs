@@ -287,6 +287,9 @@ test('De formulieren en footer gebruiken gewone knoppen voor één gedeeld priva
     const body=html.match(block)?.[0];
     assert.match(body,/<button type="button" data-info="privacy" aria-haspopup="dialog"/);
     assert.doesNotMatch(body,/href="#privacy"/);
+    if (body.startsWith('<form')) {
+      assert.match(body,/<div class="policy-link">\s*<button [^>]*data-info="privacy"[^>]*>[^<]+<\/button>\s*<\/div>\s*<\/form>$/);
+    }
   }
 });
 test('Alle vensterkoppen tonen de sectie en het onderdeel in beide talen',async()=>{

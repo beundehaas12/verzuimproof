@@ -494,10 +494,12 @@ footer{padding-bottom:env(safe-area-inset-bottom, 0px)}
 .public-details dt{font-weight:600;color:var(--ink)}
 .public-details dd{margin:0}
 .public-details a,.policy-link button{text-decoration:underline;text-underline-offset:.2em;color:var(--teal)}
-.policy-link,.public-notice{overflow-wrap:anywhere;white-space:pre-line}
-.policy-link,.newsletter .public-notice{font-size:.92rem;margin-block:.6rem;line-height:1.5}
+.policy-link,.newsletter .public-notice{font-size:.92rem;line-height:1.5}
+.policy-link{text-align:center}
+.policy-link button{min-height:2rem;padding-inline:.5rem}
 .policy-link p{font-size:inherit;margin:0 0 .4rem}
-.public-notice{margin:.65rem 0}
+.public-notice{margin:.65rem 0;overflow-wrap:anywhere;white-space:pre-line}
+.newsletter .public-notice{margin-block:.6rem}
 @media(max-width:550px){
   .public-details{grid-template-columns:1fr;gap:.12rem}
   .public-details dd{margin-bottom:.55rem}
