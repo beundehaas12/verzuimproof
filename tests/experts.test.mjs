@@ -30,7 +30,12 @@ test('Aanmelding vraagt toestemming, een pdf en contactgegevens op elke publieke
       assert.match(form,new RegExp('name="'+name+'"[^>]*required'));
     assert.doesNotMatch(form,/checked/);
     assert.match(form,/maximaal één jaar/);
-    assert.match(form,/toestemming intrekken/);
+    assert.doesNotMatch(form,/<summary|data-privacy-copy|toestemming intrekken/i);
+    assert.match(form,/data-info="privacy"/);
+    const privacy=html.match(/<section id="privacy"[^>]*>(.*?)<\/section>/s)?.[1];
+    const expert=privacy.match(/<div data-expert-privacy>(.*?)<\/div>/s)?.[1];
+    assert.match(expert,/<h4 data-en="Withdrawing consent">Toestemming intrekken<\/h4>\s*<p>.*?je toestemming intrekken.*?data-expert-contact/s);
+    assert.equal(html.match(/data-expert-contact/g)?.length,1);
   }
 });
 test('Alleen een geldige aanmelding reserveert een privépad. Bestandsnaam en sleutel blijven buiten het verzoek',async()=>{

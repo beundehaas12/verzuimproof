@@ -4,12 +4,10 @@ function startExperts(settings) {
   const receipt=dialogReceipt(signup,$('#expert-sent-title'));
   const alert=$('[role=alert]',signup);
   const picker=controls.cv, label=$('[data-file-name]',signup);
-  const privacy=$('#privacy [data-expert-privacy]');
-  const contactLink=$('[data-expert-contact]',privacy);
+  const contactLink=$('#privacy [data-expert-contact]');
   const privacyEmail=settings.privacyEmail||settings.email;
   contactLink.href=privacyEmail?'mailto:'+privacyEmail:callLink.href;
   contactLink.textContent=privacyEmail||$('span',callLink).textContent;
-  $('[data-privacy-copy]',signup).append(privacy.cloneNode(true));
   let attempt;
   function clearFields() {
     attempt=null;
@@ -21,7 +19,6 @@ function startExperts(settings) {
   }
   function reset() {
     clearFields();
-    $('details',signup).open=false;
     receipt.reset();
   }
   function busy(value) {

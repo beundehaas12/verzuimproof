@@ -267,7 +267,7 @@ function applyLegal(doc,data) {
     else if(key==='controller') who.append(p);
     else if(key.startsWith('contact_')||key==='phone') contactExtra.append(p);
     else if(key.startsWith('newsletter_')) newsletterExtra.append(p);
-    else if(key.startsWith('expert_')) get('#privacy [data-expert-privacy]').append(p);
+    else if(key.startsWith('expert_')) get('#privacy [data-expert-privacy] h4').before(p);
     else if(key.startsWith('employee_')) employeeExtra.append(p);
     else if(key==='cookies'||key==='analytics') get('#cookie-details').append(p);
     else general.append(node('h3',[nl,en]),p);
