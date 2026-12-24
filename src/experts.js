@@ -1,7 +1,8 @@
 function startExperts(settings) {
   const signup=$('#expert-form'), section=$('#expert-pool');
   const controls=signup.elements, submit=$('button[type=submit]',signup);
-  const result=$('[role=status]',section), alert=$('[role=alert]',signup);
+  const receipt=dialogReceipt(signup,$('#expert-sent-title'));
+  const alert=$('[role=alert]',signup);
   const picker=controls.cv, label=$('[data-file-name]',signup);
   const privacy=$('[data-expert-privacy]',info);
   const contactLink=$('[data-expert-contact]',privacy);
@@ -9,15 +10,18 @@ function startExperts(settings) {
   contactLink.textContent=settings.email||$('span',callLink).textContent;
   $('[data-privacy-copy]',signup).append(privacy.cloneNode(true));
   let attempt;
-  function reset() {
+  function clearFields() {
     attempt=null;
     signup.reset();
-    signup.hidden=false;
-    result.hidden=alert.hidden=true;
-    $('details',signup).open=false;
+    alert.hidden=true;
     label.textContent='';
     for(const field of signup.querySelectorAll('[aria-invalid]')) field.removeAttribute('aria-invalid');
     busy(false);
+  }
+  function reset() {
+    clearFields();
+    $('details',signup).open=false;
+    receipt.reset();
   }
   function busy(value) {
     signup.setAttribute('aria-busy',String(value));
@@ -87,20 +91,18 @@ function startExperts(settings) {
         redirect:'error',signal:AbortSignal.timeout(28000)});
       status=(await response.json()).status;
       if(response.ok && status==='registered' && current===attempt) {
-        attempt=null;
-        busy(false);
-        signup.reset();
-        label.textContent='';
-        signup.hidden=true;
-        result.hidden=false;
-        result.focus();
+        clearFields();
+        receipt.show(translate(
+          'Bedankt! We hebben je gegevens en cv ontvangen. We nemen contact op als er een opdracht bij je past.',
+          'Thank you! We’ve received your details and CV. We’ll get in touch if we have a suitable assignment.'
+        ));
         return;
       }
     } catch { /* Keep the form populated for a retry. */ }
     if(current!==attempt) return;
     attempt=null;
     busy(false);
-    if(!info.open||section.hidden||signup.hidden) return;
+    if(!info.open||section.hidden) return;
     if(status==='pdf') return error(translate('Kies een leesbare pdf zonder wachtwoord, scripts of bijlagen.','Choose a readable PDF without a password, scripts or attachments.'),picker);
     error(status==='limited'?translate('Te veel pogingen. Probeer het later opnieuw.','Too many attempts. Please try again later.'):
       translate('We konden je aanmelding niet bevestigen. Probeer het later opnieuw.','We could not confirm your registration. Please try again later.'));

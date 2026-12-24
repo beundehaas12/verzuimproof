@@ -3,9 +3,31 @@ export const webpPrefix='data:image/webp;base64,';
 export class MediaError extends Error {}
 
 // Same Storage requests from the local preview or the hosted same-origin endpoint.
-// The caller supplies its short-lived session. Storage checks each requested
-// deletion against the owner's confirmed queue, including on direct API calls.
+// Storage checks the caller's short-lived session and each individual path.
 const validId=id=>typeof id==='string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id);
+async function deleteFiles({project,apikey,token,transport=fetch},bucket,prefixes) {
+  const response=await transport(project+'/storage/v1/object/'+bucket,{
+    method:'DELETE',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
+    signal:AbortSignal.timeout(20000),headers:{apikey,authorization:'Bearer '+token,'content-type':'application/json'},
+    body:JSON.stringify({prefixes})
+  });
+  const files=response.ok && await response.json().catch(()=>null);
+  if(!Array.isArray(files)) throw new MediaError('Supabase kon het verwijderen niet bevestigen.');
+  // Storage may skip individual objects under RLS even on HTTP 200.
+  return new Set(files.map(file=>file?.name));
+}
+
+// Only after expert_remove commits. A failed request leaves an inaccessible PDF
+// for the scheduled cleanup and must not hide that the registration was removed.
+export async function removeExpertCv(session,id) {
+  if(!validId(id)) return false;
+  const path=id+'.pdf';
+  try {
+    const deleted=await deleteFiles(session,'vp-expert-cvs',[path]);
+    return deleted.has(path);
+  } catch {return false;}
+}
+
 export async function mediaRequest({project,apikey,token,transport=fetch},input) {
   const {id,stock,mode}=input;
   const headers={apikey,authorization:'Bearer '+token};
@@ -26,12 +48,8 @@ export async function mediaRequest({project,apikey,token,transport=fetch},input)
     if(stock!==false || !Array.isArray(ids) || !ids.length || ids.length>50 || !ids.every(validId))
       throw new MediaError('Ongeldige selectie voor verwijderen.');
     const prefixes=ids.map(value=>'uploads/'+value+'.webp');
-    const response=await send('/storage/v1/object/vp-images',{method:'DELETE',
-      headers:{...headers,'content-type':'application/json'},body:JSON.stringify({prefixes})});
-    const files=response.ok && await response.json().catch(()=>null);
-    if(!Array.isArray(files)) throw new MediaError('Supabase kon het verwijderen niet bevestigen.');
-    // RLS can skip individual objects even on HTTP 200.
-    return {deleted:ids.filter((_,index)=>files.some(f=>f?.name===prefixes[index]))};
+    const deleted=await deleteFiles({project,apikey,token,transport},'vp-images',prefixes);
+    return {deleted:ids.filter((_,index)=>deleted.has(prefixes[index]))};
   }
   if(!validId(id)||typeof stock!=='boolean') throw new MediaError('Ongeldige afbeelding.');
   const path='vp-images/'+(stock?'stock':'uploads')+'/'+id+'.webp';

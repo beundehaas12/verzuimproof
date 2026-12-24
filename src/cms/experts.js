@@ -1,8 +1,28 @@
-import {btn,esc,hint} from './fields.js';
+import {btn,esc,hint,link} from './fields.js';
 import {icon} from './icons.js';
 
-export function expertPanel(heading) {
-  return heading('Experts','Vind een expert voor een opdracht. Een aanmelding vervalt na één jaar.')+
+function expiryNotice(count) {
+  if(!Number.isSafeInteger(count) || count<=0) return '';
+  const message=count===1?'1 cv verloopt':count+' cv’s verlopen';
+  return `<a class="expert-notice" href="#experts/binnenkort">
+    ${icon('clock',20)}<strong>${message} binnen 2 maanden</strong>
+    <span>Bekijk ${count===1?'expert':'experts'}</span>${icon('right',17)}</a>`;
+}
+
+export async function mountExpiryNotice(root,request) {
+  try {
+    const data=await request('expert_expiry');
+    if(!Number.isSafeInteger(data?.expiring) || data.expiring<0) throw Error();
+    if(root.isConnected) root.innerHTML=expiryNotice(data.expiring);
+  } catch {
+    if(root.isConnected) root.innerHTML='<a class="expert-notice" href="#experts">Vervaldata niet opgehaald. Bekijk de expertpool.'+icon('right',17)+'</a>';
+  }
+}
+
+export function expertPanel(heading,expiring) {
+  const header=expiring?heading('Cv’s die binnen 2 maanden verlopen','De eerstvolgende vervaldatum staat bovenaan.',
+    link('experts','Alle experts','left')):heading('Experts','Vind een expert voor een opdracht. Een aanmelding blijft maximaal één jaar geldig.');
+  return header+
     `<section class="panel experts" aria-label="Expertpool">
       <div class="filters">
         <h2 aria-live="polite">Expertpool</h2>
@@ -11,6 +31,7 @@ export function expertPanel(heading) {
           <button type="button" class="tool" aria-label="Lijst vernieuwen" title="Lijst vernieuwen" data-reload>${icon('refresh',17)}</button>
         </div>
       </div>
+      ${expiring?'':'<div data-expiry aria-live="polite"></div>'}
       <div class="expert-results" aria-busy="true"></div>
     </section>`;
 }
@@ -27,7 +48,7 @@ function list(rows) {
       </div>
       <div class="expert-dates">
         <span>Toestemming op ${dates.format(new Date(row.consented_at))}</span>
-        <span>Vervalt op ${dates.format(new Date(row.expires_at))}</span>
+        <span${row.expiring?' class="expert-soon"':''}>${row.expiring?icon('clock',15):''}Vervalt op ${dates.format(new Date(row.expires_at))}</span>
       </div>
       <div class="inline">
         <button type="button" class="button soft" data-cv="${i}" aria-label="Cv van ${name} downloaden">${icon('download',16)}Cv downloaden</button>
@@ -38,8 +59,9 @@ function list(rows) {
 }
 
 // Load only this view. Personal data stays out of the editor state and local storage.
-export function mountExperts(root,{request,account,dialog,toast}) {
+export function mountExperts(root,{request,account,dialog,toast,expiring=false}) {
   const title=root.querySelector('h2'), search=root.querySelector('input'), results=root.querySelector('.expert-results');
+  const notice=root.querySelector('[data-expiry]');
   let version=0, timer, offset=0, rows=[];
   async function load(start=0) {
     clearTimeout(timer);
@@ -51,14 +73,17 @@ export function mountExperts(root,{request,account,dialog,toast}) {
     results.setAttribute('aria-busy','true');
     results.innerHTML='<p class="empty" role="status">Experts ophalen…</p>';
     try {
-      const data=await request('experts',{query,offset});
+      const data=await request('experts',{query,offset,expiring});
       if(!root.isConnected || version!==generation) return;
-      if(!Array.isArray(data?.rows)||!Number.isSafeInteger(data.total)) throw Error();
+      if(!Array.isArray(data?.rows)||!Number.isSafeInteger(data.total) ||
+        (expiring && !data.rows.every(row=>row.expiring===true))) throw Error();
+      if(notice) notice.innerHTML=expiryNotice(data.expiring);
       rows=data.rows;
       if(offset && !rows.length) return load();
       title.textContent=data.total===1?'1 expert':data.total+' experts';
       if(!rows.length) {
         results.innerHTML=query?'<p class="empty">Geen experts gevonden. Probeer een andere zoekterm.</p>':
+          expiring?'<p class="empty">Er verlopen geen cv’s binnen 2 maanden.</p>':
           `<div class="empty"><span class="square">${icon('people',23)}</span><h3>Nog geen experts</h3>
           <p>Experts kunnen zich aanmelden via ‘Aanmelden als expert’ onderaan de website.</p></div>`;
         return;
@@ -71,6 +96,7 @@ export function mountExperts(root,{request,account,dialog,toast}) {
     } catch {
       if(!root.isConnected||version!==generation) return;
       title.textContent='Expertpool';
+      if(notice) notice.innerHTML='';
       results.innerHTML='<div class="empty"><p role="alert">De expertpool kon niet worden opgehaald.</p><button class="button soft" data-reload>Opnieuw proberen</button></div>';
     } finally {if(generation===version) results.setAttribute('aria-busy','false');}
   }
@@ -103,7 +129,9 @@ export function mountExperts(root,{request,account,dialog,toast}) {
         if(typeof response?.removed!=='boolean') throw Error();
         if(!root.isConnected) return;
         if(confirm.isConnected) modal.close();
-        toast(response.removed?'Expert verwijderd. Het cv is niet meer toegankelijk.':'Deze aanmelding bestaat niet meer.');
+        if(!response.removed) toast('Deze aanmelding bestaat niet meer.');
+        else if(response.cvRemoved===true) toast('Expert en cv verwijderd.');
+        else toast('Expert verwijderd. Het wissen van het cv is niet bevestigd. Het cv blijft afgeschermd. Op zondag volgt een nieuwe controle.',true);
         load(offset);
       } catch {
         confirm.disabled=false;
@@ -129,5 +157,5 @@ export function mountExperts(root,{request,account,dialog,toast}) {
     if('cv' in action) download(rows[action.cv],button);
     if('forget' in action) remove(rows[action.forget]);
   });
-  load();
+  return load();
 }

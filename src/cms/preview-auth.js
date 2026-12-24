@@ -1,4 +1,4 @@
-import {mediaRequest} from './media.js';
+import {mediaRequest,removeExpertCv} from './media.js';
 // Local preview only. Revalidate the tab's session with Supabase on every reload.
 // The hosted dashboard keeps using the same-origin HttpOnly session instead.
 function tabStorage() {
@@ -100,6 +100,10 @@ export function previewAuth({project,apikey}, transport=fetch, now=Date.now, sto
           return locked;
         }
         return {authenticated:true,error:{message:result.data?.message}};
+      }
+      if(values.command==='expert_remove' && result.data?.removed===true) {
+        result.data.cvRemoved=await removeExpertCv({project,apikey,token:candidate.access,transport},values.payload?.id);
+        if(session!==candidate) return locked;
       }
       return {authenticated:true,workspace:result.data};
     }

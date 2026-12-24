@@ -8,6 +8,7 @@ export function startNewsletter(form,preview,onUnsubscribe) {
   const submit=form.querySelector('button[type=submit]');
   const fields=form.querySelector('.newsletter-fields');
   const status=form.querySelector('[role=status]');
+  const confirmation=formSuccess(fields,status,{preventScroll:!unsubscribe});
   const alert=form.querySelector('[role=alert]');
   const invalid=show=>{
     email.setAttribute('aria-invalid',String(show));
@@ -15,13 +16,13 @@ export function startNewsletter(form,preview,onUnsubscribe) {
   };
   function message(key='') {
     for(const node of form.querySelectorAll('[data-notice]')) node.hidden=node.dataset.notice!==key;
-    status.hidden=!success.includes(key);
+    if(success.includes(key)) confirmation.show();
+    else confirmation.reset();
     alert.hidden=!['limited','unavailable','preview'].includes(key);
   }
   function reset() {
     form.reset();
     invalid(false);
-    fields.hidden=false;
     message();
   }
   let version=0;
@@ -73,9 +74,7 @@ export function startNewsletter(form,preview,onUnsubscribe) {
       if(requestVersion!==version) return;
       if(response.ok && success.includes(result.status)) {
         form.reset();
-        fields.hidden=true;
         message(result.status);
-        status.focus({preventScroll:!unsubscribe});
       } else if(response.status===400) invalid(true);
       else message(response.status===429?'limited':'unavailable');
     } catch {if(requestVersion===version) message('unavailable');}

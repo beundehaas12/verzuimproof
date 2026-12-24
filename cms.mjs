@@ -46,5 +46,5 @@ export async function siteScript() {
   const cookies = (await read('cms/analytics.js')+'\n'+await read('cookies.js')).replaceAll('export function ','function ');
   const newsletter = (await read('newsletter.js')).replace("import {emailAddress} from './cms/email.js';",await read('cms/email.js')).replaceAll('export function ','function ');
   const experts=(await read('expert-input.js')).replace("import {emailAddress} from './cms/email.js';",'').replaceAll('export ','');
-  return `function startSite(settings) {\n  'use strict';\n  settings ??= {};\n  const defaults = (()=>{\n${labels}\nreturn {topics,responses,errors};})();\n${cookies}\n${newsletter}\n${experts}\n${await read('experts.js')}\n${await read('app.js')}\n}\n`;
+  return `function startSite(settings) {\n  'use strict';\n  settings ??= {};\n  const defaults = (()=>{\n${labels}\nreturn {topics,responses,errors};})();\n${cookies}\n${await read('form-success.js')}\n${newsletter}\n${experts}\n${await read('experts.js')}\n${await read('app.js')}\n}\n`;
 }

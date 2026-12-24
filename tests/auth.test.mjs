@@ -157,6 +157,46 @@ function previewFixture(replies,storage=null){
   return {calls,account,advance:ms=>{time+=ms;}};
 }
 
+test('Het dashboard wist het juiste cv direct via Storage met dezelfde beheersessie',async()=>{
+  const id=crypto.randomUUID(), name=id+'.pdf';
+  const request={action:'cms',command:'expert_remove',payload:{id}};
+  const {send,calls}=fixture([[200,{removed:true}],[200,[{name}]]],false);
+  const result=await send(request,{cookie:'__Host-vp-access=access-value'});
+  assert.deepEqual(result.data.workspace,{removed:true,cvRemoved:true});
+  assert.deepEqual(calls.map(([path])=>path),['/rest/v1/rpc/vp_cms','/storage/v1/object/vp-expert-cvs']);
+  const deletion=calls[1][1];
+  assert.equal(deletion.method,'DELETE');
+  assert.equal(deletion.headers.authorization,'Bearer access-value');
+  assert.deepEqual(JSON.parse(deletion.body),{prefixes:[name]});
+
+  const preview=previewFixture([[200,tokens],[200,true],[200,{removed:true}],[200,[{name}]]]);
+  await preview.account('login',creds);
+  assert.deepEqual((await preview.account('cms',request)).workspace,result.data.workspace);
+  assert.equal(preview.calls[3].url,project+calls[1][0]);
+  assert.equal(preview.calls[3].options.body,deletion.body);
+});
+
+test('Een geweigerde of ontbrekende aanmelding leidt niet tot een Storage-verzoek',async()=>{
+  const headers={cookie:'vp-access=access-value'};
+  for(const [status,data,id] of [[401,{},crypto.randomUUID()],[200,{removed:false},crypto.randomUUID()],
+    [200,{removed:true},'../other'],[400,{message:'cms.invalid_selection'},crypto.randomUUID()]]) {
+    const {send,calls}=fixture([[status,data]]);
+    const result=await send({action:'cms',command:'expert_remove',payload:{id}},headers);
+    assert.equal(calls.length,1);
+    assert.notEqual(result.data.workspace?.cvRemoved,true);
+  }
+});
+
+test('Alleen bevestiging van het juiste bestand telt als een verwijderd cv',async()=>{
+  for(const reply of [[200,[]],[200,[{name:'other.pdf'}]],[403,{}],[500,{}],null]) {
+    const {send,calls}=fixture([[200,{removed:true}],...(reply?[reply]:[])]);
+    const result=await send({action:'cms',command:'expert_remove',payload:{id:crypto.randomUUID()}},
+      {cookie:'vp-access=access-value'});
+    assert.equal(calls.length,2);
+    assert.deepEqual(result.data.workspace,{removed:true,cvRemoved:false});
+  }
+});
+
 test('Lokale preview gebruikt alleen Supabase Auth en de gekoppelde eigenaar',async()=>{
   const {calls,account,advance}=previewFixture([[200,tokens],[200,true],[200,{...tokens,access_token:'renewed'}],[200,true],[204]]);
   assert.deepEqual(await account('session'),{authenticated:false});

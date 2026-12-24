@@ -1,4 +1,4 @@
-import {mediaRequest,MediaError} from '../src/cms/media.js';
+import {mediaRequest,MediaError,removeExpertCv} from '../src/cms/media.js';
 import {deliver,mailConfigured} from '../src/server/contact-mail.mjs';
 import {burstLimit} from '../src/server/forms.mjs';
 // Only the project's publishable API key. Privileged credentials are never needed here.
@@ -148,6 +148,9 @@ export function adminApi({transport=fetch,preview=false,env=process.env,createTr
         if(result.status===403) {
           if(!await allowed(access)) return send(200,locked,null);
           return send(200,{authenticated:true,error:{message:'cms.permission_error'}},session);
+        }
+        if(result.ok && data.command==='expert_remove' && result.data?.removed===true) {
+          result.data.cvRemoved=await removeExpertCv({project,apikey,token:access,transport},data.payload?.id);
         }
         const message=result.data?.message;
         const body=result.ok?{workspace:result.data}:{error:{message:typeof message==='string'&&message.startsWith('cms.')?message.slice(0,180):''}};

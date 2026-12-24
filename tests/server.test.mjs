@@ -296,10 +296,26 @@ test('Alle vensterkoppen tonen de sectie en het onderdeel in beide talen',async(
     samenwerking:[services,['Casemanagement','Case management']],
     crov:[info,['CROV-certificering','CROV certification']],
     'expert-pool':[['Samenwerken','Work with us'],['Aanmelden als expert','Join as an expert']],
+    'expert-sent':[['Samenwerken','Work with us'],['Aanmelding ontvangen','Registration received']],
     privacy:[info,['Privacy','Privacy']],
     contact:[contact,['Je gegevens','Your details']],
     sent:[contact,['Aanvraag verstuurd','Request sent']]
   });
+});
+test('Alle formulieren delen één vinkje en beide vensters dezelfde bevestiging met optionele details',async()=>{
+  const html=(await request('/')).body.toString();
+  assert.equal((html.match(/class="success-icon"/g)||[]).length,1);
+  assert.match(html,/<template id="success-icon">\s*<span class="success-icon" aria-hidden="true">.*href="#lucide-check"/);
+  const [,receipt]=html.match(/<template id="dialog-receipt">(.*?)<\/template>/s);
+  assert.match(receipt,/class="form-success".*class="success-message".*class="receipt-details" hidden.*<button class="btn" type="button"/s);
+  assert.doesNotMatch(receipt,/<dialog|<form|<input|<h2|\bid=/);
+  for(const name of ['sent','expert-sent']) {
+    assert.ok(html.includes('id="'+name+'-title" tabindex="-1" aria-describedby="'+name+'-message" hidden'));
+  }
+  for(const id of ['newsletter-form','unsubscribe-form']) {
+    const form=html.split('<form id="'+id+'"')[1].split('</form>')[0];
+    assert.match(form,/class="form-success" role="status" hidden tabindex="-1"/);
+  }
 });
 test('De vaste keuze boven het scrollgebied koppelt elke tab aan de juiste prijs, inhoud en actie',async()=>{
   const html=(await request('/')).body.toString();
@@ -362,11 +378,6 @@ test('Contact met vast onderwerp, herkomst, validatie en verzending via de eigen
   assert.match(form,/role="alert"/);
   assert.match(html,/<dialog id="contact" aria-labelledby="contact-title"/);
   assert.match(html,/<h2 id="sent-title"[^>]*aria-describedby="sent-message"[^>]*hidden>/);
-  const [,confirmation]=html.match(/<div class="dialog-body" id="contact-result" hidden>(.*?)<\/dialog>/s);
-  assert.match(confirmation,/id="sent-message"/);
-  assert.match(confirmation,/id="sent-subject".*id="sent-channel".*type="button" id="sent-close"/s);
-  assert.doesNotMatch(confirmation,/<dialog|<form|<input|<h2/);
-  assert.equal((html.match(/class="success-icon"/g)||[]).length,3);
   assert.doesNotMatch(html+js,/data-plan=|bookingUrl|planner|type="(?:time|date)"/i);
   assert.match(js,/form\.addEventListener\('submit', async \(event\) => \{\s*event\.preventDefault\(\)/);
   assert.match(js,/settings\.delivery==='send' && !settings\.preview[\s\S]+fetch\('\/api\/contact'/);

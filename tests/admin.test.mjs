@@ -10,6 +10,49 @@ const files=await readdir(new URL('../dist/assets/',import.meta.url));
 const fileFor=name=>files.find(file=>file.startsWith(name+'.')&&file.endsWith('.js'));
 const content=await import('../dist/assets/'+fileFor('content'));
 const seed=(await import('../dist/assets/'+fileFor('seed'))).default;
+const {mountExpiryNotice,mountExperts}=await import('../dist/assets/'+fileFor('experts'));
+
+test('Het overzicht vraagt alleen het aantal bijna verlopen cv’s op en toont de selectie bij een positief aantal',async()=>{
+  const root={isConnected:true};
+  const commands=[];
+  for(const expiring of [1,32,0]) {
+    await mountExpiryNotice(root,async command=>{
+      commands.push(command);
+      return {expiring};
+    });
+    if(expiring===0) assert.equal(root.innerHTML,'');
+    else {
+      assert.match(root.innerHTML,/href="#experts\/binnenkort"/);
+      assert.match(root.innerHTML,expiring===1?/1 cv verloopt binnen 2 maanden/:/32 cv’s verlopen binnen 2 maanden/);
+    }
+  }
+  assert.deepEqual(commands,['expert_expiry','expert_expiry','expert_expiry']);
+  await mountExpiryNotice(root,async()=>{throw Error();});
+  assert.match(root.innerHTML,/Vervaldata niet opgehaald/);
+});
+
+test('De selectie vraagt bijna verlopen cv’s op, markeert de datum en toont geen ongefilterde resultaten',async()=>{
+  const row={first_name:'Test',last_name:'Voorbeeld',email:'test@example.invalid',phone:'0612345678',
+    consented_at:'2026-01-03T11:00:00Z',expires_at:'2027-01-03T02:15:00Z',expiring:true};
+  const results={setAttribute(){}};
+  const fields={h2:{},input:{value:' test '},'.expert-results':results};
+  const root={isConnected:true,querySelector:key=>fields[key],addEventListener(){}};
+  const calls=[];
+  const render=rows=>mountExperts(root,{expiring:true,request:async(command,payload)=>{
+    calls.push({command,payload});
+    return {rows,total:rows.length};
+  }});
+  await render([row]);
+  assert.deepEqual(calls,[{command:'experts',payload:{query:'test',offset:0,expiring:true}}]);
+  assert.match(results.innerHTML,/class="expert-soon".*Vervalt op 3 jan\.? 2027/);
+  await render([{...row,expiring:false}]);
+  assert.doesNotMatch(results.innerHTML,/test@example/);
+  assert.match(results.innerHTML,/role="alert"/);
+  fields.input.value='';
+  await render([]);
+  assert.match(results.innerHTML,/Er verlopen geen cv’s binnen 2 maanden/);
+});
+
 async function get(path) {
   let body;
   await serve({url:path,method:'GET'},{

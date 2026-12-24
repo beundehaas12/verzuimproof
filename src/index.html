@@ -435,8 +435,7 @@
           </div>
           <p class="field-error" id="newsletter-email-error" hidden data-en="Enter a valid email address.">Vul een geldig e-mailadres in.</p>
         </div>
-        <div role="status" hidden tabindex="-1">
-          <span class="success-icon" aria-hidden="true"><svg class="icon"><use href="#lucide-check"/></svg></span>
+        <div class="form-success" role="status" hidden tabindex="-1">
           <div>
             <strong data-notice="subscribed" hidden data-en="Thanks for subscribing!">Bedankt voor je inschrijving!</strong>
             <strong data-notice="duplicate" hidden data-en="This email address is already subscribed.">Dit e-mailadres is al ingeschreven.</strong>
@@ -500,6 +499,10 @@
       <h2 id="expert-pool-title" hidden>
         <span class="dialog-section" data-en="Work with us">Samenwerken</span>
         <span data-en="Join as an expert">Aanmelden als expert</span>
+      </h2>
+      <h2 id="expert-sent-title" tabindex="-1" aria-describedby="expert-sent-message" hidden>
+        <span class="dialog-section" data-en="Work with us">Samenwerken</span>
+        <span data-en="Registration received">Aanmelding ontvangen</span>
       </h2>
       <h2 id="privacy-title" hidden>
         <span class="dialog-section" data-en="Information">Informatie</span>
@@ -647,10 +650,6 @@
           <span class="form-error" role="alert" tabindex="-1" hidden></span>
           <button type="submit" class="btn"><span data-idle data-en="Join the expert pool">Aanmelden voor de expertpool</span><span data-sending hidden data-en="Sending…">Versturen…</span></button>
         </form>
-        <div role="status" tabindex="-1" hidden>
-          <h3 data-en="Thank you for joining!">Bedankt voor je aanmelding!</h3>
-          <p data-en="We’ve received your details and CV. We’ll get in touch if we have a suitable assignment.">We hebben je gegevens en cv ontvangen. We nemen contact op als er een opdracht bij je past.</p>
-        </div>
       </section>
       <section id="privacy" hidden>
         <h3 data-newsletter-privacy data-en="Contact form">Contactformulier</h3>
@@ -677,8 +676,7 @@
               <p class="field-error" id="unsubscribe-email-error" hidden data-en="Enter a valid email address.">Vul een geldig e-mailadres in.</p>
               <p class="unsubscribe-note" data-en="We take your address off the list immediately and keep it separately only until we finish processing your request.">We halen je adres direct van de lijst en bewaren het apart tot je afmelding is verwerkt.</p>
             </div>
-            <div role="status" hidden tabindex="-1">
-              <span class="success-icon" aria-hidden="true"><svg class="icon"><use href="#lucide-check"/></svg></span>
+            <div class="form-success" role="status" hidden tabindex="-1">
               <strong data-notice="unsubscribed" hidden data-en="This email address is no longer on our mailing list.">Dit e-mailadres staat niet meer op onze verzendlijst.</strong>
             </div>
             <p class="field-error" role="alert" hidden>
@@ -780,26 +778,22 @@
         </p>
       </form>
     </div>
-    <div class="dialog-body" id="contact-result" hidden>
+  </dialog>
+
+  <template id="success-icon">
+    <span class="success-icon" aria-hidden="true"><svg class="icon"><use href="#lucide-check"/></svg></span>
+  </template>
+  <template id="dialog-receipt">
+    <div class="dialog-body" hidden>
       <div class="receipt">
-        <div class="receipt-message">
-          <span class="success-icon" aria-hidden="true"><svg class="icon"><use href="#lucide-check"/></svg></span>
-          <p id="sent-message"></p>
+        <div class="form-success">
+          <p class="success-message"></p>
         </div>
-        <dl class="receipt-details">
-          <div>
-            <dt id="sent-subject-label"></dt>
-            <dd id="sent-subject"></dd>
-          </div>
-          <div>
-            <dt id="sent-channel-label"></dt>
-            <dd id="sent-channel"></dd>
-          </div>
-        </dl>
-        <button class="btn" type="button" id="sent-close"></button>
+        <dl class="receipt-details" hidden></dl>
+        <button class="btn" type="button"></button>
       </div>
     </div>
-  </dialog>
+  </template>
   <noscript><p class="wrap">Schakel JavaScript in voor de taalkeuze, dienstinformatie en het contactformulier. <span lang="en">Enable JavaScript for English, service details and the contact form.</span></p></noscript>
 </body>
 </html>

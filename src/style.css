@@ -428,7 +428,7 @@ details p{font-size:1rem;margin-top:.3rem;max-width:94%}
 .newsletter-entry .btn{flex:none;padding:.75rem 1.55rem;font-size:1rem;min-height:3rem}
 .newsletter-entry .btn:hover{transform:none;box-shadow:none}
 .newsletter-trap{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-:is(#newsletter-form,#unsubscribe-form) [role=status]{
+.form-success[role=status]{
   display:flex;align-items:center;gap:1rem;outline:0;min-height:3.75rem;
 }
 .newsletter strong{display:block;font-size:1.16rem;letter-spacing:-.02em}
@@ -680,11 +680,11 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
   .plan-tabs{margin-bottom:.375rem}
 }
 
-/* Contact */
-#contact[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+/* Vensters met een formulier en bevestiging */
+dialog[open]:has(> .dialog-body[inert]){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 /* Eén plek voor beide stappen. Het lege formulier bepaalt ook na verzenden de vensterhoogte. */
-#contact .dialog-body{grid-area:2/1}
-#contact .dialog-body[inert]{visibility:hidden}
+dialog > .dialog-body{grid-area:2/1}
+dialog > .dialog-body[inert]{visibility:hidden}
 #contact form{display:grid;grid-template-columns:minmax(0,1fr);gap:1.15rem}
 .contact-subject{
   display:grid;gap:.3rem;padding:.9rem 1.1rem;
@@ -751,15 +751,15 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
   .contact-details{grid-template-columns:minmax(0,1fr)}
 }
 
-/* Bevestigingen bij contact en nieuwsbrief */
+/* Bevestigingen van formulieren */
 .success-icon{
   flex:none;display:grid;place-items:center;width:2.75rem;aspect-ratio:1;
   background:var(--mint);color:var(--teal);border-radius:50%;
 }
 .success-icon .icon{width:51%;height:51%;stroke-width:2.3}
-#sent-title{outline:none}
+.dialog-head h2[tabindex="-1"]{outline:none}
 .receipt{min-height:100%;display:flex;flex-direction:column;gap:clamp(1rem,3vh,1.65rem)}
-.receipt-message{
+.receipt .form-success{
   flex:1;display:grid;justify-items:center;align-content:center;
   text-align:center;gap:1.8rem;padding-block:clamp(1.75rem,4vh,3rem);
 }
@@ -767,8 +767,8 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
   width:clamp(3.75rem,8vh,4.75rem);background:var(--teal);color:white;
   box-shadow:0 0 0 .65rem var(--mint);
 }
-#sent-message{font-size:1.1rem;line-height:1.55;text-wrap:balance;max-width:28em}
-#sent-message em{
+.success-message{font-size:1.1rem;line-height:1.55;text-wrap:balance;max-width:28em}
+.success-message em{
   display:block;margin-bottom:.5rem;color:var(--teal);font:italic 430 clamp(2.6rem,5vw,3.3rem)/1.1 Newsreader,Georgia,serif;
   letter-spacing:-.03em;
 }
@@ -776,18 +776,18 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
 .receipt-details>div{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;flex-wrap:wrap}
 .receipt-details dt{font-size:.92rem;color:var(--muted)}
 .receipt-details dd{margin:0;font-weight:625;letter-spacing:-.015em;overflow-wrap:anywhere}
-#sent-channel .icon{width:1.12em;height:1.12em;color:var(--teal);margin-right:.45rem;vertical-align:-.22em}
-#contact #sent-close{margin:0}
+.receipt-details .icon{width:1.12em;height:1.12em;color:var(--teal);margin-right:.45rem;vertical-align:-.22em}
+.receipt > .btn{margin:0}
 @media(max-width:480px){
   .receipt-details{padding:1rem 1.1rem}
   .receipt-details>div{flex-direction:column}
-  #sent-message{font-size:1rem}
+  .success-message{font-size:1rem}
 }
 @media(max-height:660px){
   .receipt{gap:.875rem}
-  .receipt-message{padding-block:.65rem;gap:1.25rem}
+  .receipt .form-success{padding-block:.65rem;gap:1.25rem}
   .receipt .success-icon{width:3rem;box-shadow:0 0 0 .45rem var(--mint)}
-  #sent-message em{font-size:2.25rem;margin-bottom:.3rem}
+  .success-message em{font-size:2.25rem;margin-bottom:.3rem}
   .receipt-details{gap:.65rem;padding:.75rem 1rem}
   .receipt-details>div{row-gap:.1rem}
 }
@@ -1104,7 +1104,8 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
 .cv-picker:hover .cv-button{background:#d2ede1}
 .cv-limit,#cv-hint{color:var(--muted);font-size:.88rem}
 #cv-hint{margin-top:.45rem;line-height:1.45}
-[data-file-name]:not(:empty){overflow-wrap:anywhere;flex-basis:100%;font-size:.93rem}
+.cv-picker:has([data-file-name]:not(:empty)) .cv-limit{display:none}
+[data-file-name]:not(:empty){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.93rem}
 .expert-consent{display:flex;gap:.65rem;line-height:1.45;font-size:.95rem;cursor:pointer}
 .expert-consent input{flex:none;width:1.2rem;height:1.2rem;accent-color:var(--teal);margin:.1rem 0 0}
 .expert-consent input[aria-invalid=true]{outline:1px solid #a52a26}

@@ -15,11 +15,13 @@ Deno.serve(async req => {
     const paths=await response.json();
     if(paths===null) return new Response(null,{status:403});
     if(!Array.isArray(paths)||!paths.every(name=>/^[0-9a-f-]{36}\.pdf$/.test(name))) throw Error();
-    if(paths.length) {
+    // A week of expired applications can exceed Storage's limit per request.
+    for(let start=0;start<paths.length;start+=1000) {
+      const prefixes=paths.slice(start,start+1000);
       const removed=await fetch(project+'/storage/v1/object/vp-expert-cvs',{
-        method:'DELETE',headers,body:JSON.stringify({prefixes:paths}),redirect:'error',signal:AbortSignal.timeout(8000)
+        method:'DELETE',headers,body:JSON.stringify({prefixes}),redirect:'error',signal:AbortSignal.timeout(8000)
       });
-      if(!removed.ok || (await removed.json()).length!==paths.length) throw Error();
+      if(!removed.ok || (await removed.json()).length!==prefixes.length) throw Error();
     }
     return new Response(null,{status:204});
   } catch {

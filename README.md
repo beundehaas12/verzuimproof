@@ -23,11 +23,13 @@ De Vercel-functie `/api/contact` verzendt via TLS naar `smtp.strato.de` op poort
 
 ## Experts
 
-Via **Aanmelden als expert** onderaan elke pagina kunnen zelfstandigen zich aanmelden voor toekomstige opdrachten. De aanmelding vraagt voornaam, achternaam, e-mailadres, telefoonnummer, een pdf van maximaal 3 MB en toestemming voor één jaar. Voorbeelden versturen geen gegevens. De Nederlandse en Engelse toestemmingszinnen hebben dezelfde versie `expert-pool-v1`. Bewaar bij een wijziging de oude tekst in de versiegeschiedenis en verhoog de versie in formulier, API en database.
+Via **Aanmelden als expert** onderaan elke pagina kunnen zelfstandigen zich aanmelden voor toekomstige opdrachten. De aanmelding vraagt voornaam, achternaam, e-mailadres, telefoonnummer, een pdf van maximaal 3 MB en toestemming voor maximaal één jaar. Voorbeelden versturen geen gegevens. De Nederlandse en Engelse toestemmingszinnen hebben dezelfde versie `expert-pool-v1`. Bewaar bij een wijziging de oude tekst in de versiegeschiedenis en verhoog de versie in formulier, API en database.
 
 Onder **Website → Experts** zoek je in de actuele aanmeldingen op naam, e-mail of telefoonnummer. Daar kun je iemand mailen of bellen en het cv downloaden. Controleer het bestand voor je het opent. De website controleert het pdf-formaat en de grootte, maar scant niet op malware. Er gaat geen kopie naar de contactmailbox, nieuwsbrief of inhoudsexport.
 
-De toelichting bij de toestemming en de privacyverklaring tonen het openbare e-mailadres uit Contact of, als dat ontbreekt, het telefoonnummer. Bij intrekking verifieer je het verzoek, verwijder je de betreffende aanmeldingen met het prullenbakje en wis je eventuele gedownloade kopieën. Het dashboard sluit de toegang meteen af. Na een jaar vervalt de toegang automatisch. [Opslag en opruiming](supabase/README.md#expertpool) beschrijft de technische verwerking.
+Op **Overzicht** en bij **Experts** verschijnt een melding zodra er cv’s binnen twee maanden verlopen. Klik op de melding om de betreffende experts te zien, met de eerstvolgende vervaldatum bovenaan. Via **Alle experts** ga je terug naar de hele pool.
+
+De toelichting bij de toestemming en de privacyverklaring tonen het openbare e-mailadres uit Contact of, als dat ontbreekt, het telefoonnummer. Bij intrekking verifieer je het verzoek, verwijder je de betreffende aanmeldingen met het prullenbakje en wis je eventuele gedownloade kopieën. Het dashboard sluit de toegang meteen af en verwijdert ook het cv uit Storage. Als Storage dit niet bevestigt, zie je een waarschuwing en volgt er op zondag een nieuwe controle. De aanmelding vervalt op de laatste wekelijkse opruimronde binnen de termijn van één jaar. [Opslag en opruiming](supabase/README.md#expertpool) beschrijft de technische verwerking.
 
 ## Nieuwsbrief
 
@@ -153,6 +155,7 @@ Kopieer een bestand uit **src/artikelen** en geef het een unieke naam met kleine
 - **src/index.html** bevat de navigatie, de tarieven, het contactformulier en de teksten. Zet Engelse vertalingen op de afzonderlijke tekstelementen in `data-en`. De attributen `data-en-label`, `data-en-alt` en `data-en-content` vertalen toegankelijkheidslabels, beeldbeschrijvingen en de metabeschrijving.
 - **src/style.css** bevat de huisstijl Rust, de navigatiebalk en de aanpassingen voor verschillende schermgroottes.
 - **src/app.js** regelt de taalkeuze, dialoogvensters, de vergelijking van dossierchecks en abonnementen en het contactformulier.
+- **src/form-success.js** regelt het vinkje, de focus en het wisselen tussen invoer en bevestiging. Gebruik `formSuccess` voor een compacte melding op de plek van het formulier, zoals bij de nieuwsbrief. Gebruik `dialogReceipt(form, heading)` voor een bevestiging in hetzelfde venster. Roep na een geslaagde verzending `show(tekst, regels)` aan. De tekst kan beginnen met een korte aanhef zoals ‘Bedankt!’. De optionele regels tonen een samenvatting, zoals het onderwerp en de contactvoorkeur. Houd persoonsgegevens buiten die samenvatting.
 - De pictogrammen komen uit [Lucide](https://lucide.dev/) 0.544.0. De SVG-vormen uit `lucide-react` staan als symbolen met het voorvoegsel `lucide-` in **src/index.html**. Voor het groene CROV-zegel gebruiken we `badge-check` met een witte vink. De [licentietekst](src/assets/lucide-LICENSE.txt) gaat mee in de productiebuild en in het losse HTML-bestand.
 - **src/assets** bevat de foto’s, de lettertypen en hun licenties. [Beeldmateriaal.md](Beeldmateriaal.md) licht de fictieve fotografie toe.
 - [Poortwachter.md](Poortwachter.md) bevat de achtergrondinformatie en bronnen voor de Dossier Check en CROV.
