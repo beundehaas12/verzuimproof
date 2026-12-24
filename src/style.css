@@ -493,7 +493,7 @@ footer{padding-bottom:env(safe-area-inset-bottom, 0px)}
 .public-details{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.65rem 1rem;margin:1.2rem 0;overflow-wrap:anywhere;line-height:1.5}
 .public-details dt{font-weight:600;color:var(--ink)}
 .public-details dd{margin:0}
-.public-details a,.policy-link a{text-decoration:underline;text-underline-offset:.2em;color:var(--teal)}
+.public-details a,.policy-link button{text-decoration:underline;text-underline-offset:.2em;color:var(--teal)}
 .policy-link,.public-notice{overflow-wrap:anywhere;white-space:pre-line}
 .policy-link,.newsletter .public-notice{font-size:.92rem;margin-block:.6rem;line-height:1.5}
 .policy-link p{font-size:inherit;margin:0 0 .4rem}
@@ -693,17 +693,17 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
   }
 }
 @media(max-width:600px){
-  :is(#info,#contact){
+  :is(#info,#contact,#privacy-dialog){
     --inset:clamp(1rem,5vw,1.5rem);
     inset:auto 0 0;margin:0;width:100%;max-height:none;
     height:calc(100vh - var(--masthead-height));
     height:calc(100dvh - var(--masthead-height));
     border-radius:1.55rem 1.55rem 0 0;
   }
-  :is(#info,#contact)::backdrop{-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
+  :is(#info,#contact,#privacy-dialog)::backdrop{-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
   /* Safari neemt de achtergrondkleur over achter de werkbalk. Laat de
      donkere bovenrand net achter de afgeronde hoeken doorlopen. */
-  :is(#info,#contact)::backdrop{
+  :is(#info,#contact,#privacy-dialog)::backdrop{
     background-color:var(--paper,#fff);background-clip:padding-box;
     border-top:calc(var(--masthead-height,70px) + 2rem) solid var(--dim);
   }
@@ -712,8 +712,8 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
   .dialog-head h2{font-size:clamp(1.23rem,5.6vw,1.5rem);row-gap:.25rem}
   .dialog-back{font-size:.81rem}
   .dialog-section{font-size:.7rem}
-  #info .dialog-body{flex-grow:1}
-  :is(#info:not(.wide),#contact) .dialog-body{
+  :is(#info,#privacy-dialog) .dialog-body{flex-grow:1}
+  :is(#info:not(.wide),#contact,#privacy-dialog) .dialog-body{
     padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px));
   }
   .dialog-body .btn{width:100%}

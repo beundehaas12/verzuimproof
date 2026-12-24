@@ -4,7 +4,7 @@ function startExperts(settings) {
   const receipt=dialogReceipt(signup,$('#expert-sent-title'));
   const alert=$('[role=alert]',signup);
   const picker=controls.cv, label=$('[data-file-name]',signup);
-  const privacy=$('[data-expert-privacy]',info);
+  const privacy=$('#privacy [data-expert-privacy]');
   const contactLink=$('[data-expert-contact]',privacy);
   const privacyEmail=settings.privacyEmail||settings.email;
   contactLink.href=privacyEmail?'mailto:'+privacyEmail:callLink.href;

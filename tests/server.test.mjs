@@ -257,7 +257,8 @@ test('Nederlandse startpagina met drie dienstkaarten, taalkeuze en passende cont
     assert.ok(mobileMenu.includes('href="#'+id+'"'),id);
   }
   for (const [,key] of html.matchAll(/data-info="([^"]+)"/g)) {
-    assert.ok(html.includes('id="'+key+'" hidden'),key);
+    if (key==='privacy') assert.match(html,/<dialog id="privacy-dialog"[^>]*>.*?<section id="privacy">/s);
+    else assert.ok(html.includes('id="'+key+'" hidden'),key);
     assert.ok(html.includes('id="'+key+'-title"'),key);
   }
   assert.match(html,/class="service-help".*?Hulp nodig bij je keuze.*?data-contact="keuzehulp".*?Stel je vraag/s);
@@ -267,7 +268,7 @@ test('Nederlandse startpagina met drie dienstkaarten, taalkeuze en passende cont
 test('Elk venster opent met focus op het venster en een aparte sluitknop naast de kop',async()=>{
   const html=(await request('/')).body.toString();
   const dialogs=[...html.matchAll(/<dialog ([^>]*)>(.*?)<\/dialog>/gs)];
-  assert.equal(dialogs.length,3);
+  assert.equal(dialogs.length,4);
   for (const [,attributes,body] of dialogs) {
     assert.match(attributes,/\bautofocus\b/);
     assert.doesNotMatch(body,/\bautofocus\b/);
@@ -275,6 +276,17 @@ test('Elk venster opent met focus op het venster en een aparte sluitknop naast d
     assert.match(head,/class="(?:menu-head wrap|dialog-head)"/);
     assert.match(head,/class="(?:menu-close|close)".*?href="#lucide-x"/s);
     assert.equal(body.match(/href="#lucide-x"/g).length,1);
+  }
+});
+test('De formulieren en footer gebruiken gewone knoppen voor één gedeeld privacyvenster',async()=>{
+  const html=(await request('/')).body.toString();
+  const privacy=html.match(/<dialog id="privacy-dialog" aria-labelledby="privacy-title"[^>]*>(.*?)<\/dialog>/s)?.[1];
+  assert.match(privacy,/<section id="privacy">/);
+  assert.equal(html.match(/id="privacy"/g)?.length,1);
+  for (const block of [/<form method="dialog".*?<\/form>/s,/<form id="expert-form".*?<\/form>/s,/<footer\b.*?<\/footer>/s]) {
+    const body=html.match(block)?.[0];
+    assert.match(body,/<button type="button" data-info="privacy" aria-haspopup="dialog"/);
+    assert.doesNotMatch(body,/href="#privacy"/);
   }
 });
 test('Alle vensterkoppen tonen de sectie en het onderdeel in beide talen',async()=>{

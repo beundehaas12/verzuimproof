@@ -514,10 +514,6 @@
         <span class="dialog-section" data-en="Work with us">Samenwerken</span>
         <span data-en="Registration received">Aanmelding ontvangen</span>
       </h2>
-      <h2 id="privacy-title" hidden>
-        <span class="dialog-section" data-en="Information">Informatie</span>
-        <span data-en="Privacy">Privacy</span>
-      </h2>
       <button type="button" class="close" aria-label="Sluiten" data-en-label="Close"><svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg></button>
     </div>
       <div class="plan-tabs" data-section="dossier" role="tablist" aria-label="Dossierchecks" data-en-label="File reviews" hidden>
@@ -654,6 +650,9 @@
               <span data-en="I agree that Verzuimproof may keep my details and CV for up to one year and contact me about suitable assignments.">Ja, Verzuimproof mag de ingevulde gegevens en het cv maximaal één jaar bewaren om me te benaderen voor passende opdrachten.</span>
             </label>
             <details><summary data-en="Privacy and withdrawing consent">Privacy en toestemming intrekken</summary>
+              <div class="policy-link">
+                <button type="button" data-info="privacy" aria-haspopup="dialog" data-en="Privacy policy">Privacyverklaring</button>
+              </div>
               <div data-privacy-copy></div>
             </details>
           </div>
@@ -661,7 +660,27 @@
           <button type="submit" class="btn"><span data-idle data-en="Join the expert pool">Aanmelden voor de expertpool</span><span data-sending hidden data-en="Sending…">Versturen…</span></button>
         </form>
       </section>
-      <section id="privacy" hidden>
+      <p class="call-alternative" hidden>
+        <span data-en="Want to talk it over?">Even overleggen?</span>
+        <span data-call></span>
+      </p>
+    </div>
+  </dialog>
+
+  <dialog id="privacy-dialog" aria-labelledby="privacy-title" autofocus>
+    <div class="dialog-head">
+      <button type="button" class="dialog-back" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#lucide-chevron-right"/></svg>
+        <span></span>
+      </button>
+      <h2 id="privacy-title">
+        <span class="dialog-section" data-en="Information">Informatie</span>
+        <span data-en="Privacy">Privacy</span>
+      </h2>
+      <button type="button" class="close" aria-label="Sluiten" data-en-label="Close"><svg class="icon" aria-hidden="true"><use href="#lucide-x"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <section id="privacy">
         <h3 data-newsletter-privacy data-en="Contact form">Contactformulier</h3>
         <p data-en="When you submit the form, we receive your contact details, contact preference, message, subject and the page or section you came from by email. We use them to respond to your request. We do not store a copy in the website dashboard.">Als je het formulier verstuurt, ontvangen we je contactgegevens, contactvoorkeur, bericht, onderwerp en de pagina of sectie waar je vandaan komt per e-mail. We gebruiken die gegevens om je aanvraag te beantwoorden. We bewaren geen kopie in het websitebeheer.</p>
         <div data-expert-privacy>
@@ -705,10 +724,6 @@
         <h3 data-en="Visiting the site">Bezoek aan de website</h3>
         <p data-en="We do not use advertising or analytics cookies. Our hosting provider may process technical data to serve and protect the site. UWV’s privacy policy applies when you visit its website.">We gebruiken geen advertentie- of analysecookies. De hostingdienst kan technische gegevens verwerken om de pagina te tonen en te beveiligen. Voor de website van UWV geldt de eigen privacyverklaring van UWV.</p>
       </section>
-      <p class="call-alternative" hidden>
-        <span data-en="Want to talk it over?">Even overleggen?</span>
-        <span data-call></span>
-      </p>
     </div>
   </dialog>
 
@@ -776,6 +791,9 @@
           <label for="contact-message"><span data-en="Your message">Je bericht</span> <span class="optional" data-en="(optional)">(optioneel)</span></label>
           <textarea id="contact-message" name="message" rows="3" maxlength="4000" aria-describedby="message-hint"></textarea>
           <p id="message-hint" data-en="Please leave out employee names and medical details.">Deel geen namen of medische gegevens van medewerkers.</p>
+        </div>
+        <div class="policy-link">
+          <button type="button" data-info="privacy" aria-haspopup="dialog" data-en="Privacy policy">Privacyverklaring</button>
         </div>
         <p class="form-error" role="alert" hidden data-en="We couldn’t confirm your request. Try again later or give us a call.">We konden je aanvraag niet bevestigen. Probeer het later opnieuw of bel ons.</p>
         <button class="btn" type="submit">

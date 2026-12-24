@@ -75,7 +75,7 @@ export function bindings(doc,id) {
   const nodes = selector => all(doc,groups[id][1]).flatMap(root=>all(root,selector));
   const buttons = nodes('.btn[data-contact],.text-btn,.ask,.credential,.actions a,.reading-link,.quick-link');
   const texts = nodes('[data-en],[data-en-content],[data-en-alt],.foot-inner small')
-    .filter(el=>!el.closest('[data-newsletter-privacy],[data-cookie-options],[data-expert-privacy],[data-info="expert-pool"],.foot-heading'))
+    .filter(el=>!el.closest('[data-newsletter-privacy],[data-cookie-options],[data-expert-privacy],[data-info="expert-pool"],.foot-heading,.policy-link'))
     .filter(el=>id==='cookies'||!el.closest(groups.cookies[1]))
     // Older hero revisions store the subtitle on the section, separately from the button.
     .filter(el=>(el.matches('.review-benefit') || !buttons.some(button=>button.contains(el))) && !el.closest('[data-info]:is(.menu-services button,.nav-popup button)') &&

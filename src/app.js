@@ -7,6 +7,7 @@ const toggle = $('.nav-toggle');
 const serviceMenu = $('#service-menu');
 const info = $('#info');
 const contact = $('#contact');
+const privacyDialog = $('#privacy-dialog');
 const compact = window.matchMedia('(max-width:940px)');
 
 // Safari kan bij herstel van de focus na dialog.close() toch :focus-visible
@@ -36,7 +37,7 @@ if (statusColor?.offsetHeight) {
   window.addEventListener('pageshow', refreshStatusColor);
   window.addEventListener('focus', refreshStatusColor);
   document.addEventListener('visibilitychange', refreshStatusColor);
-  for (const modal of [mobileMenu, info, contact]) modal.addEventListener('close', refreshStatusColor);
+  for (const modal of [mobileMenu, info, contact, privacyDialog]) modal.addEventListener('close', refreshStatusColor);
 }
 
 // Alle belopties gebruiken dezelfde link en toegankelijke naam als de bovenbalk.
@@ -177,7 +178,7 @@ function showServices(open) {
   toggle.setAttribute('aria-expanded', String(open));
   serviceMenu.hidden = !open;
 }
-// Houd slechts één venster open. De vorige stap blijft beschikbaar via de kop.
+// Bij gewone stappen sluiten we het vorige venster. Privacy laat het formulier open.
 const previousDialogs = [];
 function rememberStep(trigger) {
   const parent = trigger.closest('dialog');
@@ -189,20 +190,19 @@ function rememberStep(trigger) {
   previousDialogs.push({dialog:parent, trigger, scrollTop:scroller.scrollTop});
   parent.close();
 }
-function updateBackButton(dialog) {
+function updateBackButton(dialog, previous = previousDialogs.at(-1)?.dialog) {
   const button = $('.dialog-back', dialog);
-  const previous = previousDialogs.at(-1);
   button.hidden = !previous;
   if (!previous) return;
-  const label = previous.dialog === mobileMenu
+  const label = previous === mobileMenu
     ? mobileMenu.getAttribute('aria-label')
-    : $('.dialog-head h2:not([hidden]) span:last-child', previous.dialog).textContent;
-  $('span', button).textContent = label;
+    : $('.dialog-head h2:not([hidden]) span:last-child', previous).textContent;
+  $('span', button).textContent = dialog === privacyDialog ? translate('Terug', 'Back') : label;
   button.setAttribute('aria-label', translate('Terug naar ', 'Back to ') + label);
 }
-function openDialog(dialog, scrollTop = 0) {
+function openDialog(dialog, scrollTop = 0, previous) {
   if (dialog === mobileMenu) menu.setAttribute('aria-expanded', 'true');
-  else updateBackButton(dialog);
+  else updateBackButton(dialog, previous);
   dialog.showModal();
   if (document.activeElement !== dialog) dialog.focus({preventScroll:true});
   $('.dialog-body, .menu-scroll', dialog).scrollTop = scrollTop;
@@ -243,8 +243,9 @@ window.matchMedia('(max-width:1140px)').addEventListener('change', (event) => {
   showLanguages(false);
 });
 window.matchMedia('(max-width:760px)').addEventListener('change', () => showLanguages(false));
-for (const modal of [info, contact]) {
+for (const modal of [info, contact, privacyDialog]) {
   $('.dialog-back', modal).addEventListener('click', () => {
+    if (modal === privacyDialog) return modal.close();
     const previous = previousDialogs.pop();
     if (!previous) return;
     modal.close();
@@ -260,14 +261,17 @@ document.addEventListener('click', (event) => {
   const target = event.target.closest('button,a');
   if (!languageMenu.hidden && !event.target.closest('#language')) showLanguages(false);
   if (!event.target.closest('.services-nav')) showServices(false);
-  if (target?.closest('.nav-popup')) {
+  const inMenu = target?.closest('.nav-popup');
+  if (inMenu) {
     if (target.matches('button')) toggle.focus({preventScroll:true});
     showServices(false);
-  } else if (target?.matches('[data-info],[data-contact]') && !target.closest('dialog')) {
-    // Safari focust een aangeklikte knop niet altijd. Bewaar zo het juiste terugkeerpunt.
-    target.focus({preventScroll:true});
   }
   if (!target?.matches('[data-contact],[data-info]')) return;
+  const parent = target.closest('dialog');
+  // Safari focust een aangeklikte knop niet altijd. Bewaar zo het juiste terugkeerpunt.
+  if (!inMenu && (!parent || target.dataset.info === 'privacy')) target.focus({preventScroll:true});
+  // Sluiten van het onderliggende venster zou ook de invoer en het gekozen cv wissen.
+  if (target.dataset.info === 'privacy') return openDialog(privacyDialog, 0, parent);
   const source = target.closest('[data-source]').dataset.source;
   rememberStep(target);
   if (target.hasAttribute('data-contact')) {
@@ -544,6 +548,7 @@ contact.addEventListener('close', () => {
 
 // Open a preview without firing a configurable CTA (which might be a phone link).
 if (settings.open === 'contact') openContact('algemeen', 'Voorbeeld');
+else if (settings.open === 'privacy') openDialog(privacyDialog);
 else if (settings.open) {
   info.dataset.source='Voorbeeld';
   showInfo(settings.open,settings.option);

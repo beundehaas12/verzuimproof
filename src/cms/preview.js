@@ -231,10 +231,11 @@ function applyLegal(doc,data) {
   button.setAttribute('aria-haspopup','dialog');
   if(data.email||Object.values(data.company).some(Boolean)||Object.values(data.business).some(pair=>pair.some(Boolean)))
     footer.querySelector('[data-info="privacy"]').before(button);
-  const title=get('#privacy-title').cloneNode(false);
+  const title=node('h2');
   title.id='bedrijf-title';
+  title.hidden=true;
   title.append(node('span',heading));
-  get('#privacy-title').after(title);
+  get('#info .close').before(title);
   const company=node('section');
   company.id='bedrijf';
   company.hidden=true;
@@ -243,8 +244,8 @@ function applyLegal(doc,data) {
     const paragraph=notice(key,'business');
     if(paragraph) company.append(node('h3',[nl,en]),paragraph);
   }
+  get('#info .call-alternative').before(company);
   const privacy=get('#privacy');
-  privacy.before(company);
   const contact=privacy.querySelector('h3 + p');
   const employee=get('#cookie-details').previousElementSibling;
   const newsletter=get(privacyDefaults.newsletter_intro);
@@ -274,19 +275,8 @@ function applyLegal(doc,data) {
   // The newsletter sits directly above the footer's privacy button.
   const signupNotice=notice('newsletter_summary');
   if(signupNotice) get('#newsletter-form .newsletter-fields').append(signupNotice);
-  // Open the policy separately from the other dialogs to keep entered data intact.
-  for(const [selector,key] of [['#contact .form-error','contact_summary'],['#expert-form [data-privacy-copy]',null]]) {
-    const block=node('div');
-    block.className='policy-link';
-    const summary=key&&notice(key);
-    if(summary) block.append(summary);
-    const link=node('a',['Privacyverklaring','Privacy policy']);
-    link.href='#privacy';
-    link.target='_blank';
-    link.rel='noopener';
-    block.append(link);
-    get(selector).before(block);
-  }
+  const contactNotice=notice('contact_summary');
+  if(contactNotice) get('#contact .policy-link').prepend(contactNotice);
 }
 function applyDocument(doc,data,docs,slug) {
   const get=sel=>doc.querySelector(sel);
