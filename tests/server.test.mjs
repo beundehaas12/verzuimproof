@@ -58,6 +58,10 @@ test('De lokale foutpagina werkt zonder scripts op diepe URLs en in beide talen'
     assert.match(headers['Content-Security-Policy'],/script-src 'self'/);
     assert.ok(body.includes('<html lang="'+lang+'">'));
     assert.match(body,/name="robots" content="noindex,follow"/);
+    const footer=body.match(/<footer class="site-footer"[^>]*>.*?<\/footer>/s)[0];
+    assert.match(footer,/class="foot-top" href="#top"/);
+    for (const hash of ['diensten','werkwijze','vragen']) assert.ok(footer.includes('#'+hash+'"'));
+    assert.doesNotMatch(footer,/data-call|<button|cookie-settings/);
     assert.doesNotMatch(body,/<script|data-apikey|rel="canonical"/);
     const css=body.match(/href="(\/assets\/style\.[a-f0-9]+\.css)"/)[1];
     assert.equal((await request(css)).status,200);

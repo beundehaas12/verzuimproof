@@ -29,7 +29,7 @@
 body,h1,h2,h3,h4,p,ul{margin:0}
 body{background:var(--paper);overflow-wrap:break-word}
 @media (min-width:761px){:root{scrollbar-gutter:stable}}
-:root:has(dialog[open]),body:has(dialog[open]){overflow:hidden}
+:is(:root,body):has(dialog:is([open],:popover-open)){overflow:hidden}
 [hidden]{display:none!important}
 img{display:block;max-width:100%;height:auto}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -449,7 +449,7 @@ details p{font-size:1rem;margin-top:.3rem;max-width:94%}
   .newsletter-entry .btn{min-height:2.8rem;padding:.65rem 1.1rem;font-size:.94rem}
 }
 footer{padding-bottom:env(safe-area-inset-bottom, 0px)}
-.site-footer,.maintenance footer{background:var(--paper);border-top:1px solid var(--border)}
+.site-footer{background:var(--paper);border-top:1px solid var(--border)}
 .foot-inner{
   --footer-gap:clamp(1.6rem,4vw,4rem);
   display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,2fr) auto;align-items:start;
@@ -469,6 +469,10 @@ footer{padding-bottom:env(safe-area-inset-bottom, 0px)}
 }
 .foot-top:is(:hover,:focus-visible){background:var(--deep);color:white;border-color:var(--deep);transform:translateY(-2px)}
 .foot-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--footer-gap)}
+.foot-links>div:only-child{grid-column:1/-1}
+@media(min-width:741px){
+  .foot-links>div:only-child{justify-self:center}
+}
 .foot-heading{
   display:flex;align-items:center;gap:.65rem;min-height:44px;margin:0 0 .45rem;
   color:var(--teal);font-weight:730;font-size:.77rem;line-height:1.4;letter-spacing:.13em;text-transform:uppercase
@@ -575,7 +579,7 @@ dialog{
   border-radius:1.55rem;background:var(--paper);color:var(--ink);
   overflow:hidden;box-shadow:0 24px 80px #07282333,0 2px 9px #0728230d;
 }
-dialog[open]{display:flex;flex-direction:column;animation:fade .18s ease-out}
+dialog:is([open],:popover-open){display:flex;flex-direction:column;animation:fade .18s ease-out}
 dialog:focus{outline:none}
 dialog::backdrop{
   --dim:rgba(18,30,29,.32);background:var(--dim);
@@ -695,17 +699,17 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
   }
 }
 @media(max-width:600px){
-  :is(#info,#contact,#privacy-dialog){
+  :is(#info,#contact,#privacy-dialog,.legal-panel){
     --inset:clamp(1rem,5vw,1.5rem);
     inset:auto 0 0;margin:0;width:100%;max-height:none;
     height:calc(100vh - var(--masthead-height));
     height:calc(100dvh - var(--masthead-height));
     border-radius:1.55rem 1.55rem 0 0;
   }
-  :is(#info,#contact,#privacy-dialog)::backdrop{-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
+  :is(#info,#contact,#privacy-dialog,.legal-panel)::backdrop{-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
   /* Safari neemt de achtergrondkleur over achter de werkbalk. Laat de
      donkere bovenrand net achter de afgeronde hoeken doorlopen. */
-  :is(#info,#contact,#privacy-dialog)::backdrop{
+  :is(#info,#contact,#privacy-dialog,.legal-panel)::backdrop{
     background-color:var(--paper,#fff);background-clip:padding-box;
     border-top:calc(var(--masthead-height,70px) + 2rem) solid var(--dim);
   }
@@ -714,8 +718,8 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
   .dialog-head h2{font-size:clamp(1.23rem,5.6vw,1.5rem);row-gap:.25rem}
   .dialog-back{font-size:.81rem}
   .dialog-section{font-size:.7rem}
-  :is(#info,#privacy-dialog) .dialog-body{flex-grow:1}
-  :is(#info:not(.wide),#contact,#privacy-dialog) .dialog-body{
+  :is(#info,#privacy-dialog,.legal-panel) .dialog-body{flex-grow:1}
+  :is(#info:not(.wide),#contact,#privacy-dialog,.legal-panel) .dialog-body{
     padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px));
   }
   .dialog-body .btn{width:100%}
@@ -1098,26 +1102,13 @@ dialog > .dialog-body[inert]{visibility:hidden}
 .missing .intro{max-width:23em}
 .missing .btn.outline .icon{width:1.2em;height:1.2em;stroke-width:1.8}
 .missing-art{display:block;width:100%;height:auto}
-.missing-foot,.missing-foot nav{display:flex;align-items:center;justify-content:space-between}
-.missing-foot{min-height:var(--header);padding-block:.8rem;color:var(--text);font-size:.97rem}
-.missing-foot small{font-size:.9rem;color:var(--muted)}
-.missing-foot nav{gap:clamp(1rem,3vw,3rem);font-weight:550}
-.missing-foot a{display:flex;align-items:center;min-height:44px}
-.maintenance .foot-meta,.maintenance .legal-info{max-width:52rem}
-.maintenance .foot-meta{margin-top:0;border-top:0}
-.maintenance .foot-meta small:only-child{margin-inline:auto}
-.maintenance .legal-info{padding-top:.6rem}
-.legal-info details,.legal-info details:first-child{border-top:0;padding:0;overflow-wrap:anywhere}
-.legal-info details[open]{padding-bottom:1rem}
-.legal-info summary,.legal-terms{font-size:1rem;line-height:1.5;font-weight:600;color:var(--deep);cursor:pointer;padding:1rem 2rem 1rem 0}
-.legal-terms{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-right:.4rem}
-.legal-terms span{font-size:1.18rem;line-height:1}
-.legal-terms:hover{text-decoration:underline;text-underline-offset:.2em}
-.legal-info summary::after{content:'+';position:absolute;right:.4rem;font-size:1.35rem}
-.legal-info details[open] summary::after{content:'−'}
-.legal-info [id]{scroll-margin-top:calc(var(--header) + 4rem)}
-.legal-info h3{margin-top:1rem;font-size:1.05rem}
-.legal-info .public-notice{font-size:1rem;line-height:1.55}
+/* Oudere browsers zonder popovers tonen de beschikbare informatie direct. */
+@supports not selector(:popover-open){
+  .foot-links [popovertarget],.legal-panel .close{display:none}
+  .maintenance .legal-panel[popover]{
+    display:block;position:static;width:100%;height:auto;max-height:none;box-shadow:none;
+  }
+}
 .maintenance .intro{max-width:22em}
 @media(max-width:850px){
   .missing-inner{grid-template-columns:100%;justify-items:center;gap:1.5rem;text-align:center;padding-block:1.65rem 2.5rem}
@@ -1126,7 +1117,6 @@ dialog > .dialog-body[inert]{visibility:hidden}
   .missing .eyebrow:before,.missing .eyebrow:after{content:"";display:block;width:2.55em;height:2px;background:currentColor}
   .missing h1{font-size:clamp(2.85rem,12.4vw,4.35rem);margin-block:.85rem 1rem}
   .missing .intro{margin-inline:auto;max-width:22em}
-  .missing-foot{font-size:.9rem}
 }
 @media(max-width:600px){
   .missing .mobile-languages{grid-template-columns:repeat(2,2.85rem)}
@@ -1134,9 +1124,6 @@ dialog > .dialog-body[inert]{visibility:hidden}
   .missing .actions{display:grid;max-width:23rem;grid-template-columns:1fr;margin-inline:auto}
   .missing .btn .icon{display:inline-block}
   .missing .intro{font-size:1rem;max-width:20em}
-  .missing-foot{flex-direction:column-reverse;gap:.45rem;padding-block:.5rem 1.3rem}
-  .missing-foot nav{width:min(100%,23rem);gap:.5rem;font-size:clamp(.78rem,3.55vw,.94rem)}
-  .missing-foot small{font-size:.8rem}
 }
 @media(max-height:700px) and (max-width:600px){
   .missing-art{width:28svh}

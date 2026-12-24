@@ -1,9 +1,10 @@
 import {pathFor,resolveTemplateLink} from './routes.js';
 import {resolveCtas} from './ctas.js';
-import {template,groups,assets,bindings,initial,asEntry,serviceTypes,value,actionTarget,validSource} from './content.js';
+import {pageTemplate,groups,assets,bindings,initial,asEntry,serviceTypes,value,actionTarget,validSource} from './content.js';
 import {imageUrl,rememberImage} from './repository.js';
 import {renderPages} from './render.js';
-import {businessGroups,privacyGroups,fieldsOf,publicRows,translated,privacyDefaults,registrationNumbers,termsLink,companyFields} from './legal.js';
+import {businessGroups,privacyGroups,fieldsOf,publicRows,translated,privacyDefaults} from './legal.js';
+import {companyLabel} from './footer.js';
 
 const all=(root,sel)=>[...root.querySelectorAll(sel)];
 function put(el,text,attr='') {
@@ -208,33 +209,10 @@ function applyLegal(doc,data) {
     paragraph.className='public-notice';
     return paragraph;
   }
-  const footer=get('.foot-legal');
-  const terms=termsLink(data.company.terms_url);
-  if(terms) {
-    const link=node('a',companyFields.terms_url);
-    link.href=terms;
-    link.target='_blank';
-    link.rel='noopener noreferrer';
-    footer.querySelector('.cookie-settings').before(link);
-  }
-  const numbers=registrationNumbers(data.company);
-  if(numbers.length) {
-    const row=node('div');
-    row.className='foot-numbers';
-    for(const text of numbers) row.append(node('span',text));
-    get('.foot-meta').append(row);
-  }
-  const heading=['Bedrijfsgegevens','Company details'];
-  const button=node('button',heading);
-  button.type='button';
-  button.dataset.info='bedrijf';
-  button.setAttribute('aria-haspopup','dialog');
-  if(data.email||Object.values(data.company).some(Boolean)||Object.values(data.business).some(pair=>pair.some(Boolean)))
-    footer.querySelector('[data-info="privacy"]').before(button);
   const title=node('h2');
   title.id='bedrijf-title';
   title.hidden=true;
-  title.append(node('span',heading));
+  title.append(node('span',companyLabel));
   get('#info .close').before(title);
   const company=node('section');
   company.id='bedrijf';
@@ -299,12 +277,6 @@ function applyDocument(doc,data,docs,slug) {
   phone.querySelector('span').textContent=data.phone;
   phone.setAttribute('aria-label','Bel Verzuimproof op '+data.phone);
   phone.setAttribute('data-en-label','Call Verzuimproof on '+data.phone);
-  if (data.email) {
-    const a=get('.foot-email');
-    a.href='mailto:'+data.email;
-    a.querySelector('span').textContent=data.email;
-    a.hidden=false;
-  }
   for (const page of docs.filter(d=>d.kind==='page' && d.footer)) {
     const a=doc.createElement('a'); a.href='/?pagina='+page.slug;
     put(a,page.title); get('.foot-primary').append(a);
@@ -402,7 +374,7 @@ export function mount(params,record) {
   const direct=location.pathname.match(/^\/artikelen\/([a-z0-9-]+)\.html$/)?.[1];
   const slug=params.get('pagina') || data.docs.find(d=>d.id===direct)?.slug || direct;
   const docs=data.docs.filter(d=>d.status==='published'||(preview && d.id===record?.selected));
-  const pages=renderPages(template,docs.map(asEntry),record?.publication);
+  const pages=renderPages(pageTemplate(data),docs.map(asEntry),record?.publication);
   const page=slug && (pages.get('artikelen/'+slug+'.html') || pages.get('paginas/'+slug+'.html'));
   const doc=new DOMParser().parseFromString((page||pages.get('index.html')).html,'text/html');
   applyDocument(doc,data,docs,page?slug:null);

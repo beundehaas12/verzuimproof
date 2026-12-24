@@ -1,5 +1,6 @@
 import {illustration} from './missing.js';
-import {readLegal,legalColumns,publicRows,fieldsOf,businessGroups,privacyGroups,translated,registrationNumbers,termsLink,companyFields} from './legal.js';
+import {readLegal,legalColumns,publicRows,fieldsOf,businessGroups,privacyGroups,translated} from './legal.js';
+import {renderFooter,companyLabel,privacyLabel} from './footer.js';
 
 // Keep previews limited to the exact subset selected by cms.website_access.
 const visibleDuringMaintenance=new Set(['controller','maintenance','phone','contact_basis','contact_retention','logs',
@@ -12,10 +13,7 @@ export function maintenancePreview(url,work) {
 }
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-function legalInfo(site,en) {
-  const details=site.details;
-  if(!details) return '';
-  const work={...readLegal(details),email:details.email};
+function legalInfo(work,en) {
   const lang=en?1:0;
   const notices=(groups,source)=>fieldsOf(groups).map(([key,nl,english])=>{
     if(groups===privacyGroups&&!visibleDuringMaintenance.has(key)) return '';
@@ -26,15 +24,24 @@ function legalInfo(site,en) {
     const text=href?`<a href="${escape(href)}" rel="noreferrer">${escape(value)}</a>`:escape(value);
     return `<dt>${escape(label[lang])}</dt><dd>${text}</dd>`;
   }).join('');
-  function section(id,title,rows,body) {
+  // Native popovers keep the links and close controls usable without the site script.
+  function panel(id,labels,privacy,body) {
+    const rows=lines(privacy);
     if(!rows&&!body) return '';
-    return `<details><summary>${title}</summary><div id="${id}">${rows?'<dl class="public-details">'+rows+'</dl>':''}${body}</div></details>`;
+    return `<dialog class="legal-panel" popover id="${id}" aria-labelledby="${id}-title">
+      <div class="dialog-head">
+        <h2 id="${id}-title"><span class="dialog-section">${en?'Information':'Informatie'}</span><span>${labels[lang]}</span></h2>
+        <button type="button" class="close" popovertarget="${id}" popovertargetaction="hide" aria-label="${en?'Close':'Sluiten'}" autofocus>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">${rows?'<dl class="public-details">'+rows+'</dl>':''}${body}</div>
+    </dialog>`;
   }
-  const terms=termsLink(details.terms_url);
-  const content=section('bedrijf',en?'Company details':'Bedrijfsgegevens',lines(false),notices(businessGroups,work.business))+
-    section('privacy',en?'Privacy policy':'Privacyverklaring',lines(true),notices(privacyGroups,work.privacy))+
-    (terms?`<a class="legal-terms" href="${escape(terms)}" target="_blank" rel="noopener noreferrer">${companyFields.terms_url[lang]}<span aria-hidden="true">↗</span></a>`:'');
-  return content?'<div class="wrap legal-info">'+content+'</div>':'';
+  return {
+    company:panel('bedrijf',companyLabel,false,notices(businessGroups,work.business)),
+    privacy:panel('privacy',privacyLabel,true,notices(privacyGroups,work.privacy))
+  };
 }
 
 export function maintenancePage(url,site) {
@@ -49,9 +56,12 @@ export function maintenancePage(url,site) {
     : `<a href="${locale==='en'?'/en/':'/'}${preview}" lang="${locale}" hreflang="${locale}" aria-label="${name}">${locale.toUpperCase()}</a>`;
   const phone=/^\+[1-9]\d{6,14}$/.test(site.tel)&&/^[+\d ().-]{6,30}$/.test(site.phone);
   const title=en?'Website maintenance':'Website in onderhoud';
-  const numbers=registrationNumbers(site.details).map(pair=>`<span>${escape(pair[en?1:0])}</span>`).join('');
+  const work={...readLegal(site.details),email:site.details?.email};
+  const panels=legalInfo(work,en);
+  const footer=renderFooter({language,mode:'maintenance',company:work.company,email:work.email,
+    phone:phone?site.phone:'',tel:phone?site.tel:'',showCompany:!!panels.company,showPrivacy:!!panels.privacy});
   const body=`
-  <div class="missing maintenance">
+  <div class="missing maintenance" id="top">
     <header class="masthead">
       <div class="wrap head-inner">
         <span class="brand">Verzuim<span>proof</span></span>
@@ -78,12 +88,9 @@ export function maintenancePage(url,site) {
         ${illustration(503)}
       </div>
     </main>
-    <footer>${legalInfo(site,en)}
-      <div class="wrap foot-meta">
-        <small>© ${new Date().getFullYear()} Verzuimproof</small>
-        ${numbers?'<div class="foot-numbers">'+numbers+'</div>':''}
-      </div>
-    </footer>
+    ${footer}
+    ${panels.company}
+    ${panels.privacy}
   </div>`;
   return {language,title:title+' | Verzuimproof',body};
 }

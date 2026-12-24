@@ -1,3 +1,5 @@
+import {renderFooter} from './footer.js';
+
 // The error page works without the site script, a CMS snapshot or a second lookup.
 // Only the status and locale vary. Never echo the requested address in the HTML.
 export function missingPage(url,status=404,offline=false) {
@@ -21,7 +23,7 @@ export function missingPage(url,status=404,offline=false) {
     ? `<span aria-current="true" lang="${locale}" aria-label="${name}">${locale.toUpperCase()}</span>`
     : `<a href="${gone?'?lang='+locale:locale==='en'?'/en/404/':'/404/'}" lang="${locale}" hreflang="${locale}" aria-label="${name}">${locale.toUpperCase()}</a>`;
   const body=`
-  <div class="missing">
+  <div class="missing" id="top">
     <header class="masthead">
       <div class="wrap head-inner">
         <a class="brand" href="${home}" aria-label="Verzuimproof">Verzuim<span>proof</span></a>
@@ -50,16 +52,7 @@ export function missingPage(url,status=404,offline=false) {
         ${illustration(code)}
       </div>
     </main>
-    <footer>
-      <div class="wrap missing-foot">
-        <small>© ${new Date().getFullYear()} Verzuimproof</small>
-        <nav aria-label="${en?'Useful links':'Handige links'}">
-          <a href="${home}#diensten">${en?'Services':'Diensten'}</a>
-          <a href="${home}#werkwijze">${en?'How we work':'Werkwijze'}</a>
-          <a href="${home}#vragen">${en?'FAQs':'Veelgestelde vragen'}</a>
-        </nav>
-      </div>
-    </footer>
+    ${renderFooter({mode:'error',language,home})}
   </div>`;
   return {language,title,body};
 }

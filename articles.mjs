@@ -1,5 +1,10 @@
-export {renderPages} from './src/render.js';
+import {renderPages as render} from './src/render.js';
+import {withFooter} from './src/cms/footer.js';
 import {readFile, readdir} from 'node:fs/promises';
+
+export function renderPages(template,entries,publication) {
+  return render(withFooter(template),entries,publication);
+}
 
 const directory = new URL('./src/artikelen/', import.meta.url);
 export async function readArticles() {

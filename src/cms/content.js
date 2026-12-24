@@ -1,10 +1,12 @@
 import {emailAddress} from './email.js';
 import {readLegal,legalError} from './legal.js';
+import {withFooter} from './footer.js';
 import seed from './seed.js';
 import {topics,responses,errors} from './labels.js';
 
 export const assets = seed.assets;
-export const template = seed.template;
+export const pageTemplate=({company,business,email}={})=>withFooter(seed.template,{company,business,email});
+export const template = pageTemplate();
 export const home = ['hero','diensten','werkwijze','trainingen','artikelen','vragen','closing'];
 export const groups = {
   meta:['Paginatitel en beschrijving','head'],
@@ -76,6 +78,7 @@ export function bindings(doc,id) {
   const buttons = nodes('.btn[data-contact],.text-btn,.ask,.credential,.actions a,.reading-link,.quick-link');
   const texts = nodes('[data-en],[data-en-content],[data-en-alt],.foot-inner small')
     .filter(el=>!el.closest('[data-newsletter-privacy],[data-cookie-options],[data-expert-privacy],[data-info="expert-pool"],.foot-heading,.policy-link'))
+    .filter(el=>!el.closest('[data-info="bedrijf"],.legal-terms,.foot-numbers'))
     .filter(el=>id==='cookies'||!el.closest(groups.cookies[1]))
     // Older hero revisions store the subtitle on the section, separately from the button.
     .filter(el=>(el.matches('.review-benefit') || !buttons.some(button=>button.contains(el))) && !el.closest('[data-info]:is(.menu-services button,.nav-popup button)') &&
