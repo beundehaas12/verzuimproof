@@ -71,6 +71,7 @@ function activeChanges(previous=live?.work||base,data=workingContent()) {
   for(const [keys,label,path] of [
     [['faq'],'Veelgestelde vragen','vragen'],[['archive'],'Kennisbankoverzicht','paginas/archive'],
     [['phone','email','recipient'],'Contactgegevens','contact'],[['topics','errors','responses'],'Formulierteksten','contact'],
+    [['company','business'],'Bedrijfsgegevens','contact/bedrijf'],[['privacy'],'Privacyverklaring','paginas/privacy'],
     [['single','language'],'Talen','talen'],[['uploads'],'Media','media']
   ]) if (keys.some(key=>differs(previous[key],data[key]))) add(label,path);
   return result;
@@ -443,6 +444,7 @@ function sidebar() {
 }
 function title() {
   if (!selected()) return nav[current()][0];
+  if (editorRoute()==='contact/bedrijf') return 'Bedrijfsgegevens';
   if (current()==='experts' && selected()==='binnenkort') return 'Binnen 2 maanden';
   if (current()==='diensten') return data.services[serviceIndex()]?.name[0] || 'Trainingen';
   if (docIndex()>=0) return nameOf(data.docs[docIndex()]);
@@ -515,7 +517,7 @@ function maintenanceSettings() {
     <div class="availability-preview">
       ${illustration(503)}
       <h3>Onderhoudspagina</h3>
-      <p>Bekijk de melding en het telefoonnummer zoals bezoekers ze zien.</p>
+      <p>Bekijk de melding, openbare bedrijfsgegevens en privacy-informatie zoals bezoekers ze zien.</p>
       <a class="button outline" href="/?onderhoud=voorbeeld" target="_blank" rel="noopener">${icon('eye',17)}Bekijk als bezoeker</a>
     </div>
   </section>`;
@@ -574,7 +576,7 @@ function overview() {
   const shortcuts=panel('Snel bewerken',
     listLink('paginas/home','Startpagina','Secties en volgorde','home')+
     listLink('diensten','Diensten','Aanbod en tarieven','layers')+
-    listLink('contact','Contactgegevens','Telefoon en formulier','phone')+
+    listLink('contact','Contact','Bedrijfsgegevens, privacy en formulier','phone')+
     listLink('vragen','Veelgestelde vragen',data.faq.length+' vragen','message'),'','flush');
   const pending=activeChanges().length;
   const summary=`<section class="summary"><span class="kicker">${icon('globe',16)}Website</span>
@@ -671,7 +673,8 @@ function content() {
       data.docs[i].status==='draft'?'Dit concept is privé.'+(data.single?'':' Nederlands en Engels gaan samen online.'):maintenanceActive()?'De wijzigingen worden zichtbaar zodra je onderhoud uitschakelt.':'Na opslaan zien bezoekers je wijzigingen direct.',
       docStatus(data.docs[i]))+ui.article(i);
   }
-  if (section==='contact') return header('Contact','Beheer de ontvanger van alle aanvragen, je telefoonnummer en de formulierteksten.')+
+  if (section==='contact'&&id==='bedrijf') return header('Bedrijfsgegevens','Vul de gegevens van de contractspartij in. De vaste gegevens gelden voor beide talen.')+ui.company();
+  if (section==='contact') return header('Contact','Beheer je openbare gegevens, privacyverklaring en contactformulier.')+
     ui.contact(live.work.recipient,mailConfigured);
   if (section==='talen') return heading('Talen','Stel de standaardtaal in en controleer de vertalingen.')+ui.languages();
   if (section==='ctas') return header('CTA-bibliotheek','Maak knoppen en blokken die je op meerdere plekken kunt gebruiken.',
@@ -1020,7 +1023,7 @@ function check(id,work=data) {
   correction(error[0],error[1]);
   return false;
 }
-function preview() {
+function preview(maintenance=false) {
   const doc=data.docs[docIndex()];
   if(doc?.compact) return toast('De tekst wordt nog opgehaald.');
   if (!check(doc?.id)) return;
@@ -1047,8 +1050,10 @@ function preview() {
   url.searchParams.set('voorbeeld',key);
   url.searchParams.set('lang',lang?'en':'nl');
   const id=selected();
-  if (doc) url.searchParams.set('pagina',doc.slug);
+  if (maintenance) url.searchParams.set('venster','onderhoud');
+  else if (doc) url.searchParams.set('pagina',doc.slug);
   else if (id==='archive') url.searchParams.set('pagina','overzicht');
+  else if (editorRoute()==='contact/bedrijf') url.searchParams.set('venster','bedrijf');
   else if (['privacy','crov','cookies'].includes(id)||current()==='contact'||serviceIndex()>=0) url.searchParams.set('venster',current()==='contact'?'contact':id);
   else if (['artikelen','diensten','werkwijze','vragen','trainingen'].includes(id)) url.hash=id;
   else if (['vragen','diensten'].includes(current())) url.hash=current();
@@ -1391,6 +1396,7 @@ function execute(command) {
   if(cmd==='list-prev'||cmd==='list-next') {listPage=Math.max(1,listPage+(cmd==='list-next'?1:-1));searchRows();$('.search input')?.focus();return;}
   if (cmd==='filter') {listPage=1;filter=arg;render();return;}
   if (cmd==='preview') return preview();
+  if (cmd==='preview-maintenance') return preview(true);
   if (cmd==='export') return exportData().catch(failure);
   if (cmd==='template') {
     const doc=data.docs[docIndex()];
@@ -1672,6 +1678,14 @@ function update(event) {
   if(path.startsWith('sections.')) edited.set(path,editorRoute());
   if(path.startsWith('topics.')) edited.set(path.split('.').slice(0,2).join('.'),editorRoute());
   set(data,path,value);
+  if(/^(business|privacy)\./.test(path)) {
+    const group=el.closest('details');
+    const fields=[...group.querySelectorAll('textarea')];
+    const count=fields.filter(input=>input.value.trim()).length;
+    const progress=group.querySelector('.pill');
+    progress.textContent=count+' / '+fields.length;
+    progress.classList.toggle('quiet',count!==fields.length);
+  }
   if(/^faq\.\d+\.question\.[01]$/.test(path)) {
     const i=Number(path.split('.')[1]);
     const question=data.faq[i].question;

@@ -3,6 +3,7 @@ import {resolveCtas} from './ctas.js';
 import {template,groups,assets,bindings,initial,asEntry,serviceTypes,value,actionTarget,validSource} from './content.js';
 import {imageUrl,rememberImage} from './repository.js';
 import {renderPages} from './render.js';
+import {businessGroups,privacyGroups,fieldsOf,publicRows,translated,privacyDefaults,registrationNumbers,termsLink,companyFields} from './legal.js';
 
 const all=(root,sel)=>[...root.querySelectorAll(sel)];
 function put(el,text,attr='') {
@@ -177,6 +178,113 @@ function applyTargets(doc,data,docs) {
     if (el.hidden && el.parentElement.classList.contains('plan-action')) el.parentElement.hidden=true;
   }
 }
+function applyLegal(doc,data) {
+  const get=selector=>doc.querySelector(selector);
+  const node=(tag,text)=>{
+    const el=doc.createElement(tag);
+    if(text) put(el,text);
+    return el;
+  };
+  const details=privacy=>{
+    const list=node('dl');
+    list.className='public-details';
+    for(const {label,value,href} of publicRows(data,privacy)) {
+      const line=node('dd');
+      if(href) {
+        const link=node('a');
+        link.href=href;
+        link.textContent=value;
+        if(href.startsWith('https:')) {link.target='_blank';link.rel='noopener noreferrer';}
+        line.append(link);
+      } else line.textContent=value;
+      list.append(node('dt',label),line);
+    }
+    return list;
+  };
+  function notice(key,group='privacy') {
+    const pair=translated(data[group][key]);
+    if(!pair[0]) return null;
+    const paragraph=node('p',pair);
+    paragraph.className='public-notice';
+    return paragraph;
+  }
+  const footer=get('.foot-legal');
+  const terms=termsLink(data.company.terms_url);
+  if(terms) {
+    const link=node('a',companyFields.terms_url);
+    link.href=terms;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    footer.querySelector('.cookie-settings').before(link);
+  }
+  const numbers=registrationNumbers(data.company);
+  if(numbers.length) {
+    const row=node('div');
+    row.className='foot-numbers';
+    for(const text of numbers) row.append(node('span',text));
+    get('.foot-meta').append(row);
+  }
+  const heading=['Bedrijfsgegevens','Company details'];
+  const button=node('button',heading);
+  button.type='button';
+  button.dataset.info='bedrijf';
+  button.setAttribute('aria-haspopup','dialog');
+  if(data.email||Object.values(data.company).some(Boolean)||Object.values(data.business).some(pair=>pair.some(Boolean)))
+    footer.querySelector('[data-info="privacy"]').before(button);
+  const title=get('#privacy-title').cloneNode(false);
+  title.id='bedrijf-title';
+  title.append(node('span',heading));
+  get('#privacy-title').after(title);
+  const company=node('section');
+  company.id='bedrijf';
+  company.hidden=true;
+  company.append(details(false));
+  for(const [key,nl,en] of fieldsOf(businessGroups)) {
+    const paragraph=notice(key,'business');
+    if(paragraph) company.append(node('h3',[nl,en]),paragraph);
+  }
+  const privacy=get('#privacy');
+  privacy.before(company);
+  const contact=privacy.querySelector('h3 + p');
+  const employee=get('#cookie-details').previousElementSibling;
+  const newsletter=get(privacyDefaults.newsletter_intro);
+  const who=node('div');
+  who.append(node('h3',['Organisatie en contact','Organisation and contact']),details(true));
+  privacy.prepend(who);
+  const contactExtra=node('div'),employeeExtra=node('div'),newsletterExtra=node('div');
+  contact.after(contactExtra);
+  employee.after(employeeExtra);
+  newsletter.after(newsletterExtra);
+  const general=node('div');
+  // The final visit paragraph is also used by the automatic Analytics explanation.
+  privacy.querySelector(':scope > h3:last-of-type').before(general);
+  for(const [key,nl,en] of fieldsOf(privacyGroups)) {
+    if(key==='maintenance') continue;
+    const p=notice(key);
+    if(!p) continue;
+    if(privacyDefaults[key]) get(privacyDefaults[key]).replaceWith(p);
+    else if(key==='controller') who.append(p);
+    else if(key.startsWith('contact_')||key==='phone') contactExtra.append(p);
+    else if(key.startsWith('newsletter_')) newsletterExtra.append(p);
+    else if(key.startsWith('expert_')) get('#privacy [data-expert-privacy]').append(p);
+    else if(key.startsWith('employee_')) employeeExtra.append(p);
+    else if(key==='cookies'||key==='analytics') get('#cookie-details').append(p);
+    else general.append(node('h3',[nl,en]),p);
+  }
+  // Open the policy separately so reading it cannot reset a partly completed form.
+  for(const [selector,key] of [['#contact .form-error','contact_summary'],['#newsletter-form .form-success','newsletter_summary'],['#expert-form [data-privacy-copy]',null]]) {
+    const block=node('div');
+    block.className='policy-link';
+    const summary=key&&notice(key);
+    if(summary) block.append(summary);
+    const link=node('a',['Privacyverklaring','Privacy policy']);
+    link.href='#privacy';
+    link.target='_blank';
+    link.rel='noopener';
+    block.append(link);
+    get(selector).before(block);
+  }
+}
 function applyDocument(doc,data,docs,slug) {
   const get=sel=>doc.querySelector(sel);
   const onHome=!!get('.hero');
@@ -199,12 +307,14 @@ function applyDocument(doc,data,docs,slug) {
   phone.setAttribute('aria-label','Bel Verzuimproof op '+data.phone);
   phone.setAttribute('data-en-label','Call Verzuimproof on '+data.phone);
   if (data.email) {
-    const a=doc.createElement('a');
-    a.href='mailto:'+data.email; a.textContent=data.email; get('.foot-links').append(a);
+    const a=get('.foot-email');
+    a.href='mailto:'+data.email;
+    a.querySelector('span').textContent=data.email;
+    a.hidden=false;
   }
   for (const page of docs.filter(d=>d.kind==='page' && d.footer)) {
     const a=doc.createElement('a'); a.href='/?pagina='+page.slug;
-    put(a,page.title); get('.foot-links').append(a);
+    put(a,page.title); get('.foot-primary').append(a);
   }
   applyServices(doc,data);
   applyQuestions(doc,data.faq);
@@ -232,6 +342,7 @@ function applyDocument(doc,data,docs,slug) {
     get('.menu-language-row').hidden=true;
   }
   applyTargets(doc,data,docs);
+  applyLegal(doc,data);
 }
 function applyPaths(doc,data,pages,slug,preview,published) {
   for (const img of all(doc,'img,source')) {
@@ -313,6 +424,7 @@ export function mount(params,record) {
   return {topics:messages(data.topics),responses:messages(data.responses),errors:messages(data.errors),
     language:data.language,single:data.single,preview:!!preview,previewCookies:preview && open==='cookies',
     measurementId:preview ? record?.measurementId : undefined,
-    open:preview && (open==='contact'||['crov','privacy'].includes(open)||data.services.some(s=>s.id===open)) ? open : null,
+    email:data.email,privacyEmail:data.company.privacy_email,
+    open:location.hash==='#privacy'?'privacy':preview && (open==='contact'||['crov','privacy','bedrijf'].includes(open)||data.services.some(s=>s.id===open)) ? open : null,
     option:params.get('optie')};
 }

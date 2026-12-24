@@ -21,7 +21,7 @@ export async function makeWorkspace(asset,files=new Map(),enableTestVisit=false)
   await emit('render.js',await read('render.js'));
   const encoder=await readFile(new URL(import.meta.resolve('@stacksjs/ts-webp')),'utf8');
   await emit('webp-encoder.js',await read('webp-license.txt')+'\n'+encoder);
-  for (const file of ['email','analytics','labels','routes','categories','convert','workspace','item-save','media','prepare','repository','content','blocks','ctas','preview','missing','maintenance','website','icons','fields','cta-ui','editors','preview-auth','subscriber-csv','subscribers','experts','analytics-panel','admin']) {
+  for (const file of ['email','legal','analytics','labels','routes','categories','convert','workspace','item-save','media','prepare','repository','content','blocks','ctas','preview','missing','maintenance','website','icons','fields','cta-ui','editors','preview-auth','subscriber-csv','subscribers','experts','analytics-panel','admin']) {
     const source=await read('cms/'+file+'.js');
     await emit(file+'.js',link(source.replace("'@stacksjs/ts-webp'","'./webp-encoder.js'")));
   }
@@ -32,6 +32,7 @@ export async function makeWorkspace(asset,files=new Map(),enableTestVisit=false)
   const boot = (await read('cms/boot.js')).replaceAll("'/assets/admin.js'",JSON.stringify(paths['admin.js']))
     .replaceAll("'/assets/website.js'",JSON.stringify(paths['website.js']))
     .replaceAll("'/assets/preview.js'",JSON.stringify(paths['preview.js']))
+    .replaceAll("'/assets/maintenance.js'",JSON.stringify(paths['maintenance.js']))
     .replaceAll("'/assets/admin.css'",JSON.stringify(paths['admin.css']));
   const admin=(await read('cms/admin.html')).replace('admin.css',paths['admin.css']).replace('admin.js',paths['admin.js']);
   return {

@@ -29,7 +29,7 @@ Onder **Website → Experts** zoek je in de actuele aanmeldingen op naam, e-mail
 
 Op **Overzicht** en bij **Experts** verschijnt een melding zodra er cv’s binnen twee maanden verlopen. Klik op de melding om de betreffende experts te zien, met de eerstvolgende vervaldatum bovenaan. Via **Alle experts** ga je terug naar de hele pool.
 
-De toelichting bij de toestemming en de privacyverklaring tonen het openbare e-mailadres uit Contact of, als dat ontbreekt, het telefoonnummer. Bij intrekking verifieer je het verzoek, verwijder je de betreffende aanmeldingen met het prullenbakje en wis je eventuele gedownloade kopieën. Het dashboard sluit de toegang meteen af en verwijdert ook het cv uit Storage. Als Storage dit niet bevestigt, zie je een waarschuwing en volgt er op zondag een nieuwe controle. De aanmelding vervalt op de laatste wekelijkse opruimronde binnen de termijn van één jaar. [Opslag en opruiming](supabase/README.md#expertpool) beschrijft de technische verwerking.
+Voor intrekking toont de expertpool het privacyadres uit Bedrijfsgegevens. Zonder dat adres verschijnt het openbare e-mailadres uit Contact of, als dat ontbreekt, het telefoonnummer. Bij intrekking verifieer je het verzoek, verwijder je de betreffende aanmeldingen met het prullenbakje en wis je eventuele gedownloade kopieën. Het dashboard sluit de toegang meteen af en verwijdert ook het cv uit Storage. Als Storage dit niet bevestigt, zie je een waarschuwing en volgt er op zondag een nieuwe controle. De aanmelding vervalt op de laatste wekelijkse opruimronde binnen de termijn van één jaar. [Opslag en opruiming](supabase/README.md#expertpool) beschrijft de technische verwerking.
 
 ## Nieuwsbrief
 
@@ -82,9 +82,20 @@ Log in met het e-mailadres en wachtwoord van het handmatig aangemaakte, bevestig
 9. Kies in **Media** of bij een artikelkaart **Afbeelding uploaden**. JPG, JPEG, PNG en WebP mogen maximaal 12 MB per bestand zijn. Exporteer een HEIC-foto eerst als JPEG. De browser maakt een WebP van maximaal 1800 pixels op de langste zijde en maximaal 2 MB. Sla na het kiezen ook het artikel of de sectie op om de foto daar te gebruiken.
 10. Open in **Media** een ongebruikte upload en kies **Foto verwijderen**. Na **Definitief verwijderen** verdwijnt ook het bestand uit de privébucket. Foto’s in concepten, online inhoud of geplande publicaties zijn beschermd. Als alleen een oude versie de foto nog gebruikt, zie je vooraf een waarschuwing. Bij een onderbreking kun je de opdracht hervatten met **Verwijderen afronden**.
 
+### Contact, bedrijf en privacy
+
+Open **Website → Contact** voor je openbare telefoonnummer en e-mail. De ontvanger van het contactformulier blijft een aparte, interne instelling.
+
+De voettekst groepeert contactgegevens, navigatie en informatie. Vul je KVK-nummer en btw-id in om ze direct naast de copyrightregel te tonen. De link naar de voorwaarden verschijnt onder **Informatie**. Op de onderhoudspagina staan deze gegevens ook buiten de uitklapbare secties. Lege nummers en links blijven verborgen.
+
+- **Bedrijfsgegevens** bevat de geregistreerde naam, handelsnaam, rechtsvorm, statutaire zetel, KVK-nummer, btw-id en vestigingsadres. Hier staan ook de contactadressen voor privacy, FG en klachten, de datum van de privacyverklaring en de HTTPS-link naar de voorwaarden. Onder de uitklapbare koppen beheer je de dienstverlening, beroepsinformatie en klachtenprocedure.
+- **Privacyverklaring** opent dezelfde editor als **Pagina’s → Privacy**. Per onderwerp kun je de doelen, grondslagen, bewaartermijnen, gegevensstromen en rechten beschrijven. De korte teksten voor contact en nieuwsbrief staan ook bij hun formulier. De toelichting bij de expertpool staat ook in het aanmeldformulier. Bewerk alleen de uitleg. De technische bewaartermijnen en de toestemmingszin veranderen hiermee niet.
+- De vaste gegevens gelden voor beide talen. Bij de nieuwe tekstvelden toont de website de beschikbare taal als de vertaling ontbreekt. Als beide leeg zijn, blijft de aanvulling weg. Voor de introducties van de nieuwsbrief en expertpool zie je dan de standaardtekst uit het sjabloon.
+- **Voorbeeld** toont het werk in de editor. **Voorbeeld onderhoud** toont de openbare gegevens, voorwaarden en de relevante privacyteksten voor de onderhoudspagina, inclusief nog niet opgeslagen wijzigingen. **Opslaan** werkt per scherm. Ook tijdens onderhoud kan opgeslagen informatie meteen openbaar zijn. Controleer het resultaat via **Onderhoud → Bekijk als bezoeker**.
+
 ### Onderhoudsmodus
 
-Open [Website → Onderhoud](https://verzuimproof.vercel.app/admin/#onderhoud). Via **Bekijk als bezoeker** zie je vooraf de Nederlandstalige en Engelstalige melding met het gepubliceerde telefoonnummer. De schakelaar vraagt om bevestiging. Daarna geldt de wijziging direct bij de volgende paginalaad, ook voor artikelen en losse pagina’s.
+Open [Website → Onderhoud](https://verzuimproof.vercel.app/admin/#onderhoud). Via **Bekijk als bezoeker** zie je vooraf de melding in beide talen met het gepubliceerde telefoonnummer, de bedrijfsgegevens en de privacy-informatie. De schakelaar vraagt om bevestiging. Daarna geldt de wijziging direct bij de volgende paginalaad, ook voor artikelen en losse pagina’s.
 
 Met een geldige beheersessie zie je op hetzelfde domein de gewone website. Via **Website** rechtsboven open je de gepubliceerde versie. **Voorbeeld** in de editor blijft bedoeld voor je bewerkingen. Houd voor de lokale voorvertoning het aangemelde beheertabblad open op dezelfde host en poort. Test de bezoeker apart in een privévenster.
 

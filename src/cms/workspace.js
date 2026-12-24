@@ -1,4 +1,5 @@
 import {convert,layout} from './convert.js';
+import {readLegal} from './legal.js';
 
 const names=new Map(Object.entries(layout).map(([name,[key]])=>[key,name]));
 const sort=(a,b)=>a.position-b.position;
@@ -78,7 +79,7 @@ export function assemble(snapshot,editing=true,onlyIds) {
     return name;
   });
   const result={
-    sections,order,phone:config.phone_display,email:config.email||'',
+    sections,order,phone:config.phone_display,email:config.email||'',...readLegal(config),
     ...(snapshot.delivery?{recipient:snapshot.delivery.recipient||''}:{}),
     categories:rows('category').map(r=>copy(r,'title')),
     language:site.site_languages.find(l=>l.is_default).locale,single:site.site_languages.length===1,
@@ -211,6 +212,7 @@ export function cmsError(problem) {
 export function normalizeLegacy(snapshot,source,media={}) {
   const prior=assemble(snapshot,false);
   const work=structuredClone(source);
+  for(const key of ['company','business','privacy']) work[key]={...prior[key],...work[key]};
   const seen=new Set();
   for(const [index,q] of work.faq.entries()) {
     const match=prior.faq.find(f=>f.question[0]===q.question[0])||prior.faq[index];

@@ -38,6 +38,8 @@ Lees elke regel van links naar rechts vanaf index 0. Het doel is de vaste sleute
 | Huidige bron | Doel en controle |
 |---|---|
 | phone, email, language, single | site_versions en site_languages. 085-8008533 wordt +31858008533 met behoud van de weergave. Bij één taal blijft de andere vertaling bewaard. |
+| company | De gelijknamige kolommen van site_versions. KVK-nummer en btw-id zijn tekst. De e-mail voor formulierbezorging staat uitsluitend in contact_delivery. |
+| business, privacy | site_versions.business_notices en privacy_notices met [nl, en] per ingevulde sleutel. Zie src/cms/legal.js voor het overzicht en de migratie public_details voor de databasecontroles en de selectie voor onderhoud. |
 | archive | page.library met name → title, description → intro en SEO-omschrijving, more → more_label, read → read_label, next → next_label, back → back_label en sources → sources_label. |
 | topics | Eén topic per stabiele sleutel met copy.title. Referenties uit contactacties gaan naar deze ID. |
 | errors, responses | interface.contact krijgt errors.name, email, invalidEmail, phone, invalidPhone en channel binnen errors. responses.email en responses.phone zijn bevestigingsteksten. Geen inzendingen. |

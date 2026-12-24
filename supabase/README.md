@@ -15,11 +15,17 @@ order by tablename;
 
 ## Wat staat er al?
 
-- 24 migraties in `migrations/`. De versies, bestandsnamen en SHA-256-controlesommen komen overeen met de geregistreerde migraties. Bij een nieuwe omgeving moeten ze in numerieke volgorde worden toegepast.
+- 34 migraties in `migrations/`. De versies, bestandsnamen en SHA-256-controlesommen komen overeen met de geregistreerde migraties. Bij een nieuwe omgeving moeten ze in numerieke volgorde worden toegepast.
 - 30 tabellen met 62 vreemde sleutels. De taalcodes `nl` en `en` zijn voorbereid. Het ene handmatig aangemaakte beheerdersaccount is gekoppeld. Na de proefimport is de eerste publicatie vastgelegd met 91 onderdelen, 16 routes, zes artikelen, 38 CTA-plaatsingen, vijf pakketten en negen verwijzingen naar afbeeldingen.
 - Het model ondersteunt één actieve beheerder met alle rechten. De migratie voor één beheerder vervangt de oorspronkelijke opzet met meerdere rollen. Er is geen uitnodigingsfunctie. Een tweede actieve beheerder wordt geweigerd. De technische aanduiding voor het account is `owner`.
 - Alle tabellen hebben Row Level Security. `anon` en `authenticated` hebben geen directe schema- of tabeltoegang in `cms`. De drie technische databaserollen kunnen niet zelf inloggen. De aanmeldroute gebruikt een afzonderlijke toegangscontrole. De functies voor bewerken en vastleggen van media controleren de actieve Supabase-sessie en de gekoppelde eigenaar.
 - [Datamodel](../docs/datamodel/README.md), [relaties](../docs/datamodel/verzuimproof.dbml) en [veldkoppelingen](../docs/datamodel/veldkoppelingen.md) beschrijven het onderliggende model van het dashboard.
+
+## Openbare contactgegevens en privacy
+
+Migratie `20261224133142_verzuimproof_public_details.sql` breidt `cms.site_versions` uit met 16 vaste velden en twee groepen tweetalige toelichtingen. Oude revisies blijven geldig. Nieuwe clients sturen ook voor lege tekstgroepen een leeg JSON-object mee. Na de eerste opslag met deze versie weigert de database verouderde invoer die de nieuwe velden zou wissen. Herlaad in dat geval het dashboard.
+
+De onderhoudspagina haalt via `cms.website_access` uitsluitend de gepubliceerde openbare velden op. De interne formulierontvanger blijft buiten de siterevisie. De transactietest `tests/public_details_rollback.sql` controleert de veldvalidatie, afscherming van concepten en publicatie tijdens onderhoud. De test draait alle wijzigingen terug.
 
 ## Expertpool
 
@@ -69,7 +75,7 @@ Geef een browser nooit een databaseverbinding met deze rollen. Laat de server de
 
 ## Onderhoudsmodus
 
-De enkele rij in `cms.site_availability` staat standaard uit. De website controleert die rij binnen de bestaande aanroep van `vp_website`. Bij onderhoud krijgt alleen de beheerder met een geldige sessie de gepubliceerde inhoud. Het antwoord voor bezoekers bevat uitsluitend de onderhoudsstatus, de actieve talen en het gepubliceerde telefoonnummer. De voorbeeldroute vraagt altijd de bezoekersweergave op.
+De enkele rij in `cms.site_availability` staat standaard uit. De website controleert die rij binnen de bestaande aanroep van `vp_website`. Bij onderhoud krijgt alleen de beheerder met een geldige sessie de gepubliceerde inhoud. Het antwoord voor bezoekers bevat de onderhoudsstatus, de actieve talen, het gepubliceerde telefoonnummer en de toegestane selectie uit de openbare bedrijfsgegevens en privacyteksten. De voorbeeldroute vraagt altijd de bezoekersweergave op.
 
 Het dashboard krijgt de stand en het revisienummer bij het ophalen van de werkruimte. `vp_cms` accepteert de opdracht `maintenance` met `enabled` en `revision` uitsluitend voor de actieve eigenaar. Een verouderd revisienummer geeft de actuele stand terug zonder die te overschrijven. De tabel is afgeschermd voor rechtstreekse toegang. [maintenance_rollback.sql](tests/maintenance_rollback.sql) controleert de bevoegdheden in één transactie en draait de testwijzigingen terug.
 

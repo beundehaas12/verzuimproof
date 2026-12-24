@@ -1,4 +1,5 @@
 import {emailAddress} from './email.js';
+import {readLegal,legalError} from './legal.js';
 import seed from './seed.js';
 import {topics,responses,errors} from './labels.js';
 
@@ -73,8 +74,8 @@ function fieldTitle(el) {
 export function bindings(doc,id) {
   const nodes = selector => all(doc,groups[id][1]).flatMap(root=>all(root,selector));
   const buttons = nodes('.btn[data-contact],.text-btn,.ask,.credential,.actions a,.reading-link,.quick-link');
-  const texts = nodes('[data-en],[data-en-content],[data-en-alt],.foot-links button:not([data-en]),.foot-inner small')
-    .filter(el=>!el.closest('[data-newsletter-privacy],[data-cookie-options],[data-expert-privacy],[data-info="expert-pool"]'))
+  const texts = nodes('[data-en],[data-en-content],[data-en-alt],.foot-inner small')
+    .filter(el=>!el.closest('[data-newsletter-privacy],[data-cookie-options],[data-expert-privacy],[data-info="expert-pool"],.foot-heading'))
     .filter(el=>id==='cookies'||!el.closest(groups.cookies[1]))
     // Older hero revisions store the subtitle on the section, separately from the button.
     .filter(el=>(el.matches('.review-benefit') || !buttons.some(button=>button.contains(el))) && !el.closest('[data-info]:is(.menu-services button,.nav-popup button)') &&
@@ -121,7 +122,7 @@ export function initial() {
       source:source?[source.getAttribute('href'),...pair(source)]:['','','']};
   });
   return {sections,order:[...home],faq,services:Object.keys(serviceTypes).map(id=>readService(doc,id)),
-    phone:doc.querySelector('.head-actions .call-link span').textContent,email:'',
+    phone:doc.querySelector('.head-actions .call-link span').textContent,email:'',...readLegal(),
     language:'nl',single:false,topics:structuredClone(topics),responses:structuredClone(responses),errors:structuredClone(errors),uploads:[],
     archive:{name:['Kennisbank','Knowledge base'],description:['Praktische tips voor werkgevers over verzuim en werkhervatting.','Practical guidance on sickness absence and returning to work for employers.'],
       more:['Bekijk de kennisbank','Explore the knowledge base'],read:['Lees artikel','Read article'],next:['Lees verder','Read next'],
@@ -237,6 +238,8 @@ export function publicationGaps(doc,settings) {
   return gaps;
 }
 export function validate(data,previewId) {
+  const error=legalError(data);
+  if(error) return error;
   if (data.sections?.cookies?.texts.some(([nl])=>!nl.trim())) return ['paginas/cookies','Vul alle Nederlandse teksten voor de cookiekeuze in.'];
   if (!/^\+?[\d\s().-]+$/.test(data.phone) || !/^\d{7,15}$/.test(data.phone.replace(/\D/g,''))) return ['contact','Controleer het telefoonnummer.'];
   if (data.email && (!emailAddress(data.email) || data.email!==data.email.trim())) return ['contact','Controleer het openbare e-mailadres.'];

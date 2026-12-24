@@ -5,7 +5,8 @@ import {convert,layout} from '../src/cms/convert.js';
 import {categoryChoice,categoryKey,categoryOptions} from '../src/cms/categories.js';
 import {moveBlock} from '../src/cms/blocks.js';
 import {itemPlan,itemWork,retainEdits} from '../src/cms/item-save.js';
-import {assemble,changesFor,cmsError} from '../src/cms/workspace.js';
+import {assemble,changesFor,cmsError,normalizeLegacy} from '../src/cms/workspace.js';
+import {legalError,legalColumns,readLegal,publicRows,translated,companyFields,fieldsOf,businessGroups,privacyGroups} from '../src/cms/legal.js';
 import {pathFor,resolveTemplateLink,routeForURL,translatePath} from '../src/cms/routes.js';
 import {mediaRequest} from '../src/cms/media.js';
 import {siteApi} from '../api/site.mjs';
@@ -520,4 +521,66 @@ test('Contact bewaart het openbare e-mailadres en de publieke voettekst samen, l
   assert.equal(fresh.email,work.email);
   assert.notEqual(fresh.sections.hero.texts[1][0],work.sections.hero.texts[1][0]);
   assert.deepEqual(changesFor(snapshot,fresh),[]);
+});
+
+test('Bedrijf, privacy en contact bewaren eigen velden binnen dezelfde siterevisie',()=>{
+  const snapshot=fixture(),old=assemble(snapshot);
+  for(const key of ['company','business','privacy']) delete old[key];
+  snapshot.delivery={recipient:'private@example.org',revision:1};
+  const data=assemble(snapshot);
+  data.email='hello@example.org';
+  data.company.legal_name='Testbedrijf';
+  data.company.kvk_number='01234567';
+  data.company.privacy_email='privacy@example.org';
+  data.business.scope=['Alleen voor werkgevers','Employers only'];
+  data.privacy.rights=['Een verzoek indienen','Submit a request'];
+  const company=itemPlan(snapshot,itemWork(snapshot,data,'contact/bedrijf'),'contact/bedrijf');
+  assert.deepEqual(company.changes.map(c=>c.data.stable_key),['site.main']);
+  assert.doesNotMatch(JSON.stringify(company.changes),/private@|hello@|Submit a request/);
+  applyPlan(snapshot,company);
+  const fresh=assemble(snapshot,false);
+  assert.equal(fresh.company.kvk_number,'01234567');
+  assert.deepEqual(fresh.privacy.rights,['','']);
+  assert.deepEqual(normalizeLegacy(snapshot,old).company,fresh.company);
+  assert.equal(fresh.email,'');
+  applyPlan(snapshot,itemPlan(snapshot,itemWork(snapshot,data,'paginas/privacy'),'paginas/privacy'));
+  applyPlan(snapshot,itemPlan(snapshot,itemWork(snapshot,data,'contact'),'contact'));
+  const published=assemble(snapshot,false);
+  assert.deepEqual(published.business.scope,data.business.scope);
+  assert.deepEqual(published.privacy.rights,data.privacy.rights);
+  assert.equal(published.email,data.email);
+  assert.deepEqual(changesFor(snapshot,published),[]);
+  data.company.kvk_number='';
+  data.business.scope=['',''];
+  applyPlan(snapshot,itemPlan(snapshot,itemWork(snapshot,data,'contact/bedrijf'),'contact/bedrijf'));
+  assert.equal(assemble(snapshot).company.kvk_number,'');
+  assert.deepEqual(assemble(snapshot).business.scope,['','']);
+  assert.deepEqual(assemble(snapshot).privacy.rights,data.privacy.rights);
+});
+
+test('Alle openbare velden behouden beide talen en negeren onbekende of interne sleutels',()=>{
+  const data=readLegal();
+  for(const key of Object.keys(companyFields)) data.company[key]=key;
+  for(const [key] of fieldsOf(privacyGroups)) data.privacy[key]=pair(key);
+  for(const [key] of fieldsOf(businessGroups)) data.business[key]=pair(key);
+  const row=legalColumns({...data,company:{...data.company,recipient:'secret'},privacy:{...data.privacy,recipient:pair('secret')}});
+  assert.doesNotMatch(JSON.stringify(row),/secret/);
+  assert.deepEqual(readLegal(row),data);
+  assert.deepEqual(translated(['Alleen Nederlands','']),['Alleen Nederlands','Alleen Nederlands']);
+  assert.deepEqual(translated(['','English only']),['English only','English only']);
+});
+
+test('Bedrijfsgegevens blijven optioneel en controleren nummers, e-mail, links en tekstlengte',()=>{
+  const work=readLegal();
+  assert.equal(legalError(work),undefined);
+  for(const [key,value] of Object.entries({kvk_number:'102',vat_id:'123456789B01',privacy_email:'geen mail',
+    dpo_email:'a@b',complaints_email:'test@example.org\nBcc: other@example.org',terms_url:'https://user:pass@example.org'}))
+    assert.equal(legalError({company:{[key]:value}})[0],'contact/bedrijf');
+  work.company={terms_url:'javascript:alert(1)'};
+  assert(!publicRows(work).some(row=>row.href));
+  work.company={terms_url:'https://example.org/voorwaarden',kvk_number:'00000012',vat_id:'NL123456789B01'};
+  assert.equal(legalError(work),undefined);
+  assert(publicRows(work).some(row=>row.href===work.company.terms_url));
+  work.privacy.rights=['','a'.repeat(3001)];
+  assert.equal(legalError(work)[0],'paginas/privacy');
 });

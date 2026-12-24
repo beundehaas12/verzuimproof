@@ -101,6 +101,24 @@ Table cms.site_versions {
   phone_e164 text
   phone_display text
   email text
+  legal_name varchar(254)
+  trade_name varchar(254)
+  legal_form varchar(254)
+  registered_seat varchar(254)
+  kvk_number text
+  vat_id text
+  street varchar(254)
+  house_number varchar(254)
+  postal_code varchar(254)
+  city varchar(254)
+  country varchar(254)
+  complaints_email varchar(254)
+  terms_url varchar(2048)
+  privacy_email varchar(254)
+  dpo_email varchar(254)
+  privacy_date date
+  business_notices jsonb [note: 'Openbare toelichtingen per sleutel in NL en EN']
+  privacy_notices jsonb [note: 'Openbare privacyteksten per sleutel in NL en EN']
   timezone text [not null, default: 'Europe/Amsterdam']
   home_id uuid [not null]
   library_id uuid [not null]

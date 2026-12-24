@@ -6,8 +6,9 @@ function startExperts(settings) {
   const picker=controls.cv, label=$('[data-file-name]',signup);
   const privacy=$('[data-expert-privacy]',info);
   const contactLink=$('[data-expert-contact]',privacy);
-  contactLink.href=settings.email?'mailto:'+settings.email:callLink.href;
-  contactLink.textContent=settings.email||$('span',callLink).textContent;
+  const privacyEmail=settings.privacyEmail||settings.email;
+  contactLink.href=privacyEmail?'mailto:'+privacyEmail:callLink.href;
+  contactLink.textContent=privacyEmail||$('span',callLink).textContent;
   $('[data-privacy-copy]',signup).append(privacy.cloneNode(true));
   let attempt;
   function clearFields() {

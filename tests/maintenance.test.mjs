@@ -4,9 +4,54 @@ import {pageApi} from '../api/page.mjs';
 import {siteApi} from '../api/site.mjs';
 import {readFile} from 'node:fs/promises';
 import {serve} from '../server.mjs';
+import {maintenancePage,maintenancePreview} from '../src/cms/maintenance.js';
 
 const shell=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
 const paused={status:503,maintenance:true,phone:'085-8008533',tel:'+31858008533',languages:['nl','en']};
+
+test('De bedrijfsregel en de voorwaarden zijn zonder uitklappen bereikbaar, ook bij gedeeltelijke invoer',()=>{
+  const footer=(path,details)=>maintenancePage(new URL(path,'https://example.org'),{...paused,details})
+    .body.split('<footer>')[1].replace(/<details>[\s\S]*?<\/details>/g,'');
+  const details={kvk_number:'02345678',vat_id:'NL123456789B01',terms_url:'https://example.org/terms?a=1&b=2'};
+  assert.match(footer('/',details),/KVK 02345678<\/span><span>Btw-id NL123456789B01/);
+  assert.match(footer('/',details),/href="https:\/\/example.org\/terms\?a=1&amp;b=2".*Algemene voorwaarden/);
+  assert.match(footer('/en/',details),/Terms and conditions/);
+  assert.match(footer('/en/',details),/VAT ID NL123456789B01/);
+  const partial=footer('/',{kvk_number:details.kvk_number,terms_url:'javascript:test'});
+  assert.match(partial,/KVK 02345678/);
+  assert.doesNotMatch(partial,/Btw-id|legal-terms|javascript/);
+  assert.doesNotMatch(footer('/',{}),/foot-numbers|legal-terms/);
+});
+
+test('Het onderhoudsvoorbeeld toont de bewerkte selectie en behoudt de voorbeeldsleutel bij een taalwissel',()=>{
+  const url=new URL('https://example.org/?voorbeeld=1234&venster=onderhoud&lang=en');
+  const work={phone:paused.phone,email:'public@example.org',recipient:'internal@example.org',
+    company:{legal_name:'Example'},privacy:{maintenance:['Tijdelijk','Maintenance notice'],
+      newsletter_summary:['Inschrijving','Newsletter notice'],contact_summary:['Contact','Contact notice']}};
+  const {body,language}=maintenancePreview(url,work);
+  assert.equal(language,'en');
+  assert.match(body,/voorbeeld=1234/);
+  assert.match(body,/Maintenance notice/);
+  assert.match(body,/mailto:public@example.org/);
+  assert.doesNotMatch(body,/internal@|Newsletter notice|Contact notice/);
+});
+
+test('Onderhoud toont uitsluitend openbare gegevens, zonder scripts en in de gekozen taal',()=>{
+  const details={legal_name:'A & B <test>',email:'hello@example.org',privacy_email:'privacy@example.org',
+    recipient:'secret@example.org',terms_url:'javascript:alert(1)',kvk_number:'01234567',
+    privacy_notices:{maintenance:['Tijdelijk <script>','Temporary <test>'],rights:['Rechten','']}};
+  const render=path=>maintenancePage(new URL(path,'https://example.org'),{...paused,details}).body;
+  assert.match(render('/'),/Tijdelijk &lt;script&gt;/);
+  const en=render('/en/');
+  assert.match(en,/Temporary &lt;test&gt;/);
+  assert.match(en,/Rechten/);
+  assert.match(en,/A &amp; B &lt;test&gt;/);
+  assert.match(en,/01234567/);
+  assert.match(en,/mailto:privacy@example.org/);
+  assert.match(en,/mailto:hello@example.org/);
+  assert.doesNotMatch(en,/secret@|javascript:|<script|Tijdelijk/);
+  assert.doesNotMatch(maintenancePage(new URL('https://example.org/'),{...paused,details:{}}).body,/legal-info/);
+});
 const home={status:200,language:'nl',path:'/',items:[{live:{
   template:'home',translations:[{locale:'nl',copy:{}}],document_locales:[{locale:'nl',path:'/',seo_title:'Eigenaar'}]
 }}]};

@@ -35,7 +35,10 @@ export function itemWork(snapshot,local,route,edited=new Map(),subjectKey) {
     for(const name of view.order) if(owned('sections.'+name+'.visible'))
       view.sections[name].visible=local.sections[name].visible;
   } else if(area==='paginas' && id==='archive') take('archive');
-  else if(area==='paginas'||route==='diensten/trainingen') section(id);
+  else if(area==='paginas'||route==='diensten/trainingen') {
+    section(id);
+    if(id==='privacy') take('privacy');
+  }
   else if(area==='diensten' && id) {
     const previous=find(view.services,id);
     const service=replace('services');
@@ -58,6 +61,7 @@ export function itemWork(snapshot,local,route,edited=new Map(),subjectKey) {
     }
   } else if(route==='vragen') take('faq');
   else if(route==='media') take('uploads');
+  else if(route==='contact/bedrijf') take('company','business');
   else if(route==='contact') {
     take('phone','email','errors','responses');
     if(snapshot.delivery) take('recipient');
@@ -100,7 +104,8 @@ export function itemPlan(snapshot,work,route,action='save') {
   const ids=new Set(draft?[]:changes.map(c=>c.id));
   const key=doc?doc.kind+'.'+id:area==='ctas'?'cta.'+id:route==='diensten/trainingen'?'section.training':
     area==='diensten'?(id?'service.'+id:'section.services'):area==='paginas'?(id==='home'?'page.home':
-    id==='archive'?'page.library':layout[id]?.[0]):{contact:'interface.contact',talen:'site.main',vragen:'section.faq'}[area];
+    id==='archive'?'page.library':layout[id]?.[0]):route==='contact/bedrijf'?'site.main':
+    {contact:'interface.contact',talen:'site.main',vragen:'section.faq'}[area];
   const saved=snapshot.items.find(item=>item.key===key);
   if(!draft && saved?.draft && saved.intent==='publish') ids.add(saved.id);
   if(doc && !draft && action!=='offline') {

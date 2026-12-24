@@ -5,6 +5,7 @@ import {fields,esc,btn,tool,link,panel,fold,hint,pill,row,cols,get,languageSwitc
 import {icon} from './icons.js';
 import {analyticsCopy,analyticsVisit} from './analytics.js';
 import {categoryKey,categoryOptions} from './categories.js';
+import {companyFields,businessGroups,privacyGroups,privacyDefaults} from './legal.js';
 
 const original=new DOMParser().parseFromString(template,'text/html');
 // A legacy button still uses the section's quick_subtitle. A CTA block owns all its text.
@@ -82,7 +83,8 @@ export function editors(data,lang,blockLanguage=()=>lang,analytics=false) {
       const title=isHeroCard(id,i)?'Gele kaart bij de foto':section.actions.length>1?'CTA '+(i+1):'CTA';
       return panel(title,action(path+'.actions.'+i),icon('pointer'));
     }).join('');
-    const body=panel(groups[id][0],copy)+actions;
+    const body=(id==='privacy'?noticeEditor('privacy',privacyGroups):'')+
+      panel(id==='privacy'?'Bestaande teksten en koppen':groups[id][0],copy)+actions;
     const settings=(section.image?panel('Afbeelding',imageField(path+'.image')):'')+
       (data.order.includes(id)||'phone' in section?panel('Weergave',
         (data.order.includes(id)?toggle(path+'.visible','Toon op de startpagina'):'')+
@@ -94,6 +96,14 @@ export function editors(data,lang,blockLanguage=()=>lang,analytics=false) {
         hint('De keuze blijft 180 dagen geldig. Bij een gekoppelde GA4-tag krijgen bezoekers automatisch aangepaste uitleg in de banner en privacyverklaring. Via Voorbeeld kun je de keuze testen zonder je eigen voorkeur te wijzigen.')+
         link('analytics','Google Analytics','chart')+
         link('paginas/privacy','Privacyverklaring','page')+link('talen','Talen','globe')):'')+
+      (id==='privacy'?panel('Contact en privacy',hint('Naam, adres, privacycontact en datum komen uit Bedrijfsgegevens. De korte uitleg bij contact en nieuwsbrief verschijnt ook bij het formulier.')+
+        link('contact/bedrijf','Bedrijfsgegevens','page')+link('contact','Contactformulier','phone')+
+        hint('De toestemmingszin in het aanmeldformulier en de maximale bewaartermijn van één jaar voor de expertpool staan vast. Deze teksten wijzigen geen bewaartermijnen in de database.')+
+        btn('preview-maintenance','Voorbeeld onderhoud','eye')):'')+
+      (id==='footer'?panel('Gegevens in de voettekst',
+        hint('Het telefoonnummer, de openbare e-mail, het KVK-nummer, het btw-id en de link naar de algemene voorwaarden worden automatisch overgenomen.')+
+        link('contact','Contactgegevens','phone')+link('contact/bedrijf','Bedrijfsgegevens','page')+
+        link('paginas/privacy','Privacyverklaring','edit')):'')+
       (id==='footer'||id==='privacy'?panel('Cookiekeuze',link('paginas/cookies','Cookiebanner bewerken','edit')):'')+
       (id==='vragen'?panel('Antwoorden',link('vragen','Vragen beheren','message')):'');
     if(stacked) return body+settings;
@@ -211,6 +221,44 @@ export function editors(data,lang,blockLanguage=()=>lang,analytics=false) {
     return shortcuts+cols(part('intro',intro)+templates+part('blocks',panel('Inhoud',body,pill(doc.body.length===1?'1 blok':doc.body.length+' blokken',true),'blocks'))+
       part('sources',sourceEditor)+part('final',final),part('settings',settings)+media+manage);
   }
+  function noticeEditor(group,groups) {
+    const introduction=group==='privacy'?
+      'Vul de verklaring per onderwerp aan. Beschrijf alleen hoe je werkelijk met gegevens omgaat. De uitleg voor onderhoud verschijnt alleen op de onderhoudspagina.':
+      'Leg uit wat klanten mogen verwachten. Vul informatie over beroep en toezicht alleen in als die van toepassing is.';
+    return panel(group==='privacy'?'Privacy per onderwerp':'Voorwaarden en beroep',
+      hint(introduction)+hint('Wissel bovenaan tussen NL en EN. Als één vertaling ontbreekt, tonen we de beschikbare taal. Lege velden blijven verborgen.')+
+      groups.map(([title,rows],i)=>{
+        const count=rows.filter(([key])=>data[group][key][lang].trim()).length;
+        return fold(title,rows.map(([key,label])=>{
+          const sample=privacyDefaults[key]&&original.querySelector(privacyDefaults[key]);
+          const fallback=sample&&(lang?sample.dataset.en:sample.textContent);
+          return bi(group+'.'+key,label,'long','maxlength="3000"')+
+            (fallback?hint('Standaardtekst als beide talen leeg zijn • '+fallback):'');
+        }).join(''),
+          i===0,pill(count+' / '+rows.length,count!==rows.length));
+      }).join(''));
+  }
+  function company() {
+    const input=(key,type='text',attrs='maxlength="254"')=>field('company.'+key,companyFields[key][0],type,attrs);
+    const identity=panel('Onderneming',
+      hint('Deze informatie wordt na opslaan openbaar, ook tijdens onderhoud.')+
+      input('legal_name')+input('trade_name')+row(input('legal_form'),input('registered_seat'))+
+      row(input('kvk_number','text','inputmode="numeric" maxlength="8" placeholder="8 cijfers"'),
+        input('vat_id','text','maxlength="14" placeholder="NL123456789B01"'))+
+      hint('Controleer de naam in het Handelsregister. Vul het openbare btw-id in als dit van toepassing is. Houd het omzetbelastingnummer en BSN privé.'));
+    const address=panel('Vestigingsadres',
+      row(input('street'),input('house_number'))+row(input('postal_code'),input('city'))+input('country'));
+    const channels=panel('Klachten en voorwaarden',input('complaints_email','email')+
+      input('terms_url','url','maxlength="2048" placeholder="https://"')+
+      hint('Link naar een openbare pagina of pdf met je voorwaarden.'));
+    const extra=panel('Openbare gegevens',hint('Controleer het vestigingsadres en gebruik alleen openbare e-mailadressen. Bewaar wijzigingen per scherm.')+
+      link('contact','Telefoon en openbare e-mail','phone')+link('paginas/crov','CROV-tekst bewerken','edit')+
+      btn('preview-maintenance','Voorbeeld onderhoud','eye'));
+    const privacy=panel('Privacycontact',input('privacy_email','email')+input('dpo_email','email')+
+      hint('Vul de functionaris alleen in als je er een hebt. Bij de expertpool gebruiken we eerst het privacyadres, daarna de openbare e-mail en anders het telefoonnummer.')+
+      input('privacy_date','date','')+link('paginas/privacy','Privacyverklaring','page'));
+    return cols(identity+address+channels+noticeEditor('business',businessGroups),extra+privacy);
+  }
   function contact(recipient,configured) {
     const ready=configured && !!recipient;
     const status=!recipient?'Geen ontvanger':configured?'Ingesteld':'Verzending uit';
@@ -224,9 +272,17 @@ export function editors(data,lang,blockLanguage=()=>lang,analytics=false) {
           'De mailserver is hier nog niet ingesteld. Bezoekers zien de openbare contactgegevens als alternatief.')}
       </div>`+fold('STRATO koppelen',hint('Kopieer de koppelsleutel naar VP_CONTACT_KEY in Vercel. Stel daar ook VP_SMTP_USER en VP_SMTP_PASSWORD in voor Production. Bewaar de sleutel en het wachtwoord als geheim. Maak daarna een nieuwe deployment en stuur een testmail.')+
         btn('contact-key','Koppelsleutel kopiëren','copy','soft')),pill(status,!ready));
-    return cols(mail+panel('Openbare contactgegevens',
-      field('phone','Telefoonnummer','tel')+field('email','E-mailadres in de footer (optioneel)','email','maxlength="254" autocomplete="off"')+
-      hint('Alle bezoekers kunnen dit adres zien. Gebruik bijvoorbeeld een apart alias dat al e-mail ontvangt. Laat het veld leeg om alleen je telefoonnummer te tonen.'))+
+    const empty=['legal_name','legal_form','kvk_number','vat_id'].filter(key=>!data.company[key].trim())
+      .map(key=>companyFields[key][0].toLowerCase());
+    if(['street','house_number','postal_code','city'].some(key=>!data.company[key].trim())) empty.push('volledig vestigingsadres');
+    if(!data.email) empty.push('openbare e-mail');
+    const legal=panel('Bedrijf en privacy',
+      hint('Beheer je registratie, vestigingsadres, klachten, voorwaarden en privacycontact.')+
+      (empty.length?hint('Nog in te vullen indien van toepassing · '+empty.join(', ')+'.'):'')+
+      '<div class="inline">'+link('contact/bedrijf','Bedrijfsgegevens','page')+link('paginas/privacy','Privacyverklaring','edit')+'</div>');
+    return cols(legal+panel('Openbare contactgegevens',
+      field('phone','Telefoonnummer','tel')+field('email','Openbaar e-mailadres','email','maxlength="254" autocomplete="off"')+
+      hint('Dit adres verschijnt in de footer en bij je bedrijfsgegevens, ook tijdens onderhoud. Gebruik een adres waarop je bereikbaar bent.'))+mail+
       panel('Formulieronderwerpen',hint('Deze teksten gelden voor alle CTA’s met hetzelfde onderwerp. Je kunt ook een nieuw onderwerp aanmaken bij het bewerken van een CTA.')+
         Object.keys(data.topics).sort((a,b)=>data.topics[a][0].localeCompare(data.topics[b][0],'nl'))
           .map(key=>bi('topics.'+key,data.topics[key][0]||key)).join(''))+
@@ -245,5 +301,5 @@ export function editors(data,lang,blockLanguage=()=>lang,analytics=false) {
         return row(field(p+'.0','Nederlands',size),field(p+'.1','Engels',size));
       }).join(''))).join('')),panel('Content in twee talen',link('kennisbank','Artikelen','book')+link('diensten','Diensten','layers')+link('ctas','CTA’s','pointer')));
   }
-  return {section,homeEditor,archive,faq,serviceEditor,article,blockField,contact,languages};
+  return {section,homeEditor,archive,faq,serviceEditor,article,blockField,contact,company,languages};
 }

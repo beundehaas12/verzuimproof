@@ -1,4 +1,5 @@
 import {categoryKey,categoryOptions} from './categories.js';
+import {legalColumns} from './legal.js';
 
 export const layout = {
   meta: ["page.home","seo.title seo.description",""],
@@ -150,7 +151,7 @@ export function convert(input,previous={}) {
   block(library,'sections','section','section.closing',d.sections.closing.visible);
   const site=item('site.main','site.main','Verzuimproof');
   site.site_versions=[{brand_name:'Verzuimproof',phone_e164:d.phone.replace(/[^\d+]/g,'').replace(/^00/,'+').replace(/^0/,'+31'),
-    phone_display:d.phone,email:d.email||null,timezone:'Europe/Amsterdam',home_id:ref('page.home'),library_id:ref('page.library')}];
+    phone_display:d.phone,email:d.email||null,...legalColumns(d),timezone:'Europe/Amsterdam',home_id:ref('page.home'),library_id:ref('page.library')}];
   site.site_languages=languages(i=>({is_default:locales[i]===d.language,position:i+1})).filter(l=>!d.single||l.is_default);
 
   // The navigation uses links, group headings and dynamic lists. Mobile labels share identities.

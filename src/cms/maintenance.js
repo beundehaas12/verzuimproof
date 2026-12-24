@@ -1,7 +1,46 @@
 import {illustration} from './missing.js';
+import {readLegal,legalColumns,publicRows,fieldsOf,businessGroups,privacyGroups,translated,registrationNumbers,termsLink,companyFields} from './legal.js';
+
+// Keep previews limited to the exact subset selected by cms.website_access.
+const visibleDuringMaintenance=new Set(['controller','maintenance','phone','contact_basis','contact_retention','logs',
+  'log_retention','recipients','transfers','rights','withdrawal','authority']);
+
+export function maintenancePreview(url,work) {
+  const phone=work.phone,tel=phone.replace(/[^\d+]/g,'').replace(/^00/,'+').replace(/^0/,'+31');
+  const site={phone,tel,languages:work.single?[work.language]:['nl','en'],details:{...legalColumns(work),email:work.email}};
+  return maintenancePage(url,site);
+}
+
+const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function legalInfo(site,en) {
+  const details=site.details;
+  if(!details) return '';
+  const work={...readLegal(details),email:details.email};
+  const lang=en?1:0;
+  const notices=(groups,source)=>fieldsOf(groups).map(([key,nl,english])=>{
+    if(groups===privacyGroups&&!visibleDuringMaintenance.has(key)) return '';
+    const text=translated(source[key])[lang];
+    return text?`<h3>${escape(en?english:nl)}</h3><p class="public-notice">${escape(text)}</p>`:'';
+  }).join('');
+  const lines=privacy=>publicRows(work,privacy).map(({label,value,href})=>{
+    const text=href?`<a href="${escape(href)}" rel="noreferrer">${escape(value)}</a>`:escape(value);
+    return `<dt>${escape(label[lang])}</dt><dd>${text}</dd>`;
+  }).join('');
+  function section(id,title,rows,body) {
+    if(!rows&&!body) return '';
+    return `<details><summary>${title}</summary><div id="${id}">${rows?'<dl class="public-details">'+rows+'</dl>':''}${body}</div></details>`;
+  }
+  const terms=termsLink(details.terms_url);
+  const content=section('bedrijf',en?'Company details':'Bedrijfsgegevens',lines(false),notices(businessGroups,work.business))+
+    section('privacy',en?'Privacy policy':'Privacyverklaring',lines(true),notices(privacyGroups,work.privacy))+
+    (terms?`<a class="legal-terms" href="${escape(terms)}" target="_blank" rel="noopener noreferrer">${companyFields.terms_url[lang]}<span aria-hidden="true">↗</span></a>`:'');
+  return content?'<div class="wrap legal-info">'+content+'</div>':'';
+}
 
 export function maintenancePage(url,site) {
-  const preview=url.searchParams.get('onderhoud')==='voorbeeld'?'?onderhoud=voorbeeld':'';
+  const key=url.searchParams.get('voorbeeld');
+  const preview=key?'?'+new URLSearchParams({voorbeeld:key,venster:'onderhoud'}):
+    url.searchParams.get('onderhoud')==='voorbeeld'?'?onderhoud=voorbeeld':'';
   const languages=site.languages?.length===1?site.languages:['nl','en'];
   const en=languages.length===1?languages[0]==='en':url.pathname.startsWith('/en/')||url.searchParams.get('lang')==='en';
   const language=en?'en':'nl';
@@ -10,6 +49,7 @@ export function maintenancePage(url,site) {
     : `<a href="${locale==='en'?'/en/':'/'}${preview}" lang="${locale}" hreflang="${locale}" aria-label="${name}">${locale.toUpperCase()}</a>`;
   const phone=/^\+[1-9]\d{6,14}$/.test(site.tel)&&/^[+\d ().-]{6,30}$/.test(site.phone);
   const title=en?'Website maintenance':'Website in onderhoud';
+  const numbers=registrationNumbers(site.details).map(pair=>`<span>${escape(pair[en?1:0])}</span>`).join('');
   const body=`
   <div class="missing maintenance">
     <header class="masthead">
@@ -38,7 +78,12 @@ export function maintenancePage(url,site) {
         ${illustration(503)}
       </div>
     </main>
-    <footer><div class="wrap missing-foot"><small>© ${new Date().getFullYear()} Verzuimproof</small></div></footer>
+    <footer>${legalInfo(site,en)}
+      <div class="wrap foot-meta">
+        <small>© ${new Date().getFullYear()} Verzuimproof</small>
+        ${numbers?'<div class="foot-numbers">'+numbers+'</div>':''}
+      </div>
+    </footer>
   </div>`;
   return {language,title:title+' | Verzuimproof',body};
 }

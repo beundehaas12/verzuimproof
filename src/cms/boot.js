@@ -30,6 +30,14 @@
     try {
       const {mount,receivePreview} = await import('/assets/preview.js');
       const record=params.has('voorbeeld')?await receivePreview(params.get('voorbeeld')):undefined;
+      if(record&&params.get('venster')==='onderhoud') {
+        const {maintenancePreview}=await import('/assets/maintenance.js');
+        const page=maintenancePreview(new URL(location.href),record.work);
+        document.documentElement.lang=page.language;
+        document.title=page.title;
+        document.body.innerHTML=page.body;
+        return;
+      }
       startSite(mount(params,record));
       if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
       return;
