@@ -598,7 +598,7 @@ dialog p+.btn{margin-top:1.6rem}
 }
 
 /* Vergelijkingen */
-#info.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem)}
+dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem)}
 .wide .dialog-body{padding-block:.85rem 1.5rem}
 .compare{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:clamp(1.1rem,1.8vw,1.65rem)}
 .price-block{
@@ -633,7 +633,7 @@ dialog p+.btn{margin-top:1.6rem}
   .plan-tabs [aria-selected=false]:hover{border-color:#96b9ac;color:var(--deep)}
 }
 @media(max-width:940px){
-  #info.wide{width:min(35rem,calc(100% - 3rem));--inset:2rem}
+  dialog.wide{width:min(35rem,calc(100% - 3rem));--inset:2rem}
   .wide .dialog-body{padding-block:.25rem;scroll-padding-block:.75rem}
   .compare,.price-block{display:block}
   .price-block{padding:0;border:none;border-radius:0}
