@@ -48,6 +48,7 @@ In dit voorbeeld opent de knop in het artikel direct het juiste tabblad. Het for
 | Aanbod | `service_versions`, `plans`, `plan_versions`, `plan_texts` | Dienst, stabiele pakket-ID en pakketinhoud per dienstversie |
 | Acties en navigatie | `actions`, `cta_versions`, `menu_entries`, `menu_texts` | Wat een klik doet, CTA-vorm, menuvolgorde en labels |
 | Media | `assets`, `media_uses`, `media_texts` | Bestand, uitsnede en alt-tekst per gebruik en taal |
+| Expertpool | `experts` | Contactgegevens en toestemming, met cv in de privébucket `vp-expert-cvs` |
 | Publiceren en verantwoording | `releases`, `release_changes`, `activity` | Publicatie, oude en nieuwe versies, beheerhandelingen en herstel |
 
 `auth.users` staat alleen als bestaande externe verwijzing in het schema. Supabase Storage beheert de objecten. Er is geen aparte database per taal en er zijn geen klanten, organisaties of verzuimdossiers in dit model.

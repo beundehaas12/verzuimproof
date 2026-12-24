@@ -19,6 +19,17 @@ Table cms.members {
   disabled_at timestamptz
   created_at timestamptz [not null]
 }
+Table cms.experts {
+  id uuid [pk, note: 'Privébestand in vp-expert-cvs met deze UUID en .pdf']
+  first_name text [not null]
+  last_name text [not null]
+  email text [not null]
+  phone text [not null]
+  language text [not null]
+  consent_version text [not null]
+  consented_at timestamptz [not null]
+  expires_at timestamptz [not null]
+}
 Table cms.locales {
   code text [pk, note: 'nl, en']
   native_name text [not null]

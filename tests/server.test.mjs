@@ -295,6 +295,7 @@ test('Alle vensterkoppen tonen de sectie en het onderdeel in beide talen',async(
     abonnementen:[services,['Abonnementen','Subscriptions']],
     samenwerking:[services,['Casemanagement','Case management']],
     crov:[info,['CROV-certificering','CROV certification']],
+    'expert-pool':[['Samenwerken','Work with us'],['Aanmelden als expert','Join as an expert']],
     privacy:[info,['Privacy','Privacy']],
     contact:[contact,['Je gegevens','Your details']],
     sent:[contact,['Aanvraag verstuurd','Request sent']]

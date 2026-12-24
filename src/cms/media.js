@@ -11,6 +11,16 @@ export async function mediaRequest({project,apikey,token,transport=fetch},input)
   const headers={apikey,authorization:'Bearer '+token};
   const send=(url,options)=>transport(project+url,{credentials:'omit',cache:'no-store',redirect:'error',
     referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000),...options});
+  if(mode==='expert-cv') {
+    if(!validId(id)) throw new MediaError('Ongeldige aanmelding.');
+    const response=await send('/storage/v1/object/authenticated/vp-expert-cvs/'+id+'.pdf',{headers});
+    if(!response.ok || response.headers.get('content-type')?.split(';')[0]!=='application/pdf')
+      throw new MediaError('Het cv is niet beschikbaar. Vernieuw de lijst.');
+    const bytes=new Uint8Array(await response.arrayBuffer());
+    if(bytes.length>3*1024*1024 || String.fromCharCode(...bytes.subarray(0,5))!=='%PDF-')
+      throw new MediaError('Het cv is geen geldige pdf.');
+    return {cv:base64(bytes)};
+  }
   if(mode==='delete') {
     const {ids}=input;
     if(stock!==false || !Array.isArray(ids) || !ids.length || ids.length>50 || !ids.every(validId))
@@ -29,9 +39,7 @@ export async function mediaRequest({project,apikey,token,transport=fetch},input)
     const response=await send('/storage/v1/object/authenticated/'+path,{headers});
     if(!response.ok) throw new MediaError('Afbeelding ophalen mislukt.');
     const bytes=new Uint8Array(await response.arrayBuffer());
-    let binary='';
-    for(let i=0;i<bytes.length;i+=16384) binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
-    return {image:webpPrefix+btoa(binary)};
+    return {image:webpPrefix+base64(bytes)};
   }
   // An older dashboard tab can still send the browser's PNG fallback.
   if(mode==='upload' && typeof input.image==='string' && input.image.startsWith('data:image/png;base64,'))
@@ -55,6 +63,11 @@ export async function mediaRequest({project,apikey,token,transport=fetch},input)
     body:JSON.stringify({asset:id,stock,w:input.width||null,h:input.height||null})});
   if(!register.ok || await register.json()!==true) throw new MediaError('De foto is geüpload, maar kon niet aan de mediabibliotheek worden gekoppeld.');
   return {uploaded:true};
+}
+function base64(bytes) {
+  let binary='';
+  for(let i=0;i<bytes.length;i+=16384) binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
+  return btoa(binary);
 }
 export function imageData(blob) {
   return new Promise((resolve,reject)=>{

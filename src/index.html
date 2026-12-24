@@ -462,6 +462,7 @@
         <a href="#diensten" data-en="Services">Diensten</a>
         <a href="#vragen" data-en="FAQs">Vragen</a>
         <button data-info="crov" aria-haspopup="dialog" data-en="CROV certification">CROV-certificering</button>
+        <button type="button" data-info="expert-pool" aria-haspopup="dialog" data-en="Join as an expert">Aanmelden als expert</button>
         <button data-info="privacy" aria-haspopup="dialog">Privacy</button>
       </nav>
       <div class="foot-meta">
@@ -495,6 +496,10 @@
       <h2 id="crov-title" hidden>
         <span class="dialog-section" data-en="Information">Informatie</span>
         <span data-en="CROV certification">CROV-certificering</span>
+      </h2>
+      <h2 id="expert-pool-title" hidden>
+        <span class="dialog-section" data-en="Work with us">Samenwerken</span>
+        <span data-en="Join as an expert">Aanmelden als expert</span>
       </h2>
       <h2 id="privacy-title" hidden>
         <span class="dialog-section" data-en="Information">Informatie</span>
@@ -608,9 +613,53 @@
         </div>
       </section>
 
+      <section id="expert-pool" hidden>
+        <form id="expert-form" method="post" action="/api/experts" enctype="multipart/form-data" novalidate>
+          <p data-en="Are you a freelance absence management or reintegration specialist? Join our pool and we’ll get in touch when a suitable assignment comes up.">Werk je als zelfstandig expert in verzuim of re-integratie? Meld je aan voor onze pool. We nemen contact op als er een opdracht bij je past.</p>
+          <div class="expert-fields">
+            <label class="field"><span data-en="First name">Voornaam</span>
+              <input name="firstName" required autocomplete="given-name" maxlength="80"></label>
+            <label class="field"><span data-en="Last name">Achternaam</span>
+              <input name="lastName" required autocomplete="family-name" maxlength="80"></label>
+            <label class="field"><span data-en="Email address">E-mailadres</span>
+              <input name="email" type="email" required autocomplete="email" maxlength="254"></label>
+            <label class="field"><span data-en="Phone number">Telefoonnummer</span>
+              <input name="phone" type="tel" required autocomplete="tel" maxlength="30"></label>
+          </div>
+          <input class="newsletter-trap" name="website" tabindex="-1" aria-hidden="true" autocomplete="off">
+          <div>
+            <label class="cv-picker">
+              <input type="file" name="cv" accept=".pdf,application/pdf" required aria-describedby="cv-hint">
+              <span class="cv-button" data-en="Choose CV">Kies je cv</span>
+              <span class="cv-limit" data-en="PDF up to 3 MB">Pdf tot 3 MB</span>
+              <span data-file-name></span>
+            </label>
+            <p id="cv-hint" data-en="Leave out your citizen service number, medical details and client information.">Laat je BSN, medische gegevens en gegevens van cliënten weg.</p>
+          </div>
+          <div>
+            <label class="expert-consent"><input type="checkbox" name="consent" autocomplete="off" required>
+              <span data-en="I agree that Verzuimproof may keep my details and CV for up to one year and contact me about suitable assignments.">Ja, Verzuimproof mag de ingevulde gegevens en het cv maximaal één jaar bewaren om me te benaderen voor passende opdrachten.</span>
+            </label>
+            <details><summary data-en="Privacy and withdrawing consent">Privacy en toestemming intrekken</summary>
+              <div data-privacy-copy></div>
+            </details>
+          </div>
+          <span class="form-error" role="alert" tabindex="-1" hidden></span>
+          <button type="submit" class="btn"><span data-idle data-en="Join the expert pool">Aanmelden voor de expertpool</span><span data-sending hidden data-en="Sending…">Versturen…</span></button>
+        </form>
+        <div role="status" tabindex="-1" hidden>
+          <h3 data-en="Thank you for joining!">Bedankt voor je aanmelding!</h3>
+          <p data-en="We’ve received your details and CV. We’ll get in touch if we have a suitable assignment.">We hebben je gegevens en cv ontvangen. We nemen contact op als er een opdracht bij je past.</p>
+        </div>
+      </section>
       <section id="privacy" hidden>
         <h3 data-newsletter-privacy data-en="Contact form">Contactformulier</h3>
         <p data-en="When you submit the form, we receive your contact details, contact preference, message, subject and the page or section you came from by email. We use them to respond to your request. We do not store a copy in the website dashboard.">Als je het formulier verstuurt, ontvangen we je contactgegevens, contactvoorkeur, bericht, onderwerp en de pagina of sectie waar je vandaan komt per e-mail. We gebruiken die gegevens om je aanvraag te beantwoorden. We bewaren geen kopie in het websitebeheer.</p>
+        <div data-expert-privacy>
+          <h3 data-en="Expert pool">Expertpool</h3>
+          <p data-en="With your consent, Verzuimproof stores your name, email, phone number, CV and a record of your consent for up to one year. We only use them to match you with freelance assignments and contact you. Only the administrator can access the pool. Our hosting and storage providers process the data on our behalf.">Met je toestemming bewaart Verzuimproof je naam, e-mailadres, telefoonnummer, cv en bewijs van toestemming maximaal één jaar. We gebruiken ze alleen om passende opdrachten te vinden en je daarover te benaderen. Alleen de beheerder heeft toegang tot de pool. Onze leveranciers voor hosting en opslag verwerken de gegevens in onze opdracht.</p>
+          <p><span data-en="You can withdraw consent at any time and request access, correction, a copy or deletion via">Je kunt altijd je toestemming intrekken en vragen om inzage, correctie, een kopie of verwijdering via</span> <a data-expert-contact></a>. <span data-en="We then remove your registration and CV if you withdraw consent. You can also request restriction of processing or lodge a complaint with the Dutch Data Protection Authority.">Bij intrekking verwijderen we je aanmelding en cv. Je kunt ook om beperking van de verwerking vragen of een klacht indienen bij de Autoriteit Persoonsgegevens.</span></p>
+        </div>
         <div data-newsletter-privacy>
           <h3 data-en="Newsletter">Nieuwsbrief</h3>
           <p data-en="When you sign up, we save your email address, language preference and signup date. We share your email address with our email service provider to send you the newsletter.">Als je je inschrijft, bewaren we je e-mailadres, je taalkeuze en de datum van inschrijving. Om je de nieuwsbrief te sturen, delen we je e-mailadres met onze verzenddienst.</p>

@@ -1,5 +1,6 @@
 // Outline icons share the proportions and stroke of the public site.
 const paths={
+  people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M16 3.2a4 4 0 0 1 0 7.6 M18 14a5 5 0 0 1 4 5v2',
   chart:'M3 3v18h18M8 16v-5m5 5V5m5 11V8',
   mail:'M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z M2 6l10 7 10-7',
   refresh:'M20 5v6h-6m6 0a8 8 0 1 0-2 7',

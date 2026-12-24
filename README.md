@@ -21,6 +21,14 @@ Onder **Beheer → Contact** stel je de ontvanger van alle contactaanvragen in. 
 
 De Vercel-functie `/api/contact` verzendt via TLS naar `smtp.strato.de` op poort 465. De bezoeker staat in Reply-To. Het CMS bewaart geen aanvragen. Bij een verzendfout blijft de invoer staan tot de bezoeker het formulier sluit. Zonder configuratie toont de website de openbare contactmogelijkheden. Lokale en redactionele voorbeelden versturen geen mail.
 
+## Experts
+
+Via **Aanmelden als expert** onderaan elke pagina kunnen zelfstandigen zich aanmelden voor toekomstige opdrachten. De aanmelding vraagt voornaam, achternaam, e-mailadres, telefoonnummer, een pdf van maximaal 3 MB en toestemming voor één jaar. Voorbeelden versturen geen gegevens. De Nederlandse en Engelse toestemmingszinnen hebben dezelfde versie `expert-pool-v1`. Bewaar bij een wijziging de oude tekst in de versiegeschiedenis en verhoog de versie in formulier, API en database.
+
+Onder **Website → Experts** zoek je in de actuele aanmeldingen op naam, e-mail of telefoonnummer. Daar kun je iemand mailen of bellen en het cv downloaden. Controleer het bestand voor je het opent. De website controleert het pdf-formaat en de grootte, maar scant niet op malware. Er gaat geen kopie naar de contactmailbox, nieuwsbrief of inhoudsexport.
+
+De toelichting bij de toestemming en de privacyverklaring tonen het openbare e-mailadres uit Contact of, als dat ontbreekt, het telefoonnummer. Bij intrekking verifieer je het verzoek, verwijder je de betreffende aanmeldingen met het prullenbakje en wis je eventuele gedownloade kopieën. Het dashboard sluit de toegang meteen af. Na een jaar vervalt de toegang automatisch. [Opslag en opruiming](supabase/README.md#expertpool) beschrijft de technische verwerking.
+
 ## Nieuwsbrief
 
 Op de gewone website staat het inschrijfformulier boven de footer. Alleen het e-mailadres is nodig. In de editorpreview worden geen inschrijvingen opgeslagen. De draaiende website gebruikt ook lokaal de gekoppelde Supabase-database.

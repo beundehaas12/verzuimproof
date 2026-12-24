@@ -21,7 +21,7 @@ export async function makeWorkspace(asset,files=new Map(),enableTestVisit=false)
   await emit('render.js',await read('render.js'));
   const encoder=await readFile(new URL(import.meta.resolve('@stacksjs/ts-webp')),'utf8');
   await emit('webp-encoder.js',await read('webp-license.txt')+'\n'+encoder);
-  for (const file of ['email','analytics','labels','routes','categories','convert','workspace','item-save','media','prepare','repository','content','blocks','ctas','preview','missing','maintenance','website','icons','fields','cta-ui','editors','preview-auth','subscriber-csv','subscribers','analytics-panel','admin']) {
+  for (const file of ['email','analytics','labels','routes','categories','convert','workspace','item-save','media','prepare','repository','content','blocks','ctas','preview','missing','maintenance','website','icons','fields','cta-ui','editors','preview-auth','subscriber-csv','subscribers','experts','analytics-panel','admin']) {
     const source=await read('cms/'+file+'.js');
     await emit(file+'.js',link(source.replace("'@stacksjs/ts-webp'","'./webp-encoder.js'")));
   }
@@ -45,5 +45,6 @@ export async function siteScript() {
   const labels = (await read('cms/labels.js')).replaceAll('export const ','const ');
   const cookies = (await read('cms/analytics.js')+'\n'+await read('cookies.js')).replaceAll('export function ','function ');
   const newsletter = (await read('newsletter.js')).replace("import {emailAddress} from './cms/email.js';",await read('cms/email.js')).replaceAll('export function ','function ');
-  return `function startSite(settings) {\n  'use strict';\n  settings ??= {};\n  const defaults = (()=>{\n${labels}\nreturn {topics,responses,errors};})();\n${cookies}\n${newsletter}\n${await read('app.js')}\n}\n`;
+  const experts=(await read('expert-input.js')).replace("import {emailAddress} from './cms/email.js';",'').replaceAll('export ','');
+  return `function startSite(settings) {\n  'use strict';\n  settings ??= {};\n  const defaults = (()=>{\n${labels}\nreturn {topics,responses,errors};})();\n${cookies}\n${newsletter}\n${experts}\n${await read('experts.js')}\n${await read('app.js')}\n}\n`;
 }

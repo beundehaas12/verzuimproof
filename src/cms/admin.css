@@ -594,3 +594,31 @@ dialog .panel-head{position:sticky;top:0;background:white;z-index:1}
 .login-error{background:#fff3ef;color:var(--danger)}
 .login-notice{background:var(--mint);color:var(--deep)}
 .login form[aria-busy] .primary{cursor:progress;opacity:.72}
+
+/* Expertpool */
+.experts{scroll-margin-top:1rem}
+.experts .filters{flex-wrap:wrap}
+.expert-results ul{list-style:none;padding:0;margin:0}
+.expert-results li{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px 28px;
+  align-items:center;border-top:1px solid var(--line);padding:20px 24px;
+}
+.expert-results li:hover{background:#f8fbf9}
+.expert-person,.expert-dates{display:grid;justify-items:start;gap:4px;font-size:.94rem;color:var(--text);overflow-wrap:anywhere}
+.expert-person h3{margin:0;color:var(--ink);font-size:1.04rem}
+.expert-person a{color:var(--teal)}
+.expert-person a:hover{text-decoration:underline}
+.expert-dates{font-size:.89rem}
+.expert-results .empty{border-top:1px solid var(--line);padding-block:clamp(48px,8vh,92px)}
+.expert-results .empty h3{margin:16px 0 5px;color:var(--ink)}
+.expert-results .empty .button{margin-top:16px}
+@media(max-width:1100px){
+  .expert-results li{grid-template-columns:minmax(0,1fr) auto}
+  .expert-results .inline{grid-column:1/-1}
+}
+@media(max-width:660px){
+  .expert-results li{grid-template-columns:minmax(0,1fr);padding:18px}
+  .experts .filters .inline{width:100%;flex-wrap:nowrap}
+  .experts .search{flex:1;min-width:0}
+  .experts input[type=search]{min-width:0;font-size:16px}
+}

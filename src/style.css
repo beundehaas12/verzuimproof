@@ -725,18 +725,18 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
   #contact .channels label:has(:checked){background:Highlight;color:HighlightText}
   .channels .channel-check{color:inherit}
 }
-#contact .field :is(input,textarea){
+:is(#contact,#expert-form) .field :is(input,textarea){
   display:block;width:100%;margin-top:.5rem;padding-inline:.95rem;
   border:1px solid #9dafaa;border-radius:.75rem;background:var(--paper);
   font-size:1rem;font-weight:460;scroll-margin-block:3rem;
 }
-#contact .field input{height:3.1rem}
-#contact .field{min-width:0}
+:is(#contact,#expert-form) .field input{height:3.1rem}
+:is(#contact,#expert-form) .field{min-width:0}
 #contact textarea{padding-block:.75rem;line-height:1.5;resize:vertical;min-height:6rem}
 #contact .optional,#message-hint{color:var(--muted);font-size:.875rem;font-weight:450}
 #message-hint{margin-top:.45rem;line-height:1.45}
-#contact .field :is(input,textarea):focus{outline:3px solid #006b581a;outline-offset:0;border-color:var(--teal)}
-#contact .field input[aria-invalid=true]{border-color:#b23832;outline-color:#b2383226}
+:is(#contact,#expert-form) .field :is(input,textarea):focus{outline:3px solid #006b581a;outline-offset:0;border-color:var(--teal)}
+:is(#contact,#expert-form) .field input[aria-invalid=true]{border-color:#b23832;outline-color:#b2383226}
 .field-error,.form-error{font-size:.9rem;line-height:1.45;color:#a52a26;font-weight:500}
 .field-error:not(:empty){margin-top:.45rem}
 .form-error{background:#fff3f1;border-radius:.75rem;padding:.85rem 1rem}
@@ -973,11 +973,10 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
   }
   .foot-top:is(:hover,:focus-visible){background:var(--mint)}
   .foot-links{
-    grid-column:1/-1;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);
-    grid-template-columns:.9fr 1.1fr;gap:0 1rem;
+    grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem;
   }
   .foot-links>*{font-size:.96rem;font-weight:530;letter-spacing:-.012em;line-height:1.4;text-align:left}
-  .foot-links a[href^="mailto:"]{grid-column:1/-1;grid-row:3}
+  .foot-links a[href^="mailto:"]{grid-column:1/-1}
   .foot-meta{grid-column:1/-1;border-top:1px solid var(--border);padding-top:.75rem;font-size:.84rem;column-gap:.6rem}
 }
 @media(max-width:600px){
@@ -1088,4 +1087,39 @@ dialog.wide{width:min(72rem,calc(100% - 4rem));--inset:clamp(1.5rem,2.5vw,2.4rem
   .missing-art{width:28svh}
   .missing h1{font-size:2.75rem;margin-block:.6rem}
   .missing .actions{margin-top:1rem}
+}
+
+/* Expertpool */
+#expert-form{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem}
+.expert-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.expert-fields label{font-size:.95rem;font-weight:600}
+.cv-picker{
+  position:relative;display:flex;align-items:center;gap:.45rem .8rem;flex-wrap:wrap;
+  padding:.7rem;border:1px dashed #85a69c;border-radius:.9rem;background:#f7fbf9;
+}
+.cv-picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.cv-picker:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+.cv-picker:has([aria-invalid=true]){border-color:#a52a26}
+.cv-button{padding:.52rem .9rem;border-radius:2rem;color:var(--deep);background:#dff1e9;font-weight:650}
+.cv-picker:hover .cv-button{background:#d2ede1}
+.cv-limit,#cv-hint{color:var(--muted);font-size:.88rem}
+#cv-hint{margin-top:.45rem;line-height:1.45}
+[data-file-name]:not(:empty){overflow-wrap:anywhere;flex-basis:100%;font-size:.93rem}
+.expert-consent{display:flex;gap:.65rem;line-height:1.45;font-size:.95rem;cursor:pointer}
+.expert-consent input{flex:none;width:1.2rem;height:1.2rem;accent-color:var(--teal);margin:.1rem 0 0}
+.expert-consent input[aria-invalid=true]{outline:1px solid #a52a26}
+#expert-form details{border:none;padding-bottom:0}
+#expert-form summary,[data-expert-contact]{color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:.18em}
+#expert-form summary{font-size:.92rem;padding:.6rem 0 0 1.85rem;letter-spacing:normal}
+#expert-form details p{max-width:none;font-size:.93rem}
+#expert-form details h3{display:none}
+#expert-form[aria-busy=true] .btn{cursor:progress}
+#expert-form .form-error{display:block}
+#expert-form label .form-error,#expert-form label+.form-error{margin-top:.45rem;padding:.45rem .6rem}
+@media(max-width:500px){
+  .expert-fields{gap:.8rem}
+  .expert-fields label:nth-child(n+3){grid-column:1/-1}
+}
+@media(max-width:359px){
+  .expert-fields{grid-template-columns:minmax(0,1fr)}
 }

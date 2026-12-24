@@ -21,6 +21,16 @@ order by tablename;
 - Alle tabellen hebben Row Level Security. `anon` en `authenticated` hebben geen directe schema- of tabeltoegang in `cms`. De drie technische databaserollen kunnen niet zelf inloggen. De aanmeldroute gebruikt een afzonderlijke toegangscontrole. De functies voor bewerken en vastleggen van media controleren de actieve Supabase-sessie en de gekoppelde eigenaar.
 - [Datamodel](../docs/datamodel/README.md), [relaties](../docs/datamodel/verzuimproof.dbml) en [veldkoppelingen](../docs/datamodel/veldkoppelingen.md) beschrijven het onderliggende model van het dashboard.
 
+## Expertpool
+
+`cms.experts` heeft RLS zonder directe toegang voor bezoekers of aangemelde gebruikers. Alleen de actieve eigenaar kan via `vp_cms` de opdrachten `experts` en `expert_remove` uitvoeren. De lijst toont 30 aanmeldingen per pagina en alleen registraties met een opgeslagen pdf. Het dashboard downloadt via de beheersessie en de leesregel van de privébucket `vp-expert-cvs`. Cv’s horen niet bij de mediabibliotheek. De oorspronkelijke bestandsnaam wordt niet opgeslagen.
+
+De Vercel-route `POST /api/experts` gebruikt een afgeleide van de bestaande `VP_CONTACT_KEY` om eenmalig een willekeurig opslagpad te reserveren. De browser ontvangt dat pad niet. Supabase controleert de server, de toestemmingsversie en de onderhoudsstand. Tijdens onderhoud mag alleen de aangemelde beheerder de gepubliceerde site testen. Uploaden naar dat pad kan vijf minuten lang, zonder overschrijven. De server begrenst per instantie op vier verzoeken per minuut per IP. De database accepteert maximaal drie reserveringen per adres per dag en veertig per uur in totaal. Herhaalde aanmeldingen vervangen nooit een bestaand cv. Er is geen verificatiemail.
+
+`vp-expire-experts` draait elke vijf minuten via Supabase Cron. De taak verwijdert verlopen registraties en reserveringen zonder geldige upload die minstens tien minuten oud zijn. Alleen als er bestanden zonder registratie zijn, roept de taak via `pg_net` de [opruimfunctie](functions/purge-expert-cvs/index.ts) aan. Die controleert het aparte Vault-ticket via `vp_cleanup_paths`, haalt zelf de lijst op en verwijdert uitsluitend die bestanden via de Storage API. Bij fouten volgt een nieuwe poging bij de volgende ronde. Controleer de taakgeschiedenis en de functie-uitvoering als er bestanden achterblijven.
+
+Bij een nieuwe omgeving moet de URL van de opruimfunctie in de migratieconfiguratie bij het juiste Supabase-project horen. Deploy ook `purge-expert-cvs` met eigen ticketcontrole in plaats van de JWT-controle van de gateway. De functiesleutel blijft in de Edge-omgeving. Controleer de rechten en de bewaartermijn met de [teruggedraaide test](tests/experts_rollback.sql).
+
 ## Nieuwsbrief
 
 De tabel `cms.newsletter_subscribers` staat los van de inhoud, versies en back-ups in het beheer. Alleen de gekoppelde beheerder met een actieve sessie kan de lijst ophalen en uitschrijven via de opdrachten `newsletter` en `newsletter_remove` van `vp_cms`. Het dashboard laadt de gegevens pas bij het openen van Nieuwsbrief. Het haalt maximaal 30 inschrijvingen per pagina en 500 per exportverzoek op.

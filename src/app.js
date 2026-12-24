@@ -60,6 +60,7 @@ if (measurementId) {
 }
 const clearSignupNotice=startNewsletter($('#newsletter-form'),settings.preview);
 startNewsletter($('#unsubscribe-form'),settings.preview,clearSignupNotice);
+startExperts(settings);
 const languageToggle = $('.language-toggle');
 const languageMenu = $('#language-menu');
 const languages = [...languageMenu.querySelectorAll('button')];

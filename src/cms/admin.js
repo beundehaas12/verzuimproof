@@ -1,4 +1,5 @@
 import {previewAuth} from './preview-auth.js';
+import {expertPanel,mountExperts} from './experts.js';
 import {newsletterPanel,mountSubscribers} from './subscribers.js';
 import {analyticsPanel,mountAnalytics} from './analytics-panel.js';
 import {routeForURL} from './routes.js';
@@ -22,7 +23,7 @@ const $$=sel=>[...document.querySelectorAll(sel)];
 const nav={
   overzicht:['Overzicht','grid'],paginas:['Pagina’s','page'],kennisbank:['Kennisbank','book'],
   diensten:['Diensten','layers'],vragen:['Veelgestelde vragen','message'],ctas:['CTA’s','pointer'],media:['Media','image'],
-  contact:['Contact','phone'],nieuwsbrief:['Nieuwsbrief','mail'],analytics:['Analytics','chart'],talen:['Talen','globe'],onderhoud:['Onderhoud','clock'],publicatie:['Versies','publish']
+  contact:['Contact','phone'],experts:['Experts','people'],nieuwsbrief:['Nieuwsbrief','mail'],analytics:['Analytics','chart'],talen:['Talen','globe'],onderhoud:['Onderhoud','clock'],publicatie:['Versies','publish']
 };
 const labels={home:'Startpagina',archive:'Kennisbankoverzicht',...Object.fromEntries(Object.entries(groups).map(([id,[label]])=>[id,label]))};
 const status={draft:'Concept',published:'Online'};
@@ -177,7 +178,7 @@ async function request(command,payload={}) {
     const error=Error(cmsError({message:code}));
     throw Object.assign(error,{code,key,language});
   }
-  if(['newsletter','newsletter_remove','contact_key','analytics'].includes(command)) return result.workspace;
+  if(['newsletter','newsletter_remove','experts','expert_remove','contact_key','analytics'].includes(command)) return result.workspace;
   if(command==='maintenance') {
     const state=result.workspace?.maintenance;
     if(typeof state?.enabled!=='boolean'||!Number.isSafeInteger(state.revision))
@@ -435,7 +436,7 @@ function sidebar() {
     <aside class="sidebar" id="sidebar"><div class="logo-row"><a href="#overzicht">${logo}</a>${tool('menu','Menu sluiten','close')}</div>
       <nav aria-label="Beheer">${section(['overzicht'])}
       <h3>Inhoud</h3>${section(['paginas','kennisbank','diensten','vragen','ctas','media'])}
-      <h3>Website</h3>${section(['contact','nieuwsbrief','analytics','talen','onderhoud','publicatie'])}</nav>
+      <h3>Website</h3>${section(['contact','experts','nieuwsbrief','analytics','talen','onderhoud','publicatie'])}</nav>
       <div class="account"><span class="avatar">B</span><div><b>Beheerder</b><small>Supabase</small></div>
         ${tool('logout','Uitloggen','log')}</div>
     </aside>`;
@@ -458,7 +459,7 @@ function topbar() {
   return `<header class="bar">${breadcrumb}<div class="bar-actions">
     ${save?`<span class="save-state" role="status">${changed?'Niet opgeslagen':draft?'Privé':publishedState()}</span>`:''}
     ${current()==='nieuwsbrief'?`<a href="/#nieuwsbrief" target="_blank" rel="noopener" class="button plain">Bekijk formulier ${icon('go',16)}</a>`:
-      ['overzicht','publicatie','onderhoud','analytics'].includes(current())?publicLink:btn('preview','Voorbeeld','eye','plain preview')}
+      ['overzicht','publicatie','onderhoud','analytics','experts'].includes(current())?publicLink:btn('preview','Voorbeeld','eye','plain preview')}
     ${save?controls:''}</div></header>`;
 }
 function heading(name,description='',controls='') {
@@ -644,6 +645,7 @@ function content() {
   if (section==='overzicht') return overview();
   if (section==='onderhoud') return maintenanceSettings();
   if (section==='analytics') return analyticsPanel(heading,snapshot.analytics,maintenanceActive(),analyticsDraft);
+  if (section==='experts') return expertPanel(heading);
   if (section==='nieuwsbrief') return newsletterPanel(heading);
   if (section==='publicatie') return publication();
   if (section==='media') return heading('Media','Kies een foto voor een artikel of een paginasectie.',upload)+
@@ -701,6 +703,7 @@ function render(reset=false) {
     if(!loggedIn || !result.authenticated) throw Error('Log opnieuw in om de koppeling te testen.');
     return result.workspace?.analytics?.measurementId;
   });
+  else if(current()==='experts') mountExperts($('.experts'),{request,account,dialog,toast});
   else if(current()==='nieuwsbrief') mountSubscribers($('.subscribers'),{request,dialog,toast});
   else if(current()==='ctas') filterCtas($('.canvas'),filter);
   else searchRows();
@@ -1677,7 +1680,7 @@ document.addEventListener('input',event=>{
   if (event.target.hasAttribute('data-cta-query')) {
     const modal=event.target.closest('dialog');
     filterCtas(modal||$('.canvas'),modal?ctaState.filter:filter);
-  } else if (event.target.matches('.search input') && current()!=='nieuwsbrief') {listPage=1;searchRows();} else update(event);
+  } else if (event.target.matches('.search input') && !['nieuwsbrief','experts'].includes(current())) {listPage=1;searchRows();} else update(event);
 });
 document.addEventListener('change',event=>{
   if(loggedIn && event.target.id==='category' && !pending()) {
